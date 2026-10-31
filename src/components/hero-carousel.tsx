@@ -31,16 +31,14 @@ export function HeroCarousel() {
             index === currentIndex ? "opacity-100" : "opacity-0"
           }`}
         >
-          <div className="absolute inset-[-10px]">
-            <Image
-              src={image}
-              alt="Legal and justice imagery"
-              fill
-              priority={index === 0}
-              className="scale-110 object-cover object-center blur-[2px]"
-              sizes="100vw"
-            />
-          </div>
+          <Image
+            src={image}
+            alt="Legal and justice imagery"
+            fill
+            priority={index === 0}
+            className="object-cover object-center"
+            sizes="100vw"
+          />
         </div>
       ))}
     </div>
