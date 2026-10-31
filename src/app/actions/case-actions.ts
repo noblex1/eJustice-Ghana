@@ -1,0 +1,405 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import {
+  claimantSchema,
+  claimDetailsSchema,
+  defendantSchema,
+  documentFormSchema,
+  acceptedMimeTypes,
+  MAX_UPLOAD_BYTES,
+} from "@/lib/validation";
+import { requireUser } from "@/lib/auth";
+import { withDB, uploadsDir } from "@/lib/demo/store";
+import { PermissionError, canAddCaseDocument, canReviewFilings, canSubmitCorrections, canViewCase } from "@/lib/permissions";
+import { writeAudit, notifyMany } from "@/lib/audit";
+import { MVP_CASE_TYPE_LABEL } from "@/lib/constants";
+import { CASE_TYPE_MVP, CaseEvent, CaseEventType } from "@/lib/types";
+import { writeFileSync } from "fs";
+import path from "path";
+import type { ActionState } from "@/lib/action-state";
+
+/* ------------------------------------------------------------------ */
+/* Guided filing (the single MVP case type)                            */
+
+export async function submitFilingAction(
+  payload: { claimant: unknown; defendant: unknown; claim: unknown },
+): Promise<ActionState> {
+  const user = await requireUser();
+
+  const claimant = claimantSchema.safeParse(payload.claimant);
+  const defendant = defendantSchema.safeParse(payload.defendant);
+  const claim = claimDetailsSchema.safeParse(payload.claim);
+  if (!claimant.success || !defendant.success || !claim.success) {
+    return {
+      error: "Some details need attention before you can submit.",
+      fieldErrors: {
+        ...(claimant.success ? {} : flatten(claimant.error)),
+        ...(defendant.success ? {} : flatten(defendant.error)),
+        ...(claim.success ? {} : flatten(claim.error)),
+      },
+    };
+  }
+
+  const db = null;
+  void db;
+  const result = withDB((db) => {
+    const court = db.courts.find((c) => c.id === claim.data!.courtId);
+    if (!court) {
+      return { error: "Choose the court you are filing in." } as const;
+    }
+    db.counters.cases += 1;
+    const year = new Date().getFullYear();
+    const reference = `EJ-${year}-${String(db.counters.cases).padStart(6, "0")}`;
+    const now = new Date().toISOString();
+    const id = `cs-${crypto.randomUUID().slice(0, 10)}`;
+
+    db.cases.push({
+      id,
+      reference,
+      caseType: CASE_TYPE_MVP,
+      courtId: court.id,
+      title: claim.data!.title,
+      status: "submitted",
+      parties: [
+        {
+          userId: user.id,
+          role: "claimant",
+          fullName: claimant.data!.fullName,
+          isRegistered: true,
+          address: claimant.data!.address,
+          email: claimant.data!.email,
+          phone: claimant.data!.phone,
+        },
+        {
+          userId: "",
+          role: "defendant",
+          fullName: defendant.data!.fullName,
+          isRegistered: false,
+          address: defendant.data!.address,
+          email: defendant.data!.email || undefined,
+        },
+      ],
+      filedById: user.id,
+      amountClaimed: claim.data!.amountClaimed,
+      description: claim.data!.description,
+      createdAt: now,
+      updatedAt: now,
+    });
+    addEvent(db, id, "filed", "Filing submitted",
+      `${MVP_CASE_TYPE_LABEL} submitted for registrar review.`, user.id, user.fullName);
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "case.filed",
+      targetType: "case",
+      targetId: id,
+      detail: `${MVP_CASE_TYPE_LABEL} — ${reference}`,
+    });
+
+    const registrars = db.profiles.filter(
+      (p) => p.role === "registrar" && p.courtId === court.id,
+    );
+    const receipt = { id, reference, courtName: court.name };
+    notifyMany(
+      registrars.map((r) => r.id),
+      "New filing awaiting review",
+      `${reference} has been submitted at ${court.name}.`,
+      `/portal/cases/${id}`,
+    );
+    return receipt;
+  });
+
+  if ("error" in result) {
+    return { error: result.error };
+  }
+
+  revalidatePath("/portal/cases");
+  revalidatePath("/portal/registrar");
+  return { ok: true, values: { caseId: result.id, reference: result.reference, court: result.courtName } };
+}
+
+/* ------------------------------------------------------------------ */
+/* Registrar review workflow                                           */
+
+const reviewSchema = z.object({
+  caseId: z.string().min(1),
+  decision: z.enum(["accept", "reject", "request_correction"]),
+  note: z.string().trim().max(2000).optional(),
+});
+
+export async function registrarReviewAction(payload: unknown): Promise<ActionState> {
+  const user = await requireUser();
+  const parsed = reviewSchema.safeParse(payload);
+  if (!parsed.success) return { error: "Invalid review request." };
+  const { caseId, decision, note } = parsed.data;
+
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === caseId);
+    if (!kase) {
+      return { error: "Case not found." };
+    }
+    if (!canReviewFilings(user, kase.courtId)) {
+      throw new PermissionError();
+    }
+    if (kase.status !== "submitted" && kase.status !== "correction_requested") {
+      return { error: "This filing is no longer awaiting review." };
+    }
+    const now = new Date().toISOString();
+    const partyIds = kase.parties.filter((p) => p.isRegistered).map((p) => p.userId);
+
+    if (decision === "accept") {
+      kase.status = "accepted";
+      kase.updatedAt = now;
+      addEvent(db, kase.id, "accepted", "Case accepted",
+        note?.trim() || "Filing accepted after registrar review.", user.id, staffLabel(user));
+      notifyMany(partyIds, "Filing accepted",
+        `Your filing ${kase.reference} has been accepted.`, `/portal/cases/${kase.id}`);
+      writeAudit({ actorId: user.id, actorLabel: staffLabel(user), action: "case.accepted", targetType: "case", targetId: kase.id, detail: note });
+    } else if (decision === "reject") {
+      if (!note?.trim() || note.trim().length < 10) {
+        return { error: "Give a reason for rejecting this filing." };
+      }
+      kase.status = "rejected";
+      kase.updatedAt = now;
+      addEvent(db, kase.id, "rejected", "Filing rejected", note, user.id, staffLabel(user));
+      notifyMany(partyIds, "Filing rejected",
+        `${kase.reference} was rejected: ${note}`, `/portal/cases/${kase.id}`);
+      writeAudit({ actorId: user.id, actorLabel: staffLabel(user), action: "case.rejected", targetType: "case", targetId: kase.id, detail: note });
+    } else {
+      if (!note?.trim() || note.trim().length < 10) {
+        return { error: "Describe the corrections the party must make." };
+      }
+      kase.status = "correction_requested";
+      kase.correctionsNote = note;
+      kase.updatedAt = now;
+      addEvent(db, kase.id, "correction_requested", "Corrections requested", note, user.id, staffLabel(user));
+      notifyMany(partyIds, "Corrections requested",
+        `${kase.reference}: corrections are needed before review can continue.`, `/portal/cases/${kase.id}`);
+      writeAudit({ actorId: user.id, actorLabel: staffLabel(user), action: "case.correction_requested", targetType: "case", targetId: kase.id, detail: note });
+    }
+    revalidatePath(`/portal/cases/${kase.id}`);
+    revalidatePath(`/portal/cases/${kase.id}`);
+    return { ok: true };
+  });
+}
+
+/** Party resubmits after corrections. */
+export async function submitCorrectionsAction(
+  payload: { caseId: string; description: string },
+): Promise<ActionState> {
+  const user = await requireUser();
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === payload.caseId);
+    if (!kase || !canSubmitCorrections(user, kase)) {
+      throw new PermissionError();
+    }
+    const description = payload.description.trim();
+    if (description.length < 40) {
+      return { error: "The claim description needs at least 40 characters." };
+    }
+    const now = new Date().toISOString();
+    kase.description = description;
+    kase.status = "submitted";
+    kase.updatedAt = now;
+    addEvent(db, kase.id, "corrections_submitted", "Corrections submitted",
+      "The party submitted corrections; the filing is back for registrar review.",
+      user.id, user.fullName);
+    writeAudit({ actorId: user.id, actorLabel: user.fullName, action: "case.corrections_submitted", targetType: "case", targetId: kase.id });
+    const registrars = db.profiles.filter(
+      (p) => p.role === "registrar" && p.courtId === kase.courtId,
+    );
+    notifyMany(registrars.map((r) => r.id), "Corrections submitted",
+      `${kase.reference} has returned for review.`, `/portal/cases/${kase.id}`);
+    revalidatePath(`/portal/cases/${kase.id}`);
+    return { ok: true };
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Documents                                                           */
+
+export interface UploadResult extends ActionState {
+  documentId?: string;
+}
+
+export async function addCaseDocumentAction(formData: FormData): Promise<UploadResult> {
+  const user = await requireUser();
+  const caseId = String(formData.get("caseId") ?? "");
+  const meta = documentFormSchema.safeParse({
+    name: String(formData.get("name") ?? ""),
+    kind: String(formData.get("kind") ?? "other"),
+  });
+  const file = formData.get("file");
+  if (!meta.success) return { error: "Name the document.", fieldErrors: flatten(meta.error) };
+  if (!(file instanceof File) || file.size === 0) {
+    return { error: "Choose a file to upload." };
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return { error: "Files must be 10 MB or smaller." };
+  }
+  if (!acceptedMimeTypes.includes(file.type)) {
+    return { error: "Allowed file types: PDF, JPG, PNG, DOC, DOCX." };
+  }
+  const bytes = Buffer.from(await file.arrayBuffer());
+
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === caseId);
+    if (!kase || !canAddCaseDocument(user, kase)) {
+      throw new PermissionError();
+    }
+    const dir = uploadsDir();
+    const storagePath = `${kase.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, "-")}`;
+    // Node JS runtime — synchronous demo write. In Supabase mode this
+    // becomes an upload to the private `case-files` bucket.
+    writeFileSync(path.join(dir, storagePath), bytes);
+    db.counters.docs += 1;
+    const now = new Date().toISOString();
+    const docId = `d-${crypto.randomUUID().slice(0, 10)}`;
+    db.documents.push({
+      id: docId,
+      caseId: kase.id,
+      name: meta.data.name,
+      mime: file.type,
+      size: file.size,
+      kind: meta.data.kind,
+      uploadedById: user.id,
+      uploadedByName: user.fullName,
+      uploadedAt: now,
+      storagePath,
+    });
+    addEvent(db, kase.id, "document_added", "Document filed",
+      `${meta.data.name} uploaded by ${user.fullName}.`, user.id, user.fullName);
+    writeAudit({ actorId: user.id, actorLabel: user.fullName, action: "document.added", targetType: "case", targetId: kase.id, detail: meta.data.name });
+    revalidatePath(`/portal/cases/${kase.id}`);
+    return { documentId: docId, ok: true };
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Notes (judges / registrars may add non-binding case notes)          */
+
+export async function addCaseNoteAction(
+  payload: { caseId: string; note: string },
+): Promise<ActionState> {
+  const user = await requireUser();
+  if (user.role !== "judge" && user.role !== "registrar" && user.role !== "admin") {
+    throw new PermissionError();
+  }
+  const note = payload.note.trim();
+  if (note.length < 3) return { error: "Write the note first." };
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === payload.caseId);
+    if (!kase || !canViewCase(user, kase)) throw new PermissionError();
+    addEvent(db, kase.id, "note", "Note added", note, user.id, staffLabel(user));
+    revalidatePath(`/portal/cases/${kase.id}`);
+    return { ok: true };
+  });
+}
+
+/* helpers ------------------------------------------------------------ */
+
+/* Form-friendly entry points (state-aware for useActionState). */
+export async function registrarReviewStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return registrarReviewAction({
+    caseId: String(formData.get("caseId") ?? ""),
+    decision: String(formData.get("decision") ?? ""),
+    note: String(formData.get("note") ?? ""),
+  });
+}
+
+export async function closeCaseStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return closeCaseAction({ caseId: String(formData.get("caseId") ?? "") });
+}
+
+export async function submitCorrectionsStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return submitCorrectionsAction({
+    caseId: String(formData.get("caseId") ?? ""),
+    description: String(formData.get("description") ?? ""),
+  });
+}
+
+export async function addCaseNoteStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return addCaseNoteAction({
+    caseId: String(formData.get("caseId") ?? ""),
+    note: String(formData.get("note") ?? ""),
+  });
+}
+
+export async function addCaseDocumentStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<UploadResult> {
+  return addCaseDocumentAction(formData);
+}
+
+function flatten(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.join(".");
+    if (!(key in out)) out[key] = issue.message;
+  }
+  return out;
+}
+
+function staffLabel(user: { role: string; fullName: string }): string {
+  const suffix =
+    user.role === "judge" ? " (Judge)" :
+    user.role === "registrar" ? " (Registrar)" :
+    user.role === "admin" ? " (Administrator)" : "";
+  return user.fullName + suffix;
+}
+
+function addEvent(
+  db: { caseEvents: CaseEvent[] },
+  caseId: string,
+  type: CaseEventType,
+  label: string,
+  detail: string,
+  actorId?: string,
+  actorLabel = "System",
+): void {
+  db.caseEvents.push({
+    id: `e-${crypto.randomUUID().slice(0, 12)}`,
+    caseId,
+    type,
+    label,
+    detail,
+    actorId,
+    actorLabel,
+    at: new Date().toISOString(),
+  });
+}
+
+export async function closeCaseAction(payload: { caseId: string }): Promise<ActionState> {
+  const user = await requireUser();
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === payload.caseId);
+    if (!kase || kase.status !== "accepted") return { error: "Only accepted cases can be closed." };
+    const allowed =
+      user.role === "admin" ||
+      (user.role === "judge" && kase.assignedJudgeId === user.id) ||
+      (user.role === "registrar" && kase.courtId === user.courtId);
+    if (!allowed) throw new PermissionError();
+    const now = new Date().toISOString();
+    kase.status = "closed";
+    kase.updatedAt = now;
+    addEvent(db, kase.id, "closed", "Case closed", "The case file was closed.", user.id, staffLabel(user));
+    writeAudit({ actorId: user.id, actorLabel: staffLabel(user), action: "case.closed", targetType: "case", targetId: kase.id });
+    revalidatePath(`/portal/cases/${kase.id}`);
+    return { ok: true };
+  });
+}

@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/*
+  eJustice Ghana — design tokens
+  Palette (kept deliberately small): deep navy/ink, warm off-white, white,
+  slate text, one restrained gold accent, plus three functional status tones.
+*/
+:root {
+  --ink: #0b1f3a; /* deep navy — primary brand surface */
+  --ink-deep: #061224; /* darker navy for footers/avatars */
+  --ink-raise: #16304f; /* raised navy surface (hover, borders on dark) */
+  --gold: #b9975b; /* restrained institutional gold */
+  --gold-bright: #c9a96a; /* gold for text on navy */
+  --paper: #faf8f3; /* warm off-white page background */
+  --paper-shade: #f2efe7; /* subtle section banding */
+  --text: #24313f; /* primary slate text */
+  --text-muted: #5c6b7a; /* secondary text */
+  --line: #e2ddd0; /* warm hairline borders */
+  --success: #1e6b4e;
+  --danger: #a63a2e;
+  --warning: #8a6114;
+}
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-deep: var(--ink-deep);
+  --color-ink-raise: var(--ink-raise);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-paper: var(--paper);
+  --color-paper-shade: var(--paper-shade);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-success: var(--success);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+
+  /* Typography
+     - Segoe UI: base body/UI font (system font, no webfont needed)
+     - Newsreader: display serif for headlines and editorial voice
+     - Libre Baskerville: institutional serif for case numbers / document-like surfaces
+     - Montserrat: uppercase labels, nav, buttons, badges           */
+  --font-sans: "Segoe UI", "Segoe UI Variable Text", ui-sans-serif, system-ui,
+    -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-newsreader), "Segoe UI", Georgia, serif;
+  --font-serif: var(--font-baskerville), Georgia, "Times New Roman", serif;
+  --font-label: var(--font-montserrat), "Segoe UI", sans-serif;
+}
+
+body {
+  background: var(--paper);
+  color: var(--text);
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--gold);
+  color: #fff;
+}
+
+/* Visible, consistent focus states for keyboard users */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: #fff;
+  padding: 0.625rem 1rem;
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}
+
+/* Restrained motion; respect user preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

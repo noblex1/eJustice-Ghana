@@ -1,0 +1,186 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { requireUser } from "@/lib/auth";
+import { getCaseView } from "@/lib/queries";
+import { fmtDate, fmtDateTime, fmtAmount } from "@/lib/format";
+import { BackLink } from "@/components/ui/empty";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardBody } from "@/components/ui/card";
+import { Timeline } from "@/components/ui/timeline";
+import { EmptyState } from "@/components/ui/empty";
+import { CorrectionBanner } from "./correction-banner";
+import { RegistrarReview } from "./registrar-review";
+import { DocPanel } from "./doc-panel";
+import { HearingPanel } from "./hearing-panel";
+import { NotePanel } from "./note-panel";
+
+export default async function CaseWorkspacePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const user = await requireUser();
+  const { id } = await params;
+  const { tab = "overview" } = await searchParams;
+  const view = await getCaseView(user, id);
+  if (!view) notFound();
+
+  const { kase, events, documents, hearings, court } = view;
+  const ctx = { caseId: kase.id };
+  const isPartyWhoFiled = kase.filedById === user.id;
+  const isStaff = user.role === "registrar" || user.role === "judge" || user.role === "admin";
+
+  const TABS = [
+    ["overview", "Overview"],
+    ["documents", `Documents (${documents.length})`],
+    ["hearings", `Hearings (${hearings.length})`],
+    ["activity", "Activity"],
+  ] as const;
+
+  return (
+    <>
+      <BackLink href="/portal/cases" label="All cases" />
+
+      <header className="mt-4 rounded-lg border border-line bg-white p-6 md:p-8">
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-serif text-[15px] font-bold tracking-wide text-gold">
+            {kase.reference}
+          </p>
+          <StatusBadge status={kase.status} />
+          <Badge tone="neutral">Civil claim — debt recovery</Badge>
+        </div>
+        <h1 className="mt-3 max-w-2xl font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
+          {kase.title}
+        </h1>
+        <dl className="mt-5 grid gap-x-10 gap-y-2 text-sm text-muted sm:grid-cols-2">
+          <div className="flex gap-2">
+            <dt className="font-medium text-ink">Court:</dt>
+            <dd>{court ? `${court.name} (${court.type})` : "—"}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="font-medium text-ink">Amount claimed:</dt>
+            <dd className="font-bold">{fmtAmount(kase.amountClaimed)}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="font-medium text-ink">Filed:</dt>
+            <dd>{fmtDateTime(kase.createdAt)}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="font-medium text-ink">Last update:</dt>
+            <dd>{fmtDate(kase.updatedAt)}</dd>
+          </div>
+        </dl>
+      </header>
+
+      {kase.status === "correction_requested" && isPartyWhoFiled && (
+        <CorrectionBanner note={kase.correctionsNote ?? ""} ctx={ctx} currentDescription={kase.description} />
+      )}
+
+      {/* Tabs (server-rendered links — works without JavaScript) */}
+      <nav aria-label="Case sections" className="mt-8 flex gap-1 overflow-x-auto border-b border-line pb-px">
+        {TABS.map(([key, label]) => (
+          <Link
+            key={key}
+            href={`/portal/cases/${kase.id}?tab=${key}`}
+            aria-current={tab === key ? "page" : undefined}
+            className={`whitespace-nowrap rounded-t-md border-b-2 px-4 py-2.5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+              tab === key
+                ? "border-gold bg-white text-ink"
+                : "border-transparent text-muted hover:bg-white/60 hover:text-ink"
+            }`}
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
+
+      <div className="mt-6">
+        {tab === "overview" && (
+          <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+            <Card>
+              <CardBody>
+                <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+                  Claim summary
+                </h2>
+                <p className="mt-4 whitespace-pre-wrap text-[15px] leading-relaxed text-text">
+                  {kase.description}
+                </p>
+                <div className="mt-6">
+                  <h3 className="font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+                    Parties
+                  </h3>
+                  <ul className="mt-3 flex flex-col gap-3">
+                    {kase.parties.map((p, i) => (
+                      <li key={i} className="rounded-md border border-line bg-paper px-4 py-3">
+                        <p className="text-[15px] font-medium text-ink">
+                          {p.fullName}{" "}
+                          <Badge tone={p.role === "claimant" ? "ink" : "gold"} className="ml-1">
+                            {p.role}
+                          </Badge>
+                        </p>
+                        <p className="mt-1 text-[13px] text-muted">
+                          {p.address}
+                          {p.isRegistered ? " · registered user" : " · unregistered party"}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </CardBody>
+            </Card>
+
+            <div className="flex flex-col gap-6">
+              {isStaff && kase.status === "submitted" && <RegistrarReview ctx={ctx} />}
+              {isStaff && kase.status === "correction_requested" && (
+                <p className="rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+                  The party has been asked to make corrections; this filing returns for your
+                  review once resubmitted.
+                </p>
+              )}
+              {(user.role === "judge" || user.role === "admin") && kase.status === "accepted" && (
+                <NotePanel ctx={ctx} canClose />
+              )}
+              {user.role === "registrar" && kase.status === "accepted" && <NotePanel ctx={ctx} canClose />}
+              {isStaff && !["submitted", "correction_requested", "accepted"].includes(kase.status) && (
+                <Card>
+                  <CardBody>
+                    <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+                      Status
+                    </h2>
+                    <p className="mt-3 text-sm leading-relaxed text-muted">
+                      {kase.status === "rejected"
+                        ? "This filing was rejected. The decision and reason are in the activity timeline."
+                        : "This case file is closed."}
+                    </p>
+                  </CardBody>
+                </Card>
+              )}
+              {!isStaff && (
+                <EmptyState
+                  title="Confidential workspace"
+                  description="Only the parties, their lawyer and authorised court staff can see this case."
+                  className="items-start text-left"
+                />
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === "documents" && <DocPanel docList={documents} ctx={ctx} canAdd={isStaff || isPartyWhoFiled || kase.parties.some((p) => p.userId === user.id)} statusClosed={kase.status === "closed" || kase.status === "rejected"} />}
+
+        {tab === "hearings" && <HearingPanel hearings={hearings} ctx={ctx} canManage={user.role === "registrar" || user.role === "admin"} />}
+
+        {tab === "activity" && (
+          <Card>
+            <CardBody>
+              <Timeline events={events} />
+            </CardBody>
+          </Card>
+        )}
+      </div>
+    </>
+  );
+}

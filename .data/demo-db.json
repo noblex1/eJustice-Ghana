@@ -1,0 +1,388 @@
+{
+  "profiles": [
+    {
+      "id": "u-admin",
+      "email": "admin@ejustice.demo",
+      "fullName": "Akosua Mensah",
+      "role": "admin",
+      "status": "active",
+      "createdAt": "2026-01-04T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    },
+    {
+      "id": "u-reg-acc",
+      "email": "registrar.accra@ejustice.demo",
+      "fullName": "Yaw Boateng",
+      "role": "registrar",
+      "courtId": "c-acc-hi",
+      "status": "active",
+      "createdAt": "2026-01-24T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    },
+    {
+      "id": "u-reg-kum",
+      "email": "registrar.kumasi@ejustice.demo",
+      "fullName": "Abena Ofori",
+      "role": "registrar",
+      "courtId": "c-kum-hi",
+      "status": "active",
+      "createdAt": "2026-01-24T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    },
+    {
+      "id": "u-judge",
+      "email": "judge.tetteh@ejustice.demo",
+      "fullName": "Justice D. Tetteh",
+      "role": "judge",
+      "courtId": "c-acc-hi",
+      "status": "active",
+      "createdAt": "2026-02-13T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    },
+    {
+      "id": "u-lawyer",
+      "email": "counsel.abafo@ejustice.demo",
+      "fullName": "Nana A. Abafo (Esq.)",
+      "role": "lawyer",
+      "status": "active",
+      "createdAt": "2026-03-05T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    },
+    {
+      "id": "u-party-kwame",
+      "email": "party.kwame@ejustice.demo",
+      "fullName": "Kwame Asare",
+      "role": "party",
+      "status": "active",
+      "createdAt": "2026-09-01T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    },
+    {
+      "id": "u-party-efua",
+      "email": "party.efua@ejustice.demo",
+      "fullName": "Efua Darko",
+      "role": "party",
+      "status": "active",
+      "createdAt": "2026-09-16T09:00:00.000Z",
+      "passwordHash": "ffb258d390a18f47c1766ad5d90025e0650384a605d01accabc8d0456d36547d"
+    }
+  ],
+  "courts": [
+    {
+      "id": "c-acc-hi",
+      "name": "High Court, Accra",
+      "type": "High Court",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-acc-ci",
+      "name": "Circuit Court, Accra",
+      "type": "Circuit Court",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-acc-di",
+      "name": "District Court, Adjabeng",
+      "type": "District Court",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kum-hi",
+      "name": "High Court, Kumasi",
+      "type": "High Court",
+      "region": "Ashanti",
+      "district": "Kumasi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kum-di",
+      "name": "District Court, Asokwa",
+      "type": "District Court",
+      "region": "Ashanti",
+      "district": "Kumasi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tema-ci",
+      "name": "Circuit Court, Tema",
+      "type": "Circuit Court",
+      "region": "Greater Accra",
+      "district": "Tema Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tam-hi",
+      "name": "High Court, Tamale",
+      "type": "High Court",
+      "region": "Northern",
+      "district": "Tamale Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-cape-di",
+      "name": "District Court, Cape Coast",
+      "type": "District Court",
+      "region": "Central",
+      "district": "Cape Coast Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tak-ci",
+      "name": "Circuit Court, Takoradi",
+      "type": "Circuit Court",
+      "region": "Western",
+      "district": "Sekondi-Takoradi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-hofa",
+      "name": "Court of Appeal, Accra",
+      "type": "Court of Appeal",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    }
+  ],
+  "cases": [
+    {
+      "id": "cs-0001",
+      "reference": "EJ-2026-000001",
+      "caseType": "civil-debt-recovery",
+      "courtId": "c-acc-hi",
+      "title": "Payment of outstanding invoice — Brightline Supplies (demo)",
+      "status": "submitted",
+      "parties": [
+        {
+          "userId": "u-party-kwame",
+          "role": "claimant",
+          "fullName": "Kwame Asare",
+          "isRegistered": true,
+          "address": "12 Ring Road East, Osu, Accra",
+          "email": "party.kwame@ejustice.demo",
+          "phone": "024 000 0001"
+        },
+        {
+          "userId": "",
+          "role": "defendant",
+          "fullName": "Brightline Supplies Ltd (demo)",
+          "isRegistered": false,
+          "address": "44 Spintex Road, Accra",
+          "email": ""
+        }
+      ],
+      "filedById": "u-party-kwame",
+      "amountClaimed": 18500,
+      "description": "DEMO DATA — In January 2026 the claimant delivered goods and services under invoice INV-2026-041. Despite repeated written demands, the defendant has failed to pay the outstanding balance of GH₵ 18,500. The claimant seeks payment of the debt, interest and costs.",
+      "createdAt": "2026-10-22T10:00:00.000Z",
+      "updatedAt": "2026-10-22T10:00:00.000Z"
+    },
+    {
+      "id": "cs-0002",
+      "reference": "EJ-2026-000002",
+      "caseType": "civil-debt-recovery",
+      "courtId": "c-kum-hi",
+      "title": "Recovery of rent arrears — Adum property (demo)",
+      "status": "accepted",
+      "parties": [
+        {
+          "userId": "u-party-efua",
+          "role": "claimant",
+          "fullName": "Efua Darko",
+          "isRegistered": true,
+          "address": "8 Harper Road, Adum, Kumasi",
+          "email": "party.efua@ejustice.demo",
+          "phone": "055 000 0002"
+        },
+        {
+          "userId": "",
+          "role": "defendant",
+          "fullName": "Yaw Osei (demo)",
+          "isRegistered": false,
+          "address": "8 Harper Road, Adum, Kumasi",
+          "email": ""
+        }
+      ],
+      "filedById": "u-party-efua",
+      "amountClaimed": 7200,
+      "description": "DEMO DATA — The claimant seeks recovery of six months of unpaid rent on a commercial unit in Adum. The tenancy agreement and payment records are attached to the filing.",
+      "assignedJudgeId": "u-judge",
+      "createdAt": "2026-10-11T11:00:00.000Z",
+      "updatedAt": "2026-10-15T09:00:00.000Z"
+    }
+  ],
+  "caseEvents": [
+    {
+      "id": "e-1",
+      "caseId": "cs-0001",
+      "type": "filed",
+      "label": "Filing submitted",
+      "detail": "Civil claim — debt recovery submitted for registrar review.",
+      "actorId": "u-party-kwame",
+      "actorLabel": "Kwame Asare",
+      "at": "2026-10-22T10:00:00.000Z"
+    },
+    {
+      "id": "e-2",
+      "caseId": "cs-0002",
+      "type": "filed",
+      "label": "Filing submitted",
+      "detail": "Civil claim — debt recovery submitted for registrar review.",
+      "actorId": "u-party-efua",
+      "actorLabel": "Efua Darko",
+      "at": "2026-10-11T11:00:00.000Z"
+    },
+    {
+      "id": "e-3",
+      "caseId": "cs-0002",
+      "type": "accepted",
+      "label": "Case accepted",
+      "detail": "Filing accepted after registrar review.",
+      "actorId": "u-reg-kum",
+      "actorLabel": "Abena Ofori (Registrar)",
+      "at": "2026-10-15T09:00:00.000Z"
+    }
+  ],
+  "documents": [],
+  "hearings": [
+    {
+      "id": "h-1",
+      "caseId": "cs-0002",
+      "courtId": "c-kum-hi",
+      "startsAt": "2026-11-10T09:00:00.000Z",
+      "durationMinutes": 60,
+      "type": "directions",
+      "status": "scheduled",
+      "location": "Court 2, High Court, Kumasi",
+      "note": "Directions hearing. Parties to bring tenancy agreement.",
+      "isPublic": true,
+      "createdAt": "2026-10-16T09:00:00.000Z",
+      "updatedAt": "2026-10-16T09:00:00.000Z"
+    },
+    {
+      "id": "h-2",
+      "caseId": "cs-0002",
+      "courtId": "c-kum-hi",
+      "startsAt": "2026-12-10T09:00:00.000Z",
+      "durationMinutes": 120,
+      "type": "trial",
+      "status": "scheduled",
+      "location": "Court 2, High Court, Kumasi",
+      "isPublic": false,
+      "createdAt": "2026-10-16T09:00:00.000Z",
+      "updatedAt": "2026-10-16T09:00:00.000Z"
+    }
+  ],
+  "notifications": [
+    {
+      "id": "n-1",
+      "userId": "u-party-efua",
+      "title": "Hearing scheduled",
+      "body": "A directions hearing has been scheduled for your case EJ-2026-000002.",
+      "link": "/portal/cases/cs-0002",
+      "readAt": null,
+      "createdAt": "2026-10-16T09:00:00.000Z"
+    }
+  ],
+  "auditEvents": [
+    {
+      "id": "ae-1",
+      "at": "2026-10-15T09:00:00.000Z",
+      "actorId": "u-reg-kum",
+      "actorLabel": "Abena Ofori (Registrar)",
+      "action": "case.accepted",
+      "targetType": "case",
+      "targetId": "cs-0002",
+      "detail": "Filing accepted after review."
+    },
+    {
+      "id": "ae-2",
+      "at": "2026-10-11T11:00:00.000Z",
+      "actorId": "u-party-efua",
+      "actorLabel": "Efua Darko",
+      "action": "case.filed",
+      "targetType": "case",
+      "targetId": "cs-0002",
+      "detail": "Civil claim — debt recovery."
+    }
+  ],
+  "announcements": [
+    {
+      "id": "a-1",
+      "slug": "digital-filing-pilot",
+      "title": "Digital filing pilot opens for civil claims (demo)",
+      "body": "DEMO DATA — A pilot of online filing for civil claims is under way. Registered users can submit filings for registrar review and track their status online. Participation in the pilot does not replace any official court process.",
+      "status": "published",
+      "publishedAt": "2026-10-24T09:00:00.000Z",
+      "createdAt": "2026-10-24T09:00:00.000Z"
+    },
+    {
+      "id": "a-2",
+      "slug": "approved-legal-resources",
+      "title": "New approved legal resources added (demo)",
+      "body": "DEMO DATA — The legal resources section now includes guides on civil filing steps and general court information. All resources are reviewed before publication.",
+      "status": "published",
+      "publishedAt": "2026-10-19T09:00:00.000Z",
+      "createdAt": "2026-10-19T09:00:00.000Z"
+    },
+    {
+      "id": "a-3",
+      "slug": "registry-counter-hours",
+      "title": "Registry opening hours (demo)",
+      "body": "DEMO DATA — Registry counters generally operate from 8:00 am to 4:00 pm on business days. Confirm current hours with the relevant registry before travelling.",
+      "status": "published",
+      "publishedAt": "2026-10-10T09:00:00.000Z",
+      "createdAt": "2026-10-10T09:00:00.000Z"
+    }
+  ],
+  "resources": [
+    {
+      "id": "r-1",
+      "title": "Judicial Service of Ghana — official website",
+      "description": "Official information about the courts of Ghana and registry services.",
+      "url": "https://www.judicial.gov.gh",
+      "category": "law",
+      "approved": true,
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    },
+    {
+      "id": "r-2",
+      "title": "Guide — steps in a civil claim (demo)",
+      "description": "An overview of how a civil claim usually proceeds, from filing to judgment.",
+      "url": "https://www.judicial.gov.gh",
+      "category": "guide",
+      "approved": true,
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    },
+    {
+      "id": "r-3",
+      "title": "General claim form reference (demo)",
+      "description": "A sample of the information usually required for a civil filing.",
+      "url": "https://www.judicial.gov.gh",
+      "category": "form",
+      "approved": true,
+      "createdAt": "2026-10-01T09:00:00.000Z"
+    }
+  ],
+  "invitations": [
+    {
+      "id": "i-1",
+      "email": "new.registrar.tamale@ejustice.demo",
+      "role": "registrar",
+      "courtId": "c-tam-hi",
+      "status": "pending",
+      "invitedBy": "u-admin",
+      "invitedAt": "2026-10-28T09:00:00.000Z"
+    }
+  ],
+  "counters": {
+    "cases": 2,
+    "hearings": 2,
+    "docs": 0
+  }
+}

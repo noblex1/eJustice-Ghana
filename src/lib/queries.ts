@@ -1,0 +1,224 @@
+/**
+ * Server-side queries over the demo store.
+ * In Supabase mode these become typed queries enforced by RLS —
+ * see supabase/migrations/ and README "Switching to Supabase".
+ */
+import "server-only";
+import { cache } from "react";
+import { getDB } from "./demo/store";
+import type { DemoDB } from "./demo/seed";
+import { Profile, PublicResource, CaseRecord, Court } from "./types";
+import { canViewCase } from "./permissions";
+
+export interface CourtFilters {
+  region?: string;
+  type?: string;
+  q?: string;
+}
+
+export const listCourts = cache((f: CourtFilters = {}): Court[] => {
+  const db = getDB();
+  let rows = [...db.courts];
+  if (f.region) rows = rows.filter((c) => c.region === f.region);
+  if (f.type) rows = rows.filter((c) => c.type === f.type);
+  if (f.q) {
+    const q = f.q.toLowerCase();
+    rows = rows.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) || c.district.toLowerCase().includes(q),
+    );
+  }
+  return rows.sort(
+    (a, b) =>
+      a.region.localeCompare(b.region) || a.name.localeCompare(b.name),
+  );
+});
+
+export const getCourt = cache((id: string): Court | undefined => {
+  return getDB().courts.find((c) => c.id === id);
+});
+
+export const listPublishedAnnouncements = cache(() =>
+  getDB()
+    .announcements.filter((a) => a.status === "published")
+    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")),
+);
+
+export const getAnnouncementBySlug = cache((slug: string) =>
+  getDB().announcements.find((a) => a.slug === slug && a.status === "published"),
+);
+
+export const listApprovedResources = cache((): PublicResource[] =>
+  getDB()
+    .resources.filter((r) => r.approved)
+    .sort((a, b) => a.title.localeCompare(b.title)),
+);
+
+export interface PublicHearingView {
+  hearing: DemoDB["hearings"][number];
+  court?: Court;
+  caseTitle: string;
+  caseReference: string;
+}
+
+export const listPublicHearings = cache((): PublicHearingView[] => {
+  const db = getDB();
+  return db.hearings
+    .filter((h) => h.isPublic && h.status !== "held" && h.status !== "vacated")
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .map((hearing) => ({
+      hearing,
+      court: db.courts.find((c) => c.id === hearing.courtId),
+      caseTitle: db.cases.find((c) => c.id === hearing.caseId)?.title ?? "",
+      caseReference: db.cases.find((c) => c.id === hearing.caseId)?.reference ?? "",
+    }));
+});
+
+/* ------------------------------------------------------------------ */
+/* Authenticated views                                                 */
+
+export const listNotifications = cache((userId: string) =>
+  getDB()
+    .notifications.filter((n) => n.userId === userId)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
+);
+
+export const unreadNotificationCount = cache((userId: string) =>
+  getDB().notifications.filter((n) => n.userId === userId && !n.readAt).length,
+);
+
+/** Cases visible to a user. A staff role must NOT expose every case —
+ *  officials are scoped to their own court. */
+export const listCasesForUser = cache((user: Profile): CaseRecord[] => {
+  const db = getDB();
+  const mine = db.cases.filter((k) => {
+    if (k.filedById === user.id) return true;
+    if (k.parties.some((p) => p.userId === user.id)) return true;
+    if (user.role === "registrar" || user.role === "judge")
+      return k.courtId === user.courtId;
+    if (user.role === "admin") return true;
+    return false;
+  });
+  return mine.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+});
+
+export interface CaseView {
+  kase: CaseRecord;
+  events: DemoDB["caseEvents"];
+  documents: DemoDB["documents"];
+  hearings: DemoDB["hearings"];
+  court?: Court;
+}
+
+export const getCaseView = cache((user: Profile, caseId: string): CaseView | null => {
+  const db = getDB();
+  const kase = db.cases.find((c) => c.id === caseId || c.reference === caseId);
+  if (!kase || !canViewCase(user, kase)) return null;
+  return {
+    kase,
+    events: db.caseEvents
+      .filter((e) => e.caseId === kase.id)
+      .sort((a, b) => b.at.localeCompare(a.at)),
+    documents: db.documents
+      .filter((d) => d.caseId === kase.id)
+      .sort((a, b) => b.uploadedAt.localeCompare(a.uploadedAt)),
+    hearings: db.hearings
+      .filter((h) => h.caseId === kase.id)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt)),
+    court: db.courts.find((c) => c.id === kase.courtId),
+  };
+});
+
+/** Registrar filing queue for their court. */
+export const listRegistrarQueue = cache((user: Profile): CaseRecord[] => {
+  const db = getDB();
+  const queue = db.cases.filter((k) => {
+    if (k.status !== "submitted" && k.status !== "correction_requested")
+      return false;
+    if (user.role === "admin") return true;
+    return k.courtId === user.courtId;
+  });
+  return queue.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+});
+
+export interface CaseRowView {
+  kase: CaseRecord;
+  court?: Court;
+}
+
+export const listCasesByStatus = cache(
+  (statuses: CaseRecord["status"][]): CaseRowView[] => {
+    const db = getDB();
+    return db.cases
+      .filter((c) => statuses.includes(c.status))
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .map((kase) => ({
+        kase,
+        court: db.courts.find((c) => c.id === kase.courtId),
+      }));
+  },
+);
+
+export const listUpcomingHearingsForUser = cache((user: Profile) => {
+  const db = getDB();
+  const now = new Date().toISOString();
+  return db.hearings
+    .filter((h) => {
+      if (h.startsAt < now) return false;
+      const kase = db.cases.find((c) => c.id === h.caseId);
+      if (!kase) return false;
+      if (kase.parties.some((p) => p.userId === user.id) || kase.filedById === user.id)
+        return true;
+      if ((user.role === "registrar" || user.role === "judge") && kase.courtId === user.courtId)
+        return true;
+      return user.role === "admin";
+    })
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .slice(0, 6)
+    .map((hearing) => ({
+      hearing,
+      kase: db.cases.find((c) => c.id === hearing.caseId)!,
+      court: db.courts.find((c) => c.id === hearing.courtId),
+    }));
+});
+
+/* Admin views ------------------------------------------------------- */
+
+export const listProfiles = cache((): Omit<Profile, never>[] =>
+  getDB()
+    .profiles.map(({ passwordHash: _ph, ...p }) => p)
+    .sort((a, b) => a.fullName.localeCompare(b.fullName)),
+);
+
+export const listInvitations = cache(() =>
+  getDB()
+    .invitations.sort((a, b) => b.invitedAt.localeCompare(a.invitedAt)),
+);
+
+export const listAuditEvents = cache(() =>
+  getDB()
+    .auditEvents.sort((a, b) => b.at.localeCompare(a.at))
+    .slice(0, 100),
+);
+
+export const adminMetrics = cache(() => {
+  const db = getDB();
+  return {
+    cases: db.cases.length,
+    awaitingReview: db.cases.filter((c) => c.status === "submitted").length,
+    upcomingHearings: db.hearings.filter(
+      (h) => h.startsAt > new Date().toISOString() && h.status === "scheduled",
+    ).length,
+    pendingInvitations: db.invitations.filter((i) => i.status === "pending").length,
+    accounts: db.profiles.length,
+  };
+});
+
+export const publicMetrics = cache(() => {
+  const db = getDB();
+  return {
+    courts: db.courts.length,
+    regions: new Set(db.courts.map((c) => c.region)).size,
+    resources: db.resources.filter((r) => r.approved).length,
+  };
+});

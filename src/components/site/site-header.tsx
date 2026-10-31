@@ -1,0 +1,116 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Scale, Menu, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const NAV = [
+  { href: "/", label: "Home" },
+  { href: "/courts", label: "Courts" },
+  { href: "/announcements", label: "Announcements" },
+  { href: "/resources", label: "Legal resources" },
+  { href: "/hearings", label: "Public hearings" },
+];
+
+export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-gold/30 bg-ink text-white h-[56px]">
+      <div className="flex h-[56px] items-center justify-between px-5 md:px-8">
+        {/* Logo - Far Left */}
+        <Link href="/" className="flex items-center gap-3" aria-label="eJustice Ghana home">
+          <span className="grid size-10 place-items-center rounded-md border border-gold/40 bg-ink-deep text-gold-bright">
+            <Scale className="size-5" strokeWidth={1.75} aria-hidden />
+          </span>
+          <span className="leading-tight">
+            <span className="block font-display text-[19px] font-medium tracking-tight">
+              eJustice <span className="text-gold-bright">Ghana</span>
+            </span>
+            <span className="block font-label text-[9.5px] font-medium uppercase tracking-[0.28em] text-white/60">
+              A connected justice system
+            </span>
+          </span>
+        </Link>
+
+        {/* Desktop nav - Far Right */}
+        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => {
+            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.1em] text-white/75 transition-colors hover:bg-white/10 hover:text-white",
+                  active && "bg-white/10 text-gold-bright",
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+          <span aria-hidden className="mx-2 h-6 w-px bg-white/20" />
+          {signedIn ? (
+            <Link
+              href="/portal"
+              className="rounded-md border border-gold/50 bg-transparent px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-gold-bright transition-colors hover:bg-gold hover:text-ink"
+            >
+              My account
+            </Link>
+          ) : (
+            <Link
+              href="/signin"
+              className="rounded-md border border-gold/50 px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-gold-bright transition-colors hover:bg-gold hover:text-ink"
+            >
+              Sign in
+            </Link>
+          )}
+        </nav>
+
+        {/* Mobile toggle */}
+        <button
+          type="button"
+          className="grid size-10 place-items-center rounded-md text-white lg:hidden"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+          <span className="sr-only">Toggle menu</span>
+        </button>
+      </div>
+
+      {/* Mobile nav */}
+      {open && (
+        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 bg-ink px-5 pb-5 pt-3 lg:hidden">
+          <ul className="flex flex-col gap-1">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  className="block rounded-sm px-3 py-2.5 font-label text-[13px] font-medium uppercase tracking-[0.1em] text-white/80 hover:bg-white/10 hover:text-white"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                href={signedIn ? "/portal" : "/signin"}
+                onClick={() => setOpen(false)}
+                className="mt-2 block rounded-md border border-gold/50 px-3 py-2.5 text-center font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-gold-bright"
+              >
+                {signedIn ? "My account" : "Sign in"}
+              </Link>
+            </li>
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}

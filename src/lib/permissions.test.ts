@@ -1,0 +1,104 @@
+import { describe, it, expect } from "vitest";
+import {
+  canViewCase,
+  canReviewFilings,
+  canManageHearings,
+  canAddCaseDocument,
+  canSubmitCorrections,
+  canManageUsers,
+} from "@/lib/permissions";
+import type { CaseRecord, Profile } from "@/lib/types";
+
+const profile = (id: string, role: Profile["role"], courtId?: string, status: Profile["status"] = "active"): Profile => ({
+  id,
+  email: `${id}@ejustice.demo`,
+  fullName: id,
+  role,
+  courtId,
+  status,
+  createdAt: "2026-01-01T00:00:00Z",
+});
+
+const caseOf = (over: Partial<CaseRecord> = {}): CaseRecord => ({
+  id: "cs-1",
+  reference: "EJ-2026-000001",
+  caseType: "civil-debt-recovery",
+  courtId: "c-acc-hi",
+  title: "Demo claim",
+  status: "submitted",
+  parties: [{ userId: "u-party", role: "claimant", fullName: "Party", isRegistered: true, address: "x" }],
+  filedById: "u-party",
+  amountClaimed: 100,
+  description: "Demo",
+  createdAt: "2026-01-01T00:00:00Z",
+  updatedAt: "2026-01-01T00:00:00Z",
+  ...over,
+});
+
+describe("case visibility (least privilege)", () => {
+  it("parties see their own cases", () => {
+    expect(canViewCase(profile("u-party", "party"), caseOf())).toBe(true);
+  });
+
+  it("unrelated accounts see nothing", () => {
+    expect(canViewCase(profile("u-stranger", "party"), caseOf())).toBe(false);
+    expect(canViewCase(null, caseOf())).toBe(false);
+  });
+
+  it("registrars are scoped to their own court", () => {
+    const courtRegistrar = caseOf();
+    expect(canViewCase(profile("u-reg", "registrar", "c-acc-hi"), courtRegistrar)).toBe(true);
+    expect(canViewCase(profile("u-reg-kum", "registrar", "c-kum-hi"), courtRegistrar)).toBe(false);
+  });
+
+  it("a judge role does NOT grant access to every case", () => {
+    expect(canViewCase(profile("u-judge", "judge", "c-acc-hi"), caseOf())).toBe(true);
+    expect(canViewCase(profile("u-judge", "judge", "c-kum-hi"), caseOf())).toBe(false);
+  });
+
+  it("an assigned judge can see the case even at another court", () => {
+    expect(canViewCase(profile("u-judge", "judge", "c-kum-hi"), caseOf({ assignedJudgeId: "u-judge" }))).toBe(true);
+  });
+
+  it("suspended accounts are locked out", () => {
+    expect(canViewCase(profile("u-party", "party", undefined, "suspended"), caseOf())).toBe(false);
+  });
+});
+
+describe("registrar review", () => {
+  it("only the registrar of the case court can review", () => {
+    expect(canReviewFilings(profile("u-reg", "registrar", "c-acc-hi"), "c-acc-hi")).toBe(true);
+    expect(canReviewFilings(profile("u-reg", "registrar", "c-acc-hi"), "c-kum-hi")).toBe(false);
+    expect(canReviewFilings(profile("u-party", "party"), "c-acc-hi")).toBe(false);
+    expect(canReviewFilings(profile("u-admin", "admin"), "c-kum-hi")).toBe(true);
+  });
+});
+
+describe("hearings + administration", () => {
+  it("hearings are managed by registrars/admins only", () => {
+    expect(canManageHearings(profile("u-reg", "registrar"))).toBe(true);
+    expect(canManageHearings(profile("u-judge", "judge"))).toBe(false);
+  });
+
+  it("role administration is admin-only", () => {
+    expect(canManageUsers(profile("u-admin", "admin"))).toBe(true);
+    expect(canManageUsers(profile("u-reg", "registrar"))).toBe(false);
+  });
+});
+
+describe("documents and corrections", () => {
+  it("parties may add documents while the file is open", () => {
+    expect(canAddCaseDocument(profile("u-party", "party"), caseOf())).toBe(true);
+    expect(canAddCaseDocument(profile("u-party", "party"), caseOf({ status: "closed" }))).toBe(false);
+  });
+
+  it("strangers may never upload", () => {
+    expect(canAddCaseDocument(profile("u-stranger", "party"), caseOf())).toBe(false);
+  });
+
+  it("only the filer can resubmit corrections, and only when corrections were requested", () => {
+    expect(canSubmitCorrections(profile("u-party", "party"), caseOf({ status: "correction_requested" }))).toBe(true);
+    expect(canSubmitCorrections(profile("u-party", "party"), caseOf({ status: "submitted" }))).toBe(false);
+    expect(canSubmitCorrections(profile("u-other", "party"), caseOf({ status: "correction_requested" }))).toBe(false);
+  });
+});
