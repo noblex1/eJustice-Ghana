@@ -7,7 +7,6 @@ const HERO_IMAGES = [
   "/hero/pexels-ekaterina-bolovtsova-6077326.jpg",
   "/hero/pexels-ekaterina-bolovtsova-6077381.jpg",
   "/hero/pexels-ekaterina-bolovtsova-6077447.jpg",
-  "/hero/pexels-khezez-34816941.jpg",
   "/hero/pexels-khezez-34817069.jpg",
 ];
 
