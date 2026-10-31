@@ -5,7 +5,6 @@ import { COURT_TYPES, REGIONS } from "@/lib/constants";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/ui/page-header";
-import { DemoNotice } from "@/components/ui/demo-notice";
 
 export const metadata = { title: "Court directory" };
 
@@ -22,12 +21,11 @@ export default async function CourtsPage({
       <PageHeader
         kicker="Public portal"
         title="Court directory"
-        intro="Find courts by region, district and type. Filings and hearings appear in the secure portal once you sign in."
+        intro="Find courts across all 16 regions of Ghana by location or court type."
       />
-      <DemoNotice className="mb-10" />
 
       {/* Filters */}
-      <form className="mb-8 grid gap-4 rounded-lg border border-line bg-white p-5 md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <form className="mb-8 grid gap-4 rounded-xl border border-line bg-white p-6 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <div>
           <label htmlFor="q" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
             Search
@@ -85,28 +83,32 @@ export default async function CourtsPage({
         </button>
       </form>
 
-      <p className="mb-4 text-sm text-muted">
-        Showing {courts.length} {courts.length === 1 ? "court" : "courts"}
+      <div className="mb-6 flex items-center justify-between">
+        <p className="text-sm text-muted">
+          Showing {courts.length} {courts.length === 1 ? "court" : "courts"}
+        </p>
         {(region || type || q) && (
-          <> — <Link href="/courts" className="underline decoration-gold underline-offset-4">clear filters</Link></>
+          <Link href="/courts" className="text-sm font-medium text-ink underline decoration-gold underline-offset-4 hover:text-gold">
+            Clear filters
+          </Link>
         )}
-      </p>
+      </div>
 
       {courts.length === 0 ? (
         <EmptyState
-          title="No courts match those filters"
-          description="Try a different region, court type or search term."
+          title="No courts found"
+          description="Try adjusting your filters or search term."
         />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {courts.map((c) => (
-            <li key={c.id} className="rounded-lg border border-line bg-white p-6 shadow-[0_1px_2px_rgba(11,31,58,0.05)] transition-colors hover:border-ink/25">
+            <li key={c.id} className="rounded-xl border border-line bg-white p-6 shadow-sm transition-all hover:scale-[1.02] hover:border-gold/40 hover:shadow-lg">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="font-display text-xl font-medium text-ink">{c.name}</h2>
+                <h2 className="font-display text-lg font-medium text-ink md:text-xl">{c.name}</h2>
                 <Badge tone="ink">{c.type}</Badge>
               </div>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-muted">
-                <MapPin className="size-3.5" aria-hidden />
+              <p className="mt-3 flex items-center gap-1.5 text-sm text-muted">
+                <MapPin className="size-4" aria-hidden />
                 {c.district}, {c.region} Region
               </p>
             </li>

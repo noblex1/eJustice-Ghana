@@ -69,6 +69,30 @@
   ],
   "courts": [
     {
+      "id": "c-supreme",
+      "name": "Supreme Court of Ghana",
+      "type": "Supreme Court",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-appeal-acc",
+      "name": "Court of Appeal, Accra",
+      "type": "Court of Appeal",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-appeal-kum",
+      "name": "Court of Appeal, Kumasi",
+      "type": "Court of Appeal",
+      "region": "Ashanti",
+      "district": "Kumasi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
       "id": "c-acc-hi",
       "name": "High Court, Accra",
       "type": "High Court",
@@ -77,15 +101,23 @@
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
-      "id": "c-acc-ci",
-      "name": "Circuit Court, Accra",
+      "id": "c-acc-ci-1",
+      "name": "Circuit Court, Accra (High Street)",
       "type": "Circuit Court",
       "region": "Greater Accra",
       "district": "Accra Metropolitan",
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
-      "id": "c-acc-di",
+      "id": "c-acc-ci-2",
+      "name": "Circuit Court, Adjabeng",
+      "type": "Circuit Court",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-acc-di-1",
       "name": "District Court, Adjabeng",
       "type": "District Court",
       "region": "Greater Accra",
@@ -93,19 +125,19 @@
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
-      "id": "c-kum-hi",
-      "name": "High Court, Kumasi",
-      "type": "High Court",
-      "region": "Ashanti",
-      "district": "Kumasi Metropolitan",
+      "id": "c-acc-di-2",
+      "name": "District Court, Kaneshie",
+      "type": "District Court",
+      "region": "Greater Accra",
+      "district": "Accra Metropolitan",
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
-      "id": "c-kum-di",
-      "name": "District Court, Asokwa",
-      "type": "District Court",
-      "region": "Ashanti",
-      "district": "Kumasi Metropolitan",
+      "id": "c-tema-hi",
+      "name": "High Court, Tema",
+      "type": "High Court",
+      "region": "Greater Accra",
+      "district": "Tema Metropolitan",
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
@@ -117,11 +149,99 @@
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
-      "id": "c-tam-hi",
-      "name": "High Court, Tamale",
+      "id": "c-tema-di",
+      "name": "District Court, Tema",
+      "type": "District Court",
+      "region": "Greater Accra",
+      "district": "Tema Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-adenta-di",
+      "name": "District Court, Adenta",
+      "type": "District Court",
+      "region": "Greater Accra",
+      "district": "Adenta Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-madina-di",
+      "name": "District Court, Madina",
+      "type": "District Court",
+      "region": "Greater Accra",
+      "district": "La Nkwantanang Madina Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kum-hi",
+      "name": "High Court, Kumasi",
       "type": "High Court",
-      "region": "Northern",
-      "district": "Tamale Metropolitan",
+      "region": "Ashanti",
+      "district": "Kumasi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kum-ci-1",
+      "name": "Circuit Court, Kumasi",
+      "type": "Circuit Court",
+      "region": "Ashanti",
+      "district": "Kumasi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kum-di-1",
+      "name": "District Court, Asokwa",
+      "type": "District Court",
+      "region": "Ashanti",
+      "district": "Asokwa Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kum-di-2",
+      "name": "District Court, Adum",
+      "type": "District Court",
+      "region": "Ashanti",
+      "district": "Kumasi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-obuasi-ci",
+      "name": "Circuit Court, Obuasi",
+      "type": "Circuit Court",
+      "region": "Ashanti",
+      "district": "Obuasi Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-obuasi-di",
+      "name": "District Court, Obuasi",
+      "type": "District Court",
+      "region": "Ashanti",
+      "district": "Obuasi Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-mampong-di",
+      "name": "District Court, Mampong",
+      "type": "District Court",
+      "region": "Ashanti",
+      "district": "Mampong Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-cape-hi",
+      "name": "High Court, Cape Coast",
+      "type": "High Court",
+      "region": "Central",
+      "district": "Cape Coast Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-cape-ci",
+      "name": "Circuit Court, Cape Coast",
+      "type": "Circuit Court",
+      "region": "Central",
+      "district": "Cape Coast Metropolitan",
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
@@ -133,6 +253,78 @@
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
+      "id": "c-winneba-di",
+      "name": "District Court, Winneba",
+      "type": "District Court",
+      "region": "Central",
+      "district": "Effutu Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kasoa-ci",
+      "name": "Circuit Court, Kasoa",
+      "type": "Circuit Court",
+      "region": "Central",
+      "district": "Awutu Senya East Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-kasoa-di",
+      "name": "District Court, Kasoa",
+      "type": "District Court",
+      "region": "Central",
+      "district": "Awutu Senya East Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-koforidua-hi",
+      "name": "High Court, Koforidua",
+      "type": "High Court",
+      "region": "Eastern",
+      "district": "New Juaben Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-koforidua-ci",
+      "name": "Circuit Court, Koforidua",
+      "type": "Circuit Court",
+      "region": "Eastern",
+      "district": "New Juaben Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-koforidua-di",
+      "name": "District Court, Koforidua",
+      "type": "District Court",
+      "region": "Eastern",
+      "district": "New Juaben Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-nsawam-di",
+      "name": "District Court, Nsawam",
+      "type": "District Court",
+      "region": "Eastern",
+      "district": "Nsawam Adoagyiri Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-akosombo-di",
+      "name": "District Court, Akosombo",
+      "type": "District Court",
+      "region": "Eastern",
+      "district": "Asuogyaman",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tak-hi",
+      "name": "High Court, Sekondi-Takoradi",
+      "type": "High Court",
+      "region": "Western",
+      "district": "Sekondi-Takoradi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
       "id": "c-tak-ci",
       "name": "Circuit Court, Takoradi",
       "type": "Circuit Court",
@@ -141,11 +333,227 @@
       "createdAt": "2025-09-26T09:00:00.000Z"
     },
     {
-      "id": "c-hofa",
-      "name": "Court of Appeal, Accra",
-      "type": "Court of Appeal",
-      "region": "Greater Accra",
-      "district": "Accra Metropolitan",
+      "id": "c-tak-di",
+      "name": "District Court, Takoradi",
+      "type": "District Court",
+      "region": "Western",
+      "district": "Sekondi-Takoradi Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tarkwa-di",
+      "name": "District Court, Tarkwa",
+      "type": "District Court",
+      "region": "Western",
+      "district": "Tarkwa-Nsuaem Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tam-hi",
+      "name": "High Court, Tamale",
+      "type": "High Court",
+      "region": "Northern",
+      "district": "Tamale Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tam-ci",
+      "name": "Circuit Court, Tamale",
+      "type": "Circuit Court",
+      "region": "Northern",
+      "district": "Tamale Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-tam-di",
+      "name": "District Court, Tamale",
+      "type": "District Court",
+      "region": "Northern",
+      "district": "Tamale Metropolitan",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-yendi-di",
+      "name": "District Court, Yendi",
+      "type": "District Court",
+      "region": "Northern",
+      "district": "Yendi Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-ho-hi",
+      "name": "High Court, Ho",
+      "type": "High Court",
+      "region": "Volta",
+      "district": "Ho Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-ho-ci",
+      "name": "Circuit Court, Ho",
+      "type": "Circuit Court",
+      "region": "Volta",
+      "district": "Ho Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-ho-di",
+      "name": "District Court, Ho",
+      "type": "District Court",
+      "region": "Volta",
+      "district": "Ho Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-hohoe-di",
+      "name": "District Court, Hohoe",
+      "type": "District Court",
+      "region": "Volta",
+      "district": "Hohoe Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-sunyani-hi",
+      "name": "High Court, Sunyani",
+      "type": "High Court",
+      "region": "Bono",
+      "district": "Sunyani Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-sunyani-ci",
+      "name": "Circuit Court, Sunyani",
+      "type": "Circuit Court",
+      "region": "Bono",
+      "district": "Sunyani Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-sunyani-di",
+      "name": "District Court, Sunyani",
+      "type": "District Court",
+      "region": "Bono",
+      "district": "Sunyani Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-bolga-hi",
+      "name": "High Court, Bolgatanga",
+      "type": "High Court",
+      "region": "Upper East",
+      "district": "Bolgatanga Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-bolga-ci",
+      "name": "Circuit Court, Bolgatanga",
+      "type": "Circuit Court",
+      "region": "Upper East",
+      "district": "Bolgatanga Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-bolga-di",
+      "name": "District Court, Bolgatanga",
+      "type": "District Court",
+      "region": "Upper East",
+      "district": "Bolgatanga Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-wa-hi",
+      "name": "High Court, Wa",
+      "type": "High Court",
+      "region": "Upper West",
+      "district": "Wa Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-wa-ci",
+      "name": "Circuit Court, Wa",
+      "type": "Circuit Court",
+      "region": "Upper West",
+      "district": "Wa Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-wa-di",
+      "name": "District Court, Wa",
+      "type": "District Court",
+      "region": "Upper West",
+      "district": "Wa Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-goaso-ci",
+      "name": "Circuit Court, Goaso",
+      "type": "Circuit Court",
+      "region": "Ahafo",
+      "district": "Asunafo North Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-goaso-di",
+      "name": "District Court, Goaso",
+      "type": "District Court",
+      "region": "Ahafo",
+      "district": "Asunafo North Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-techiman-ci",
+      "name": "Circuit Court, Techiman",
+      "type": "Circuit Court",
+      "region": "Bono East",
+      "district": "Techiman Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-techiman-di",
+      "name": "District Court, Techiman",
+      "type": "District Court",
+      "region": "Bono East",
+      "district": "Techiman Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-sefwi-di",
+      "name": "District Court, Sefwi Wiawso",
+      "type": "District Court",
+      "region": "Western North",
+      "district": "Sefwi Wiawso Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-nalerigu-di",
+      "name": "District Court, Nalerigu",
+      "type": "District Court",
+      "region": "North East",
+      "district": "Mamprugu Moagduri",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-damongo-ci",
+      "name": "Circuit Court, Damongo",
+      "type": "Circuit Court",
+      "region": "Savannah",
+      "district": "West Gonja Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-damongo-di",
+      "name": "District Court, Damongo",
+      "type": "District Court",
+      "region": "Savannah",
+      "district": "West Gonja Municipal",
+      "createdAt": "2025-09-26T09:00:00.000Z"
+    },
+    {
+      "id": "c-dambai-di",
+      "name": "District Court, Dambai",
+      "type": "District Court",
+      "region": "Oti",
+      "district": "Krachi East Municipal",
       "createdAt": "2025-09-26T09:00:00.000Z"
     }
   ],
@@ -155,7 +563,7 @@
       "reference": "EJ-2026-000001",
       "caseType": "civil-debt-recovery",
       "courtId": "c-acc-hi",
-      "title": "Payment of outstanding invoice — Brightline Supplies (demo)",
+      "title": "Payment of outstanding invoice — Brightline Supplies",
       "status": "submitted",
       "parties": [
         {
@@ -170,7 +578,7 @@
         {
           "userId": "",
           "role": "defendant",
-          "fullName": "Brightline Supplies Ltd (demo)",
+          "fullName": "Brightline Supplies Ltd",
           "isRegistered": false,
           "address": "44 Spintex Road, Accra",
           "email": ""
@@ -178,7 +586,7 @@
       ],
       "filedById": "u-party-kwame",
       "amountClaimed": 18500,
-      "description": "DEMO DATA — In January 2026 the claimant delivered goods and services under invoice INV-2026-041. Despite repeated written demands, the defendant has failed to pay the outstanding balance of GH₵ 18,500. The claimant seeks payment of the debt, interest and costs.",
+      "description": "In January 2026 the claimant delivered goods and services under invoice INV-2026-041. Despite repeated written demands, the defendant has failed to pay the outstanding balance of GH₵ 18,500. The claimant seeks payment of the debt, interest and costs.",
       "createdAt": "2026-10-22T10:00:00.000Z",
       "updatedAt": "2026-10-22T10:00:00.000Z"
     },
@@ -187,7 +595,7 @@
       "reference": "EJ-2026-000002",
       "caseType": "civil-debt-recovery",
       "courtId": "c-kum-hi",
-      "title": "Recovery of rent arrears — Adum property (demo)",
+      "title": "Recovery of rent arrears — Adum property",
       "status": "accepted",
       "parties": [
         {
@@ -202,7 +610,7 @@
         {
           "userId": "",
           "role": "defendant",
-          "fullName": "Yaw Osei (demo)",
+          "fullName": "Yaw Osei",
           "isRegistered": false,
           "address": "8 Harper Road, Adum, Kumasi",
           "email": ""
@@ -210,106 +618,10 @@
       ],
       "filedById": "u-party-efua",
       "amountClaimed": 7200,
-      "description": "DEMO DATA — The claimant seeks recovery of six months of unpaid rent on a commercial unit in Adum. The tenancy agreement and payment records are attached to the filing.",
+      "description": "The claimant seeks recovery of six months of unpaid rent on a commercial unit in Adum. The tenancy agreement and payment records are attached to the filing.",
       "assignedJudgeId": "u-judge",
       "createdAt": "2026-10-11T11:00:00.000Z",
       "updatedAt": "2026-10-15T09:00:00.000Z"
-    },
-    {
-      "id": "cs-f041d4ed-5",
-      "reference": "EJ-2026-000003",
-      "caseType": "civil-debt-recovery",
-      "courtId": "c-kum-di",
-      "title": "Unpaid invoice from Brightline Supplies",
-      "status": "submitted",
-      "parties": [
-        {
-          "userId": "u-party-kwame",
-          "role": "claimant",
-          "fullName": "Kwame Mensah",
-          "isRegistered": true,
-          "address": "12 Independence Ave, Accra",
-          "email": "party.kwame@ejustice.demo",
-          "phone": "024 111 1111"
-        },
-        {
-          "userId": "",
-          "role": "defendant",
-          "fullName": "Brightline Supplies Ltd",
-          "isRegistered": false,
-          "address": "45 Trade Street, Accra",
-          "email": "billing@brightline.demo"
-        }
-      ],
-      "filedById": "u-party-kwame",
-      "amountClaimed": 12500,
-      "description": "Brightline Supplies Ltd supplied goods under invoice BL-2231 in March and the amount remains unpaid after repeated written demands.",
-      "createdAt": "2026-10-31T15:14:39.474Z",
-      "updatedAt": "2026-10-31T15:14:39.474Z"
-    },
-    {
-      "id": "cs-7bce1d36-f",
-      "reference": "EJ-2026-000004",
-      "caseType": "civil-debt-recovery",
-      "courtId": "c-kum-hi",
-      "title": "Final demand for unpaid invoice BL-2231",
-      "status": "accepted",
-      "parties": [
-        {
-          "userId": "u-party-kwame",
-          "role": "claimant",
-          "fullName": "Kwame Asare",
-          "isRegistered": true,
-          "address": "12 Independence Ave, Accra",
-          "email": "party.kwame@ejustice.demo",
-          "phone": "024 111 1111"
-        },
-        {
-          "userId": "",
-          "role": "defendant",
-          "fullName": "Brightline Supplies Ltd",
-          "isRegistered": false,
-          "address": "45 Trade Street, Accra",
-          "email": "billing@brightline.demo"
-        }
-      ],
-      "filedById": "u-party-kwame",
-      "amountClaimed": 12500,
-      "description": "Brightline Supplies Ltd supplied goods under invoice BL-2231; the amount remains unpaid after written demands.",
-      "createdAt": "2026-10-31T15:16:38.033Z",
-      "updatedAt": "2026-10-31T15:17:50.428Z"
-    },
-    {
-      "id": "cs-41bf3ca7-c",
-      "reference": "EJ-2026-000005",
-      "caseType": "civil-debt-recovery",
-      "courtId": "c-acc-di",
-      "title": "Playwright test claim",
-      "status": "submitted",
-      "parties": [
-        {
-          "userId": "u-party-kwame",
-          "role": "claimant",
-          "fullName": "Kwame Mensah",
-          "isRegistered": true,
-          "address": "12 Independence Ave, Accra",
-          "email": "party.kwame@ejustice.demo",
-          "phone": "024 111 1111"
-        },
-        {
-          "userId": "",
-          "role": "defendant",
-          "fullName": "Brightline Supplies Ltd",
-          "isRegistered": false,
-          "address": "45 Trade Street, Accra",
-          "email": "billing@brightline.demo"
-        }
-      ],
-      "filedById": "u-party-kwame",
-      "amountClaimed": 750,
-      "description": "Playwright diagnostic filing with a short description.",
-      "createdAt": "2026-10-31T15:43:24.099Z",
-      "updatedAt": "2026-10-31T15:43:24.099Z"
     }
   ],
   "caseEvents": [
@@ -342,46 +654,6 @@
       "actorId": "u-reg-kum",
       "actorLabel": "Abena Ofori (Registrar)",
       "at": "2026-10-15T09:00:00.000Z"
-    },
-    {
-      "id": "e-8cd5f9f8-874",
-      "caseId": "cs-f041d4ed-5",
-      "type": "filed",
-      "label": "Filing submitted",
-      "detail": "Civil claim — debt recovery submitted for registrar review.",
-      "actorId": "u-party-kwame",
-      "actorLabel": "Kwame Asare",
-      "at": "2026-10-31T15:14:39.475Z"
-    },
-    {
-      "id": "e-3ac3a6e0-a61",
-      "caseId": "cs-7bce1d36-f",
-      "type": "filed",
-      "label": "Filing submitted",
-      "detail": "Civil claim — debt recovery submitted for registrar review.",
-      "actorId": "u-party-kwame",
-      "actorLabel": "Kwame Asare",
-      "at": "2026-10-31T15:16:38.033Z"
-    },
-    {
-      "id": "e-5df705cd-3f4",
-      "caseId": "cs-7bce1d36-f",
-      "type": "accepted",
-      "label": "Case accepted",
-      "detail": "Filing accepted after registrar review.",
-      "actorId": "u-reg-kum",
-      "actorLabel": "Abena Ofori (Registrar)",
-      "at": "2026-10-31T15:17:50.428Z"
-    },
-    {
-      "id": "e-8aa6ddda-a2a",
-      "caseId": "cs-41bf3ca7-c",
-      "type": "filed",
-      "label": "Filing submitted",
-      "detail": "Civil claim — debt recovery submitted for registrar review.",
-      "actorId": "u-party-kwame",
-      "actorLabel": "Kwame Asare",
-      "at": "2026-10-31T15:43:24.100Z"
     }
   ],
   "documents": [],
@@ -451,8 +723,8 @@
     {
       "id": "a-1",
       "slug": "digital-filing-pilot",
-      "title": "Digital filing pilot opens for civil claims (demo)",
-      "body": "DEMO DATA — A pilot of online filing for civil claims is under way. Registered users can submit filings for registrar review and track their status online. Participation in the pilot does not replace any official court process.",
+      "title": "Digital filing pilot opens for civil claims",
+      "body": "A pilot of online filing for civil claims is under way. Registered users can submit filings for registrar review and track their status online.",
       "status": "published",
       "publishedAt": "2026-10-24T09:00:00.000Z",
       "createdAt": "2026-10-24T09:00:00.000Z"
@@ -460,8 +732,8 @@
     {
       "id": "a-2",
       "slug": "approved-legal-resources",
-      "title": "New approved legal resources added (demo)",
-      "body": "DEMO DATA — The legal resources section now includes guides on civil filing steps and general court information. All resources are reviewed before publication.",
+      "title": "New approved legal resources added",
+      "body": "The legal resources section now includes guides on civil filing steps and general court information. All resources are reviewed before publication.",
       "status": "published",
       "publishedAt": "2026-10-19T09:00:00.000Z",
       "createdAt": "2026-10-19T09:00:00.000Z"
@@ -469,8 +741,8 @@
     {
       "id": "a-3",
       "slug": "registry-counter-hours",
-      "title": "Registry opening hours (demo)",
-      "body": "DEMO DATA — Registry counters generally operate from 8:00 am to 4:00 pm on business days. Confirm current hours with the relevant registry before travelling.",
+      "title": "Registry opening hours",
+      "body": "Registry counters generally operate from 8:00 am to 4:00 pm on business days. Confirm current hours with the relevant registry before travelling.",
       "status": "published",
       "publishedAt": "2026-10-10T09:00:00.000Z",
       "createdAt": "2026-10-10T09:00:00.000Z"
@@ -488,7 +760,7 @@
     },
     {
       "id": "r-2",
-      "title": "Guide — steps in a civil claim (demo)",
+      "title": "Guide — steps in a civil claim",
       "description": "An overview of how a civil claim usually proceeds, from filing to judgment.",
       "url": "https://www.judicial.gov.gh",
       "category": "guide",
@@ -497,7 +769,7 @@
     },
     {
       "id": "r-3",
-      "title": "General claim form reference (demo)",
+      "title": "General claim form reference",
       "description": "A sample of the information usually required for a civil filing.",
       "url": "https://www.judicial.gov.gh",
       "category": "form",
@@ -517,7 +789,7 @@
     }
   ],
   "counters": {
-    "cases": 5,
+    "cases": 2,
     "hearings": 2,
     "docs": 0
   }
