@@ -1,7 +1,5 @@
-import Link from "next/link";
 import { listApprovedResources } from "@/lib/queries";
-import { ArrowUpRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowUpRight } from "lucide-react";import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/ui/page-header";
 import { DemoNotice } from "@/components/ui/demo-notice";
 

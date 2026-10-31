@@ -1,33 +1,26 @@
 import Link from "next/link";
-import { Landmark, FileText, ShieldCheck, ArrowRight, ArrowUpRight, Scale, Users, Clock } from "lucide-react";
+import Image from "next/image";
+import { Landmark, FileText, ShieldCheck, ArrowRight, ArrowUpRight, Scale, Clock } from "lucide-react";
 import {
   listPublishedAnnouncements,
   listApprovedResources,
-  publicMetrics,
 } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { DemoNotice } from "@/components/ui/demo-notice";
+import { HeroCarousel } from "@/components/hero-carousel";
 
 export default async function HomePage() {
-  const [announcements, resources, metrics] = await Promise.all([
+  const [announcements, resources] = await Promise.all([
     listPublishedAnnouncements(),
     listApprovedResources(),
-    publicMetrics(),
   ]);
 
   return (
     <>
-      {/* Hero Section with Large Image */}
+      {/* Hero Section with Carousel */}
       <section className="relative min-h-screen overflow-hidden">
-        {/* Background Image */}
-        <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?q=80&w=2670&auto=format&fit=crop"
-            alt=""
-            className="h-full w-full object-cover object-center"
-          />
-        </div>
+        {/* Background Carousel */}
+        <HeroCarousel />
 
         {/* Content */}
         <div className="relative z-10 flex min-h-screen items-end px-5 pb-20 md:px-8 md:pb-32">
@@ -115,10 +108,12 @@ export default async function HomePage() {
       {/* Image Feature Section */}
       <section className="relative overflow-hidden border-y border-line">
         <div className="absolute inset-0">
-          <img
-            src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?q=80&w=2670&auto=format&fit=crop"
-            alt=""
-            className="h-full w-full object-cover"
+          <Image
+            src="/images/trust-library.jpg"
+            alt="Archives of legal volumes — the institutional record behind the platform"
+            fill
+            sizes="100vw"
+            className="object-cover"
           />
           <div className="absolute inset-0 bg-ink/80" />
         </div>
@@ -152,10 +147,12 @@ export default async function HomePage() {
             </div>
             <div className="relative hidden lg:block">
               <div className="aspect-[4/5] overflow-hidden rounded-2xl border-4 border-white/10 shadow-2xl">
-                <img
-                  src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?q=80&w=2670&auto=format&fit=crop"
-                  alt=""
-                  className="h-full w-full object-cover"
+                <Image
+                  src="/images/trust-documents.jpg"
+                  alt="A case file with organised documents and notes, ready for review"
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 0px"
+                  className="object-cover"
                 />
               </div>
             </div>

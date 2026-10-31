@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { Scale } from "lucide-react";
+import Image from "next/image";
 import { getSessionUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/site/site-header";
 
@@ -9,19 +8,21 @@ export default async function AuthLayout({
   children: React.ReactNode;
 }) {
   const user = await getSessionUser();
-  
+
   return (
     <>
       <SiteHeader signedIn={!!user} />
       <main id="main-content" className="relative flex min-h-[calc(100vh-56px)] flex-1">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
-          <img
-            src="https://images.unsplash.com/photo-1505664194779-8beaceb93744?q=80&w=2670&auto=format&fit=crop"
-            alt=""
-            className="h-full w-full object-cover object-center"
+          <Image
+            src="/images/auth-columns.jpg"
+            alt="Neoclassical columns of a courthouse facade"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/85 to-ink/70" />
         </div>
 
         {/* Content - Perfectly Centered */}

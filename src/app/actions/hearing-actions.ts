@@ -9,8 +9,6 @@ import { PermissionError, canManageHearings, canViewCase } from "@/lib/permissio
 import { writeAudit, notifyMany } from "@/lib/audit";
 import type { ActionState } from "@/lib/action-state";
 
-const HEARING_TYPES = ["directions", "mention", "trial", "judgment"] as const;
-
 const createSchema = hearingFormSchema.extend({
   caseId: z.string().min(1),
 });

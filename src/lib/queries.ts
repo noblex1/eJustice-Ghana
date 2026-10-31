@@ -182,11 +182,29 @@ export const listUpcomingHearingsForUser = cache((user: Profile) => {
     }));
 });
 
+/* ------------------------------------------------------------------ */
 /* Admin views ------------------------------------------------------- */
 
-export const listProfiles = cache((): Omit<Profile, never>[] =>
+export const listUpcomingHearingsScoped = cache((limit = 6) => {
+  const db = getDB();
+  const now = new Date().toISOString();
+  return db.hearings
+    .filter((h) => h.startsAt >= now && h.status === "scheduled")
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .slice(0, limit)
+    .map((hearing) => ({
+      hearing,
+      kase: db.cases.find((c) => c.id === hearing.caseId)!,
+      court: db.courts.find((c) => c.id === hearing.courtId),
+    }));
+});
+
+export const listProfiles = cache((): Profile[] =>
   getDB()
-    .profiles.map(({ passwordHash: _ph, ...p }) => p)
+    .profiles.map(({ passwordHash: _ph, ...p }) => {
+      void _ph;
+      return p as Profile;
+    })
     .sort((a, b) => a.fullName.localeCompare(b.fullName)),
 );
 

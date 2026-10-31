@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Scale } from "lucide-react";
+import Image from "next/image";
 import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 
 export function SiteFooter() {
@@ -8,7 +8,13 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr] md:px-8">
         <div>
           <p className="flex items-center gap-2.5">
-            <Scale className="size-5 text-gold-bright" strokeWidth={1.75} aria-hidden />
+            <Image 
+              src="/images/logo.jpeg" 
+              alt="eJustice Ghana Logo" 
+              width={20}
+              height={20}
+              className="h-5 w-5 rounded object-cover"
+            />
             <span className="font-display text-lg font-medium text-white">
               eJustice <span className="text-gold-bright">Ghana</span>
             </span>

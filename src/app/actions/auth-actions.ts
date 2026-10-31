@@ -1,18 +1,17 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { FieldValues } from "react-hook-form";
 import { flattenIssues, signInSchema, signUpSchema } from "@/lib/validation";
 import { signIn, signOutUser, signUp, startSession } from "@/lib/auth";
 import type { ActionState } from "@/lib/action-state";
 
 export async function signInAction(
   _prev: ActionState,
-  formData: FieldValues,
+  formData: FormData,
 ): Promise<ActionState> {
   const parsed = signInSchema.safeParse({
-    email: String(formData.email ?? ""),
-    password: String(formData.password ?? ""),
+    email: String(formData.get("email") ?? ""),
+    password: String(formData.get("password") ?? ""),
   });
   if (!parsed.success) {
     return { error: "Check the highlighted fields.", fieldErrors: flattenIssues(parsed.error) };
@@ -26,13 +25,13 @@ export async function signInAction(
 
 export async function signUpAction(
   _prev: ActionState,
-  formData: FieldValues,
+  formData: FormData,
 ): Promise<ActionState> {
   const parsed = signUpSchema.safeParse({
-    fullName: String(formData.fullName ?? ""),
-    email: String(formData.email ?? ""),
-    phone: String(formData.phone ?? ""),
-    password: String(formData.password ?? ""),
+    fullName: String(formData.get("fullName") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    password: String(formData.get("password") ?? ""),
   });
   if (!parsed.success) {
     return { error: "Check the highlighted fields.", fieldErrors: flattenIssues(parsed.error) };

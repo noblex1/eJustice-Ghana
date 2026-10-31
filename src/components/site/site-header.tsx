@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Scale, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -23,9 +24,13 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
       <div className="flex h-[56px] items-center justify-between px-5 md:px-8">
         {/* Logo - Far Left */}
         <Link href="/" className="flex items-center gap-3" aria-label="eJustice Ghana home">
-          <span className="grid size-10 place-items-center rounded-md border border-gold/40 bg-ink-deep text-gold-bright">
-            <Scale className="size-5" strokeWidth={1.75} aria-hidden />
-          </span>
+          <Image
+            src="/images/logo.jpeg"
+            alt="eJustice Ghana Logo"
+            width={40}
+            height={40}
+            className="h-10 w-10 rounded-md object-cover"
+          />
           <span className="leading-tight">
             <span className="block font-display text-[19px] font-medium tracking-tight">
               eJustice <span className="text-gold-bright">Ghana</span>

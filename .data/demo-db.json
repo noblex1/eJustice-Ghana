@@ -214,6 +214,102 @@
       "assignedJudgeId": "u-judge",
       "createdAt": "2026-10-11T11:00:00.000Z",
       "updatedAt": "2026-10-15T09:00:00.000Z"
+    },
+    {
+      "id": "cs-f041d4ed-5",
+      "reference": "EJ-2026-000003",
+      "caseType": "civil-debt-recovery",
+      "courtId": "c-kum-di",
+      "title": "Unpaid invoice from Brightline Supplies",
+      "status": "submitted",
+      "parties": [
+        {
+          "userId": "u-party-kwame",
+          "role": "claimant",
+          "fullName": "Kwame Mensah",
+          "isRegistered": true,
+          "address": "12 Independence Ave, Accra",
+          "email": "party.kwame@ejustice.demo",
+          "phone": "024 111 1111"
+        },
+        {
+          "userId": "",
+          "role": "defendant",
+          "fullName": "Brightline Supplies Ltd",
+          "isRegistered": false,
+          "address": "45 Trade Street, Accra",
+          "email": "billing@brightline.demo"
+        }
+      ],
+      "filedById": "u-party-kwame",
+      "amountClaimed": 12500,
+      "description": "Brightline Supplies Ltd supplied goods under invoice BL-2231 in March and the amount remains unpaid after repeated written demands.",
+      "createdAt": "2026-10-31T15:14:39.474Z",
+      "updatedAt": "2026-10-31T15:14:39.474Z"
+    },
+    {
+      "id": "cs-7bce1d36-f",
+      "reference": "EJ-2026-000004",
+      "caseType": "civil-debt-recovery",
+      "courtId": "c-kum-hi",
+      "title": "Final demand for unpaid invoice BL-2231",
+      "status": "accepted",
+      "parties": [
+        {
+          "userId": "u-party-kwame",
+          "role": "claimant",
+          "fullName": "Kwame Asare",
+          "isRegistered": true,
+          "address": "12 Independence Ave, Accra",
+          "email": "party.kwame@ejustice.demo",
+          "phone": "024 111 1111"
+        },
+        {
+          "userId": "",
+          "role": "defendant",
+          "fullName": "Brightline Supplies Ltd",
+          "isRegistered": false,
+          "address": "45 Trade Street, Accra",
+          "email": "billing@brightline.demo"
+        }
+      ],
+      "filedById": "u-party-kwame",
+      "amountClaimed": 12500,
+      "description": "Brightline Supplies Ltd supplied goods under invoice BL-2231; the amount remains unpaid after written demands.",
+      "createdAt": "2026-10-31T15:16:38.033Z",
+      "updatedAt": "2026-10-31T15:17:50.428Z"
+    },
+    {
+      "id": "cs-41bf3ca7-c",
+      "reference": "EJ-2026-000005",
+      "caseType": "civil-debt-recovery",
+      "courtId": "c-acc-di",
+      "title": "Playwright test claim",
+      "status": "submitted",
+      "parties": [
+        {
+          "userId": "u-party-kwame",
+          "role": "claimant",
+          "fullName": "Kwame Mensah",
+          "isRegistered": true,
+          "address": "12 Independence Ave, Accra",
+          "email": "party.kwame@ejustice.demo",
+          "phone": "024 111 1111"
+        },
+        {
+          "userId": "",
+          "role": "defendant",
+          "fullName": "Brightline Supplies Ltd",
+          "isRegistered": false,
+          "address": "45 Trade Street, Accra",
+          "email": "billing@brightline.demo"
+        }
+      ],
+      "filedById": "u-party-kwame",
+      "amountClaimed": 750,
+      "description": "Playwright diagnostic filing with a short description.",
+      "createdAt": "2026-10-31T15:43:24.099Z",
+      "updatedAt": "2026-10-31T15:43:24.099Z"
     }
   ],
   "caseEvents": [
@@ -246,6 +342,46 @@
       "actorId": "u-reg-kum",
       "actorLabel": "Abena Ofori (Registrar)",
       "at": "2026-10-15T09:00:00.000Z"
+    },
+    {
+      "id": "e-8cd5f9f8-874",
+      "caseId": "cs-f041d4ed-5",
+      "type": "filed",
+      "label": "Filing submitted",
+      "detail": "Civil claim — debt recovery submitted for registrar review.",
+      "actorId": "u-party-kwame",
+      "actorLabel": "Kwame Asare",
+      "at": "2026-10-31T15:14:39.475Z"
+    },
+    {
+      "id": "e-3ac3a6e0-a61",
+      "caseId": "cs-7bce1d36-f",
+      "type": "filed",
+      "label": "Filing submitted",
+      "detail": "Civil claim — debt recovery submitted for registrar review.",
+      "actorId": "u-party-kwame",
+      "actorLabel": "Kwame Asare",
+      "at": "2026-10-31T15:16:38.033Z"
+    },
+    {
+      "id": "e-5df705cd-3f4",
+      "caseId": "cs-7bce1d36-f",
+      "type": "accepted",
+      "label": "Case accepted",
+      "detail": "Filing accepted after registrar review.",
+      "actorId": "u-reg-kum",
+      "actorLabel": "Abena Ofori (Registrar)",
+      "at": "2026-10-31T15:17:50.428Z"
+    },
+    {
+      "id": "e-8aa6ddda-a2a",
+      "caseId": "cs-41bf3ca7-c",
+      "type": "filed",
+      "label": "Filing submitted",
+      "detail": "Civil claim — debt recovery submitted for registrar review.",
+      "actorId": "u-party-kwame",
+      "actorLabel": "Kwame Asare",
+      "at": "2026-10-31T15:43:24.100Z"
     }
   ],
   "documents": [],
@@ -381,7 +517,7 @@
     }
   ],
   "counters": {
-    "cases": 2,
+    "cases": 5,
     "hearings": 2,
     "docs": 0
   }

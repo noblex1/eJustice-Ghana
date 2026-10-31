@@ -3,7 +3,6 @@ import { requireUser } from "@/lib/auth";
 import {
   listCasesForUser,
   listUpcomingHearingsForUser,
-  listRegistrarQueue,
   adminMetrics,
 } from "@/lib/queries";
 import { fmtDate, fmtDateTime } from "@/lib/format";

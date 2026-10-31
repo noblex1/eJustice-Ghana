@@ -21,7 +21,7 @@ export async function markAllNotificationsReadAction(): Promise<ActionState> {
   });
 }
 
-export async function markNotificationReadAction(_formData: FormData): Promise<void> {
+export async function markNotificationReadAction(): Promise<void> {
   await markAllNotificationsReadAction();
 }
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Scale, Menu, X, Bell } from "lucide-react";
+import { Menu, X, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS } from "@/lib/constants";
 
@@ -13,7 +14,15 @@ export interface NavItem {
   badge?: number;
 }
 
-function NavList({ list, heading }: { list: NavItem[]; heading?: string }) {
+function NavList({
+  list,
+  heading,
+  onNavigate,
+}: {
+  list: NavItem[];
+  heading?: string;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   const isActive = (href: string) =>
     href === "/portal" ? pathname === "/portal" : pathname.startsWith(href);
@@ -29,6 +38,7 @@ function NavList({ list, heading }: { list: NavItem[]; heading?: string }) {
           <li key={item.href}>
             <Link
               href={item.href}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center justify-between rounded-sm px-4 py-2.5 text-left font-label text-[12px] font-medium uppercase tracking-[0.08em] transition-colors",
                 isActive(item.href)
@@ -66,43 +76,6 @@ export function AppShell({
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-
-  const isActive = (href: string) =>
-    href === "/portal" ? pathname === "/portal" : pathname.startsWith(href);
-
-  const Nav = ({ list, heading }: { list: NavItem[]; heading?: string }) => (
-    <div>
-      {heading && (
-        <p className="px-4 pb-2 font-label text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
-          {heading}
-        </p>
-      )}
-      <ul className="flex flex-col gap-0.5">
-        {list.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              onClick={() => setOpen(false)}
-              className={cn(
-                "flex items-center justify-between rounded-sm px-4 py-2.5 text-left font-label text-[12px] font-medium uppercase tracking-[0.08em] transition-colors",
-                isActive(item.href)
-                  ? "bg-white/10 text-gold-bright"
-                  : "text-white/70 hover:bg-white/5 hover:text-white",
-              )}
-            >
-              {item.label}
-              {item.badge ? (
-                <span className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-gold px-1.5 text-[11px] font-bold text-ink">
-                  {item.badge}
-                </span>
-              ) : null}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -120,7 +93,13 @@ export function AppShell({
             <span className="sr-only">Toggle navigation</span>
           </button>
           <Link href="/portal" className="flex items-center gap-2.5" aria-label="eJustice Ghana portal">
-            <Scale className="size-5 text-gold-bright" strokeWidth={1.75} aria-hidden />
+            <Image
+              src="/images/logo.jpeg"
+              alt="eJustice Ghana Logo"
+              width={20}
+              height={20}
+              className="h-5 w-5 rounded object-cover"
+            />
             <span className="font-display text-[17px] font-medium tracking-tight text-white">
               eJustice <span className="text-gold-bright">Ghana</span>
             </span>
@@ -162,9 +141,13 @@ export function AppShell({
             open ? "flex" : "hidden",
           )}
         >
-          <Nav list={items} />
+          <NavList list={items} onNavigate={() => setOpen(false)} />
           {adminItems && adminItems.length > 0 && (
-            <Nav list={adminItems} heading="Administration" />
+            <NavList
+              list={adminItems}
+              heading="Administration"
+              onNavigate={() => setOpen(false)}
+            />
           )}
           <div className="mt-auto px-4 text-[11.5px] leading-relaxed text-white/40">
             Signed-in access only. All actions are authorised server-side.
