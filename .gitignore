@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/test-results/
+/playwright-report/
 
 # next.js
 /.next/
@@ -40,6 +42,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Demo-mode data store (never commit — even demo case data stays out of git)
+# Demo-mode data store (never commit ï¿½ even demo case data stays out of git)
 .data/
 

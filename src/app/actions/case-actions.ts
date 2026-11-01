@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import {
   claimantSchema,
@@ -305,11 +306,19 @@ export async function registrarReviewStateAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  return registrarReviewAction({
-    caseId: String(formData.get("caseId") ?? ""),
+  const caseId = String(formData.get("caseId") ?? "");
+  const state = await registrarReviewAction({
+    caseId,
     decision: String(formData.get("decision") ?? ""),
     note: String(formData.get("note") ?? ""),
   });
+  if (state.ok) {
+    // The review panel unmounts once the case status changes on revalidation,
+    // so confirm the outcome via the page banner (?reviewed=1) instead of
+    // in-panel text.
+    redirect(`/portal/cases/${caseId}?reviewed=1`);
+  }
+  return state;
 }
 
 export async function closeCaseStateAction(

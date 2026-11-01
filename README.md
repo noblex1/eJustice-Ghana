@@ -142,11 +142,38 @@ The intent for production:
    route (the current authorized-download route validates access first and
    can be pointed at Storage).
 
-## 7. Known gaps / awaiting official decisions
+## 7. Court directory data source
 
-- **Mock data everywhere** — no official case, court, hearing or announcement
-  data is loaded; every artefact is labelled demo/prototype. Real datasets
-  require official provisioning.
+The public [court directory](http://localhost:3000/courts) is **not** mock
+data: it is compiled from the Judicial Service of Ghana's official
+publication *Dedicated Email Addresses for the Courts*
+([judicial.gov.gh](https://judicial.gov.gh/index.php/explore/court-emails),
+PDF captured **2024-12-12** via the Internet Archive), covering all 16
+regions — 326 registry entries across Supreme Court, Court of Appeal
+(including Civil/Criminal registries), High Court divisions (General
+Jurisdiction, Criminal, Land, Commercial, Financial & Economic Crime, Probate
+& Letters of Administration, Human Rights, Divorce & Matrimonial, Industrial
+& Labour), Circuit Courts (incl. Gender & DV), District Courts and the Family
+& Juvenile Court, each with its official `@jsg.gov.gh` registry email.
+
+- Parsed by `scripts/parse-courts.mjs` from `scripts/courtemails.txt`
+  (extracted PDF text) into `src/data/ghana-courts-directory.json`.
+- Read layer: `src/lib/directory/courts.ts`; unit tests in
+  `src/lib/directory/courts.test.ts`.
+- **No records were invented** — every value comes from the publication; two
+  rows whose text was split by a page break in the source PDF were restored
+  from the same publication's cells (logged in the parser output).
+- The dataset is separate from the workflow demo courts used by the filing
+  wizard and registrar scoping.
+- Registry details can change; the page shows the capture date and tells
+  users to verify with the registry.
+
+## 8. Known gaps / awaiting official decisions
+
+- **Mock data in workflow areas** — no official case, hearing, announcement,
+  lawyer, judge or judgment data is loaded; those artefacts are labelled
+  demo/prototype. The court directory is an exception: it is compiled from
+  the official JSG publication (see *Court directory data source*).
 - **One case type** (civil debt recovery). Others need form schemas, fees and
   an approved workflow.
 - **No fees/payments**, no e-signing, no SMS/WhatsApp notifications, no
@@ -161,6 +188,9 @@ The intent for production:
 - Accessibility is addressed (skip links, focus states, reduced motion,
   semantic landmarks) and should be re-audited before a real launch.
 - The public hearings list only shows hearings explicitly marked `isPublic`.
+- Court-directory data reflects the JSG publication as captured 2024-12-12;
+  it is not a live feed and requires periodic re-verification against the
+  official source.
 
 ---
 

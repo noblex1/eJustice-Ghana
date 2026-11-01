@@ -20,11 +20,11 @@ export default async function CaseWorkspacePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ tab?: string }>;
+  searchParams: Promise<{ tab?: string; reviewed?: string }>;
 }) {
   const user = await requireUser();
   const { id } = await params;
-  const { tab = "overview" } = await searchParams;
+  const { tab = "overview", reviewed } = await searchParams;
   const view = await getCaseView(user, id);
   if (!view) notFound();
 
@@ -74,6 +74,15 @@ export default async function CaseWorkspacePage({
           </div>
         </dl>
       </header>
+
+      {isStaff && reviewed === "1" && (
+        <p
+          role="status"
+          className="mt-4 rounded-lg border border-success/40 bg-success/10 px-6 py-3 text-[14.5px] font-medium text-success"
+        >
+          Review recorded. The parties have been notified.
+        </p>
+      )}
 
       {kase.status === "correction_requested" && isPartyWhoFiled && (
         <CorrectionBanner note={kase.correctionsNote ?? ""} ctx={ctx} currentDescription={kase.description} />

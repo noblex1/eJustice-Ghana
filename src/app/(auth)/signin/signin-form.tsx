@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signInAction } from "@/app/actions/auth-actions";
-import { DEMO_PASSWORD } from "@/lib/constants";
 import { Field, Input } from "@/components/ui/form";
 import type { ActionState } from "@/lib/action-state";
 
@@ -68,13 +67,6 @@ export function SignInForm() {
           </Link>
         </div>
       </form>
-
-      {/* Demo hint */}
-      <div className="mt-6 rounded-lg border-2 border-gold/30 bg-gold/10 p-4 text-center backdrop-blur-sm">
-        <p className="text-sm font-medium text-white">
-          Demo: Use <strong className="text-gold-bright">admin@ejustice.demo</strong> / <strong className="text-gold-bright">{DEMO_PASSWORD}</strong>
-        </p>
-      </div>
     </div>
   );
 }

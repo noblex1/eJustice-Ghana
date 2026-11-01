@@ -1,0 +1,2455 @@
+{
+  "source": {
+    "title": "Judicial Service of Ghana — Dedicated Email Addresses for the Courts (PDF)",
+    "url": "https://judicial.gov.gh/index.php/explore/court-emails",
+    "pdf": "https://judicial.gov.gh/jsfiles/courtemails.pdf",
+    "captured": "2024-12-12 (via Internet Archive capture)"
+  },
+  "meta": {
+    "description": "Every court of the Judicial Service of Ghana (16 regions) by court type and registry location, with official registry email addresses, as published by the Judicial Service.",
+    "courtsTotal": 326
+  },
+  "regions": [
+    {
+      "region": "Greater Accra",
+      "counts": {
+        "SP/C": "1",
+        "AP/C": "2",
+        "H/C": "59",
+        "C/C": "19",
+        "D/C": "25"
+      },
+      "courts": [
+        {
+          "type": "Supreme Court",
+          "division": null,
+          "registry": "Supreme Court Registry",
+          "location": "Accra",
+          "email": "scregistry@jsg.gov.gh"
+        },
+        {
+          "type": "Court of Appeal",
+          "division": "Civil & Criminal",
+          "registry": "Civil Registry ; Criminal Registry",
+          "location": "Accra",
+          "email": "civilappealregistry@jsg.gov.gh ; criminalappealregistry@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - General Jurisdiction",
+          "division": "1 - 13",
+          "registry": "General Jurisdiction Registry",
+          "location": "Law Court Complex, Accra",
+          "email": "gjregistrylcc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Criminal",
+          "division": "1 - 5",
+          "registry": "General Jurisdiction Registry",
+          "location": "Law Court Complex, Accra",
+          "email": "criminalregistrylcc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Probate & L. A",
+          "division": "1 - 3",
+          "registry": "General Jurisdiction Registry",
+          "location": "Law Court Complex, Accra",
+          "email": "probateregistrylcc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Financial & Economic Crime",
+          "division": "1 & 2",
+          "registry": "General Jurisdiction Registry",
+          "location": "Law Court Complex, Accra",
+          "email": "finregistrylcc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Land",
+          "division": "1 - 11",
+          "registry": "Land Court Registry",
+          "location": "Law Court Complex, Accra",
+          "email": "landregistrylcc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "1 - 10",
+          "registry": "Commercial Court Registry",
+          "location": "Law Court Complex, Accra",
+          "email": "commregistrylcc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Divorce & Matrimonial",
+          "division": "1 - 3",
+          "registry": "Human Rights Registry",
+          "location": "Accra",
+          "email": "hrregistryhq@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Industrial & Labour",
+          "division": "1 & 2",
+          "registry": "Human Rights Registry",
+          "location": "Accra",
+          "email": "hrregistryhq@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": "A & B",
+          "registry": "High Court Registry",
+          "location": "Tema",
+          "email": "hcregistrytema@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Land",
+          "division": "1 & 2",
+          "registry": "Land Court Registry",
+          "location": "Tema",
+          "email": "landregistrytema@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": "1 & 2",
+          "registry": "High Court Registry",
+          "location": "Adentan",
+          "email": "hcregistryadenta@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Amasaman",
+          "email": "hcregistryamasaman@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Sowutuom",
+          "email": "hcregistrysowutuom@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Gbetsele",
+          "email": "hcregistrygbetsele@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "1 - 11",
+          "registry": "Circuit Court Registry",
+          "location": "Accra",
+          "email": "ccregistryaccra@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Amasaman",
+          "email": "ccregistryamasaman@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Kwabenya",
+          "email": "ccregistrykwabenya@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Weija",
+          "email": "ccregistryweija@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "A & B",
+          "registry": "Circuit Court Registry",
+          "location": "Tema",
+          "email": "ccregistrytema@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Ashaiman",
+          "email": "ccregistryashaiman@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "1 & 2",
+          "registry": "Circuit Court Registry",
+          "location": "Adentan",
+          "email": "ccregistryadentan@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Dorvsu, Police HQ",
+          "email": "ccregistrypolicehq@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Dansoman",
+          "email": "ccregistrydansoman@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Achimota",
+          "email": "ccregistryachimota@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Gbetsele",
+          "email": "ccregistrygbetsele@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Ada",
+          "email": "ccregistryada@jsg.gov.gh"
+        },
+        {
+          "type": "Family & Juvenile Court",
+          "division": "A - C",
+          "registry": "Family & Juvenile Court Registry",
+          "location": "Accra",
+          "email": "fjregistryaccra@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Adjabeng",
+          "email": "dcregistryadjabeng@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Abeka",
+          "email": "dcregistryabeka@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ashaiman",
+          "email": "dcregistryashaiman@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Adentan",
+          "email": "dcregistryadenta@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Kaneshie",
+          "email": "dcregistrykaneshie@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "A & B",
+          "registry": "District Court Registry",
+          "location": "Madina",
+          "email": "dcregistrymadina@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "A & B",
+          "registry": "District Court Registry",
+          "location": "Amasaman",
+          "email": "dcregistryamasaman@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dodowa",
+          "email": "dcregistrydodowa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Weija",
+          "email": "dcregistryweija@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "La",
+          "email": "dcregistryla@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Tema",
+          "email": "dcregistrytema@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ada",
+          "email": "dcregistryada@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Prampram",
+          "email": "dcregistryprapram@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Sege",
+          "email": "dcregistrysege@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Teshie",
+          "email": "dcregistryteshie@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "TDC District Court Registry",
+          "location": "Tema",
+          "email": "dcregistrytdctema@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Sowutuom",
+          "email": "dcregistrysowutuom@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dorvsu, Police HQ",
+          "email": "dcregistryphq@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Asofan - Ofankor",
+          "email": "dcregistryasof@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ngleshie Amanfro",
+          "email": "dcregistrynglama@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Gbese",
+          "email": "dcregistrygbese@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Baatsonaa",
+          "email": "dcregistrybaatsonaa@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Human Rights",
+          "division": "1 & 2",
+          "registry": "Human Rights Registry",
+          "location": "Accra",
+          "email": "hrregistryhq@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Eastern",
+      "counts": {
+        "H/C": "11",
+        "C/C": "12",
+        "D/C": "22"
+      },
+      "courts": [
+        {
+          "type": "High Court - General",
+          "division": "1 & 2",
+          "registry": "High Court Registry",
+          "location": "Koforidua",
+          "email": "hcregistrykof@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "1 & 2",
+          "registry": "Commercial Court Registry",
+          "location": "Koforidua",
+          "email": "commregistrykof@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Akim Oda",
+          "email": "hcregistryakoda@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Nkawkaw",
+          "email": "hcregistrynkawkaw@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Nsawam",
+          "email": "hcregistrynsawam@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Nsawam ( Prisons )",
+          "email": "hcregistrynsawampr@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Somanya",
+          "email": "hcregistrysomanya@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Kyebi",
+          "email": "hcregistrykyebi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Odumase Krobo",
+          "email": "hcregistryokrobo@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "A & B",
+          "registry": "Circuit Court Registry",
+          "location": "Koforidua",
+          "email": "ccregistrykof@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Nsawam",
+          "email": "ccregistrynsawam@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Asamankese",
+          "email": "ccregistryasamankese@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Akim Swedru",
+          "email": "ccregistryaswedru@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Mpraeso",
+          "email": "ccregistrympraeso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Odumase Krobo",
+          "email": "ccregistryokrobo@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Akropong- Akwapim",
+          "email": "ccregistryakakwapim@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Suhum",
+          "email": "ccregistrysuhum@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Anyinam",
+          "email": "ccregistryanyinam@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Kyebi",
+          "email": "ccregistrykyebi@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Nkwatia",
+          "email": "ccregistrynkwatia@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "A & B",
+          "registry": "District Court Registry",
+          "location": "Koforidua",
+          "email": "dcregistrykof@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Begoro",
+          "email": "dcregistrybegoro@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nkawkaw",
+          "email": "dcregistrynkawkaw@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Akim Ofoase",
+          "email": "dcregistryaofoase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Abetifi",
+          "email": "dcregistryabetifi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Donkorkrom",
+          "email": "dcregistrydonkorkrom@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kyebi",
+          "email": "dcregistrykyebi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nsawam",
+          "email": "dcregistrynsawam@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Mampong- Akwapim",
+          "email": "dcregistrymakwapim@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kwabeng",
+          "email": "dcregistrykwabeng@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Asamankese",
+          "email": "dcregistryasamankese@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Akim Oda",
+          "email": "dcregistryakimoda@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Asesewa",
+          "email": "dcregistryasesewa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Senchi Ferry",
+          "email": "dcregistrysferry@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Somanya",
+          "email": "dcregistrysomanya@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kade",
+          "email": "dcregistrykade@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Suhum",
+          "email": "dcregistrysuhum@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "New Tafo",
+          "email": "dcregistrynewtafo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "New Abirim",
+          "email": "dcregistrynewabirim@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Aburi",
+          "email": "dcregistryaburi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Osino",
+          "email": "dcregistryosino@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Central",
+      "counts": {
+        "H/C": "12",
+        "C/C": "6",
+        "D/C": "24"
+      },
+      "courts": [
+        {
+          "type": "High Court - General",
+          "division": "1 - 3",
+          "registry": "High Court Registry",
+          "location": "Cape Coast",
+          "email": "hcregistrycc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "A & B",
+          "registry": "Commercial Court Registry",
+          "location": "Cape Coast",
+          "email": "commregistrycc@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Agona Swedru",
+          "email": "hcregistryaswedru@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Dunkwa - On - Offin",
+          "email": "hcregistrydoofin@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Winneba",
+          "email": "hcregistrywinneba@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Mankesim",
+          "email": "hcregistrymankesim@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Assin Fosu",
+          "email": "hcregistryassinfosu@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": "1 & 2",
+          "registry": "High Court Registry",
+          "location": "Kasoa Odupong Kpehe",
+          "email": "hcregistrykokpehe@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "1 & 2",
+          "registry": "Circuit Court Registry",
+          "location": "Cape Coast",
+          "email": "ccregistrycc@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Agona Swedru",
+          "email": "ccregistryaswedru@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Dunkwa - On - Offin",
+          "email": "ccregistrydooffin@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Ofaakor",
+          "email": "ccregistryofaakor@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Mankesim",
+          "email": "ccregistrymankesim@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Cape Coast",
+          "email": "dcregistrycc@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Agona - Swedru",
+          "email": "dcregistryaswedru@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Winneba",
+          "email": "dcregistrywinneba@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Awutu",
+          "email": "dcregistryawutu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Saltpond",
+          "email": "dcregistrysaltpond@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Apam",
+          "email": "dcregistryapam@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dawurampong",
+          "email": "dcregistrydawurampong@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Breman - Asikuma",
+          "email": "dcregistrybrasikuma@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ajumako",
+          "email": "dcregistryajumako@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Twifo Praso",
+          "email": "dcregistrytwifipraso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dunkwa - On - Offin",
+          "email": "dcregistrydooffin@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Elmina",
+          "email": "dcregistryelmina@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Abura - Dunkwa",
+          "email": "dcregistryabdunkwa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Essarkyir",
+          "email": "dcregistryessarkyir@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nyankomasi Ahenkro",
+          "email": "dcregistrynahenkro@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kasoa",
+          "email": "dcregistrykasoa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ofaakor",
+          "email": "dcregistryofaakor@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Diaso",
+          "email": "dcregistrydiaso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Assin Foso",
+          "email": "dcregistryassinfoso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Mankesim",
+          "email": "dcregistrymankesim@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nsuaem Kyekyewere",
+          "email": "dcregistrynkyekyewere@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Gomoa Afransi",
+          "email": "dcregistrygafransi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Agona Nsabaa",
+          "email": "dcregistryansabaa@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Western",
+      "counts": {
+        "H/C": "6",
+        "C/C": "4",
+        "D/C": "15"
+      },
+      "courts": [
+        {
+          "type": "High Court - General",
+          "division": "1 - 3",
+          "registry": "High Court Registry",
+          "location": "Sekondi",
+          "email": "hcregistrysekondi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "1 & 2",
+          "registry": "High Court Registry",
+          "location": "Sekondi",
+          "email": "hccregistrysekondi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Tarkwa",
+          "email": "hcregistrytarkwa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "A & B",
+          "registry": "Circuit Court Registry",
+          "location": "Takoradi",
+          "email": "ccregistrytakoradi@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "Gender & DV",
+          "registry": "Gender & DV Registry",
+          "location": "Sekondi",
+          "email": "gdvregistrysekondi@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Tarkwa",
+          "email": "ccregistrytarkwa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "A & B",
+          "registry": "District Court Registry",
+          "location": "Sekondi",
+          "email": "dcregistrysekondi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Takoradi Market Circle",
+          "email": "dcregistrytakmc@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Takoradi Harbour Area",
+          "email": "dcregistrytakha@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Agona - Nkwanta",
+          "email": "dcregistryankwanta@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Axim",
+          "email": "dcregistryaxim@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nkroful",
+          "email": "dcregistrynkroful@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Half Assini",
+          "email": "dcregistryhassini@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "A & B",
+          "registry": "District Court Registry",
+          "location": "Tarkwa",
+          "email": "dcregistrytarkwa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Prestea",
+          "email": "dcregistryprestea@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Shama",
+          "email": "dcregistryshama@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Daboase",
+          "email": "dcregistrydaboase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Asankragwa- western",
+          "email": "dcregistryawestern@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Wassa - Akropong - western",
+          "email": "dcregistrywawestern@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Western North",
+      "counts": {
+        "H/C": "1",
+        "C/C": "1",
+        "D/C": "5"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Sefwi - Wiawso",
+          "email": "hcregistryswiawso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Bibiani",
+          "email": "ccregistrybibiani@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Enchi",
+          "email": "dcregistryenchi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bibiani",
+          "email": "dcregistrybibiani@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Debiso",
+          "email": "dcregistrydebiso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Juaboso",
+          "email": "dcregistryjuaboso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Sefwi - Wiawso",
+          "email": "dcregistryswiawso@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Ashanti",
+      "counts": {
+        "AP/C": "1",
+        "H/C": "14",
+        "C/C": "24",
+        "D/C": "42"
+      },
+      "courts": [
+        {
+          "type": "Court of Appeal",
+          "division": null,
+          "registry": "Court of Appeal Registry",
+          "location": "Kumasi",
+          "email": "appealregistryksi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - General",
+          "division": "5 - 8",
+          "registry": "General Jurisdiction Registry",
+          "location": "Kumasi",
+          "email": "gjregistryksi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Land",
+          "division": "1 - 4",
+          "registry": "Land Court Registry",
+          "location": "Kumasi",
+          "email": "landregistryksi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Human Rights",
+          "division": null,
+          "registry": "& Economic Crimes General Jurisdiction Registry",
+          "location": "Kumasi",
+          "email": "hrecregistryksi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "1 & 2",
+          "registry": "Commercial Court Registry",
+          "location": "Kumasi",
+          "email": "commregistryksi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Kumasi ( Prisons )",
+          "email": "hcregistryksipr@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Mampong - Ashanti",
+          "email": "hcregistrymasanti@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Obuasi",
+          "email": "hcregistryobuasi@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Offinso",
+          "email": "hcregistryoffinso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "1 - 4",
+          "registry": "Circuit Court Registry",
+          "location": "Adum - Kumasi",
+          "email": "ccregistryadumksi@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "KMA - Kumasi",
+          "email": "ccregistrykmaski@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Nkawie",
+          "email": "ccregistrynkawie@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Kumawu",
+          "email": "ccregistrykumawu@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Juaso",
+          "email": "ccregistryjuaso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Nsuta",
+          "email": "ccregistrynsuta@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Obuasi",
+          "email": "ccregistryobuasi@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Bekwai",
+          "email": "ccregistrybekwai@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Offinso",
+          "email": "ccregistryoffinso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Tepa",
+          "email": "ccregistrytepa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Juaben",
+          "email": "ccregistryjuaben@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Akropong Ashanti",
+          "email": "ccregistryakashanti@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Old Tafo",
+          "email": "ccregistryoldtafo@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": "1 & 2",
+          "registry": "Circuit Court Registry",
+          "location": "Asokwa",
+          "email": "ccregistryasokwa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Atasemanso",
+          "email": "ccregistryatasemanso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Abuakwa",
+          "email": "ccregistryabuakwa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Adansi Asokwa",
+          "email": "ccregistryaasokwa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Kwadaso",
+          "email": "ccregistrykwadaso@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Donyina",
+          "email": "ccregistrydonyina@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Suame",
+          "email": "ccregistrysuame@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Prempeh Ass Hall - Kumasi",
+          "email": "dcregistryprempehksi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bekwai",
+          "email": "dcregistrybekwai@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Obuasi",
+          "email": "dcregistryobuasi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "New Edubiase",
+          "email": "dcregistrynewedubiase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kuntanase",
+          "email": "dcregistrykuntanase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ejisu",
+          "email": "dcregistryejisu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ejura",
+          "email": "dcregistryejura@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Agona - Ashanti",
+          "email": "dcregistryagonaa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Mampong - Ashanti",
+          "email": "dcregistrymamponga@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Fomena",
+          "email": "dcregistryfomena@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Agogo",
+          "email": "dcregistryagogo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Effiduase",
+          "email": "dcregistryeffiduase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Tepa",
+          "email": "dcregistrytepa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kodie",
+          "email": "dcregistrykodie@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Mankranso",
+          "email": "dcregistrymankranso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nyinahin",
+          "email": "dcregistrynyinahin@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Offinso",
+          "email": "dcregistryoffinso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Konongo",
+          "email": "dcregistrykonongo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Manso Nkwanta",
+          "email": "dcregistrymansonkwanta@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Mamponteng",
+          "email": "dcregistrymamponteng@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Asokore Mampong",
+          "email": "dcregistryasmampong@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Jacobu",
+          "email": "dcregistryjacobu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Akomadan",
+          "email": "dcregistryakomadan@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Twedie",
+          "email": "dcregistrytwedie@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kwaso",
+          "email": "dcregistrykwaso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Akropong - Ashanti",
+          "email": "dcregistryakroponga@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Asiwa",
+          "email": "dcregistryasiwa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 - 4",
+          "registry": "District Court Registry",
+          "location": "Asokwa",
+          "email": "dcregistryasokwa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Manso Adubia",
+          "email": "dcregistrymansoadubia@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Toase",
+          "email": "dcregistrytoase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Pakyi No. 2",
+          "email": "dcregistrypakyino2@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bonwire",
+          "email": "dcregistrybonwire@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bompata",
+          "email": "dcregistrybompata@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Boamang",
+          "email": "dcregistryboamang@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Drobonso",
+          "email": "dcregistrydrobonso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Wiamoase",
+          "email": "dcregistrywiamoase@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Pokukrom",
+          "email": "dcregistrypokukrom@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ntonso",
+          "email": "dcregistryntonso@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Bono",
+      "counts": {
+        "H/C": "6",
+        "C/C": "4",
+        "D/C": "8"
+      },
+      "courts": [
+        {
+          "type": "High Court - General",
+          "division": "1 - 3",
+          "registry": "General Jurisdiction Registry",
+          "location": "Sunyani",
+          "email": "hcregistrysunyani@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "1 & 2",
+          "registry": "Commercial Court Registry",
+          "location": "Sunyani",
+          "email": "commregistrysunyani@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Wenchi",
+          "email": "hcregistrywenchi@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Sunyani",
+          "email": "ccregistrysunyani@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Fiapre",
+          "email": "ccregistryfiapre@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Berekum",
+          "email": "ccregistryberekum@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Dormaa Ahenkro",
+          "email": "ccregistrydahenkro@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "A & B",
+          "registry": "District Court Registry",
+          "location": "Sunyani",
+          "email": "dcregistrysunyani@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Drobo",
+          "email": "dcregistrydrobo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Wamfie",
+          "email": "dcregistrywanfie@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Wenchi",
+          "email": "dcregistrywenchi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Berekum",
+          "email": "dcregistryberekum@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Sampa",
+          "email": "dcregistrysampa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nsoatre",
+          "email": "dcregistrynsoatre@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Ahafo",
+      "counts": {
+        "C/C": "2",
+        "D/C": "5"
+      },
+      "courts": [
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Duayaw Nkwanta",
+          "email": "ccregistrydnkwanta@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Goaso",
+          "email": "ccregistrygoaso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Duayaw Nkwanta",
+          "email": "dcregistrydnkwanta@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Goaso",
+          "email": "dcregistrygoaso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kukuom",
+          "email": "dcregistrykukuom@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bechem",
+          "email": "dcregistrybechem@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kenyasi",
+          "email": "dcregistrykenyasi@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Bono East",
+      "counts": {
+        "C/C": "2",
+        "D/C": "6"
+      },
+      "courts": [
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Techiman",
+          "email": "ccregistrytechiman@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Kintampo",
+          "email": "ccregistrykintampo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nkoranza",
+          "email": "dcregistrynkoranza@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Atebubu",
+          "email": "dcregistryatebubu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kwame Danso",
+          "email": "dcregistrykdanso@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kintampo",
+          "email": "dcregistrykintampo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Tuobodom",
+          "email": "dcregistrytuobodom@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Yeji",
+          "email": "dcregistryyeji@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Volta",
+      "counts": {
+        "H/C": "6",
+        "C/C": "7",
+        "D/C": "20"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": "1 - 3",
+          "registry": "High Court Registry",
+          "location": "Ho",
+          "email": "hcregistryho@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Denu",
+          "email": "hcregistrydenu@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Hohoe",
+          "email": "hcregistryhohoe@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Sogakope",
+          "email": "hcregistrysogakope@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Ho",
+          "email": "ccregistryho@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Hohoe",
+          "email": "ccregistryhohoe@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Sogakope",
+          "email": "ccregistrysogakope@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Keta",
+          "email": "ccregistryketa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Kpando",
+          "email": "ccregistrykpando@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Denu",
+          "email": "ccregistrydenu@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Juapong",
+          "email": "ccregistryjuapong@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Ho",
+          "email": "dcregistryho@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Hohoe",
+          "email": "dcregistryhohoe@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kpando",
+          "email": "dcregistrykpando@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Agbozume",
+          "email": "dcregistryagbozume@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Adidome",
+          "email": "dcregistryadidome@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dzodze",
+          "email": "dcregistrydzodze@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Anloga",
+          "email": "dcregistryanloga@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Abor",
+          "email": "dcregistryabor@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Peki",
+          "email": "dcregistrypeki@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Akatsi",
+          "email": "dcregistryakatsi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dabala",
+          "email": "dcregistrydabala@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ave Dakpa",
+          "email": "dcregistryadakpa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Vakpo",
+          "email": "dcregistryvakpo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dzolokpuita",
+          "email": "dcregistrydzolokpuita@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kpetoe",
+          "email": "dcregistrykpetoe@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Adaklu",
+          "email": "dcregistryadaklu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Ve - Golokuati",
+          "email": "dcregistryvgolokuati@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Aflao",
+          "email": "dcregistryaflao@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Battor",
+          "email": "dcregistrybattor@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Oti",
+      "counts": {
+        "H/C": "1",
+        "C/C": "2",
+        "D/C": "10"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Dambai",
+          "email": "hcregistrydambai@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Jasikan",
+          "email": "ccregistryjasikan@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Dambai",
+          "email": "ccregistrydambai@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Jasikan",
+          "email": "dcregistryjasikan@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "New Ayoma",
+          "email": "dcregistrynayoma@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kadjebi",
+          "email": "dcregistrykadjebi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kete Krachi",
+          "email": "dcregistrykkrachi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nkwanta",
+          "email": "dcregistrynkwanta@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Dambai",
+          "email": "dcregistrydambai@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kpassa",
+          "email": "dcregistrykpassa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Chinderi",
+          "email": "dcregistrychinderi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nkonya/ Kwamekrom",
+          "email": "dcregistrynkkrom@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kadjabi",
+          "email": "dcregistrykadjabi@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Northern",
+      "counts": {
+        "H/C": "5",
+        "C/C": "2",
+        "D/C": "5"
+      },
+      "courts": [
+        {
+          "type": "High Court - General",
+          "division": "1 & 2",
+          "registry": "General Jurisdiction Registry",
+          "location": "Tamale",
+          "email": "hcregistrytamale@jsg.gov.gh"
+        },
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Tamale ( Prisons )",
+          "email": "hcregistrytamalepr@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Tamale",
+          "email": "ccregistrytamale@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Yendi",
+          "email": "ccregistryyendi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": "1 & 2",
+          "registry": "District Court Registry",
+          "location": "Tamale",
+          "email": "dcregistrytamale@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bimbilla",
+          "email": "dcregistrybimbilla@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Wulensi",
+          "email": "dcregistrywulensi@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Kpandai",
+          "email": "dcregistrykpandai@jsg.gov.gh"
+        },
+        {
+          "type": "High Court - Commercial",
+          "division": "1 & 2",
+          "registry": "Commercial Court Registry",
+          "location": "Tamale",
+          "email": "commregistrytamale@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Savannah",
+      "counts": {
+        "C/C": "1",
+        "D/C": "2"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Damango",
+          "email": "hcregistrydamango@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bole",
+          "email": "dcregistrybole@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Salaga",
+          "email": "dcregistrysalaga@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "North East",
+      "counts": {
+        "H/C": "1",
+        "D/C": "2"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Nalerigu",
+          "email": "hcregistrynalerigu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Walewale",
+          "email": "dcregistrywalewale@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nalerigu",
+          "email": "dcregistrynalerigu@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Upper East",
+      "counts": {
+        "H/C": "2",
+        "C/C": "2",
+        "D/C": "7"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": "1 & 2",
+          "registry": "High Court Registry",
+          "location": "Bolgatanga",
+          "email": "hcregistrybolga@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Bolgatanga",
+          "email": "ccregistrybolga@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Bawku",
+          "email": "ccregistrybawku@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bolgatanga",
+          "email": "dcregistrybolga@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bawku",
+          "email": "dcregistrybawku@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Navrongo",
+          "email": "dcregistrynavrongo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Bongo",
+          "email": "dcregistrybongo@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Sandema",
+          "email": "dcregistrysandema@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Zebilla",
+          "email": "dcregistryzebilla@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Garu",
+          "email": "dcregistrygaru@jsg.gov.gh"
+        }
+      ]
+    },
+    {
+      "region": "Upper West",
+      "counts": {
+        "H/C": "1",
+        "C/C": "2",
+        "D/C": "4"
+      },
+      "courts": [
+        {
+          "type": "High Court",
+          "division": null,
+          "registry": "High Court Registry",
+          "location": "Wa",
+          "email": "hcregistrywa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Wa",
+          "email": "ccregistrywa@jsg.gov.gh"
+        },
+        {
+          "type": "Circuit Court",
+          "division": null,
+          "registry": "Circuit Court Registry",
+          "location": "Lawra",
+          "email": "ccregistrylawra@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Wa",
+          "email": "dcregistrywa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Tumu",
+          "email": "dcregistrytumu@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Jirapa",
+          "email": "dcregistryjirapa@jsg.gov.gh"
+        },
+        {
+          "type": "District Court",
+          "division": null,
+          "registry": "District Court Registry",
+          "location": "Nandom",
+          "email": "dcregistrynandom@jsg.gov.gh"
+        }
+      ]
+    }
+  ]
+}

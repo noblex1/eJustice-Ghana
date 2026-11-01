@@ -68,8 +68,8 @@ export function buildSeed(): DemoDB {
     { id: "u-reg-kum", email: "registrar.kumasi@ejustice.demo", fullName: "Abena Ofori", role: "registrar", courtId: "c-kum-hi", status: "active", createdAt: iso(280), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-judge", email: "judge.tetteh@ejustice.demo", fullName: "Justice D. Tetteh", role: "judge", courtId: "c-acc-hi", status: "active", createdAt: iso(260), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-lawyer", email: "counsel.abafo@ejustice.demo", fullName: "Nana A. Abafo (Esq.)", role: "lawyer", status: "active", createdAt: iso(240), passwordHash: hash(DEMO_PASSWORD) },
-    { id: "u-party-kwame", email: "party.kwame@ejustice.demo", fullName: "Kwame Asare", role: "party", status: "active", createdAt: iso(60), passwordHash: hash(DEMO_PASSWORD) },
-    { id: "u-party-efua", email: "party.efua@ejustice.demo", fullName: "Efua Darko", role: "party", status: "active", createdAt: iso(45), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-party-kwame", email: "party.kwame@ejustice.demo", fullName: "Kwame Asare", role: "party", status: "active", createdAt: iso(60), phone: "024 000 0001", passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-party-efua", email: "party.efua@ejustice.demo", fullName: "Efua Darko", role: "party", status: "active", createdAt: iso(45), phone: "055 000 0002", passwordHash: hash(DEMO_PASSWORD) },
   ];
 
   const cases: CaseRecord[] = [
