@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,105 +18,122 @@ const NAV = [
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-gold/30 bg-ink text-white h-[56px]">
-      <div className="flex h-[56px] items-center justify-between px-5 md:px-8">
-        {/* Logo - Far Left */}
-        <Link href="/" className="flex items-center gap-3" aria-label="eJustice Ghana home">
-          <Image
-            src="/images/logo.jpeg"
-            alt="eJustice Ghana Logo"
-            width={40}
-            height={40}
-            className="h-10 w-10 rounded-md object-cover"
-          />
-          <span className="leading-tight">
-            <span className="block font-display text-[19px] font-medium tracking-tight">
-              eJustice <span className="text-gold-bright">Ghana</span>
+    <header
+      className={cn(
+        "left-0 right-0 z-40 px-5 py-3 transition-all duration-300 md:px-8",
+        scrolled ? "fixed top-0" : "absolute top-0"
+      )}
+    >
+      <div className="rounded-xl border border-gold/30 bg-ink/95 text-white shadow-lg backdrop-blur-sm">
+        <div className="flex h-[56px] items-center justify-between px-5 md:px-8">
+          {/* Logo - Far Left */}
+          <Link href="/" className="flex items-center gap-3" aria-label="eJustice Ghana home">
+            <Image
+              src="/images/logo.jpeg"
+              alt="eJustice Ghana Logo"
+              width={40}
+              height={40}
+              className="h-10 w-10 rounded-md object-cover"
+            />
+            <span className="leading-tight">
+              <span className="block font-display text-[19px] font-medium tracking-tight">
+                eJustice <span className="text-gold-bright">Ghana</span>
+              </span>
+              <span className="block font-label text-[9.5px] font-medium uppercase tracking-[0.28em] text-white/60">
+                A connected justice system
+              </span>
             </span>
-            <span className="block font-label text-[9.5px] font-medium uppercase tracking-[0.28em] text-white/60">
-              A connected justice system
-            </span>
-          </span>
-        </Link>
+          </Link>
 
-        {/* Desktop nav - Far Right */}
-        <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => {
-            const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.1em] text-white/75 transition-colors hover:bg-white/10 hover:text-white",
-                  active && "bg-white/10 text-gold-bright",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-          <span aria-hidden className="mx-2 h-6 w-px bg-white/20" />
-          {signedIn ? (
-            <Link
-              href="/portal"
-              className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
-            >
-              My account
-            </Link>
-          ) : (
-            <Link
-              href="/signin"
-              className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
-            >
-              Sign in
-            </Link>
-          )}
-        </nav>
-
-        {/* Mobile toggle */}
-        <button
-          type="button"
-          className="grid size-10 place-items-center rounded-md text-white lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-          <span className="sr-only">Toggle menu</span>
-        </button>
-      </div>
-
-      {/* Mobile nav */}
-      {open && (
-        <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 bg-ink px-5 pb-5 pt-3 lg:hidden">
-          <ul className="flex flex-col gap-1">
-            {NAV.map((item) => (
-              <li key={item.href}>
+          {/* Desktop nav - Far Right */}
+          <nav aria-label="Main" className="hidden items-center gap-1 lg:flex">
+            {NAV.map((item) => {
+              const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+              return (
                 <Link
+                  key={item.href}
                   href={item.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-sm px-3 py-2.5 font-label text-[13px] font-medium uppercase tracking-[0.1em] text-white/80 hover:bg-white/10 hover:text-white"
+                  className={cn(
+                    "rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.1em] text-white/75 transition-colors hover:bg-white/10 hover:text-white",
+                    active && "bg-white/10 text-gold-bright",
+                  )}
                 >
                   {item.label}
                 </Link>
-              </li>
-            ))}
-            <li>
+              );
+            })}
+            <span aria-hidden className="mx-2 h-6 w-px bg-white/20" />
+            {signedIn ? (
               <Link
-                href={signedIn ? "/portal" : "/signin"}
-                onClick={() => setOpen(false)}
-                className="mt-2 block rounded-md bg-gold px-3 py-2.5 text-center font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm"
+                href="/portal"
+                className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
               >
-                {signedIn ? "My account" : "Sign in"}
+                My account
               </Link>
-            </li>
-          </ul>
-        </nav>
-      )}
+            ) : (
+              <Link
+                href="/signin"
+                className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
+              >
+                Sign in
+              </Link>
+            )}
+          </nav>
+
+          {/* Mobile toggle */}
+          <button
+            type="button"
+            className="grid size-10 place-items-center rounded-md text-white lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+            <span className="sr-only">Toggle menu</span>
+          </button>
+        </div>
+
+        {/* Mobile nav */}
+        {open && (
+          <nav id="mobile-nav" aria-label="Mobile" className="border-t border-white/10 px-5 pb-5 pt-3 lg:hidden">
+            <ul className="flex flex-col gap-1">
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-sm px-3 py-2.5 font-label text-[13px] font-medium uppercase tracking-[0.1em] text-white/80 hover:bg-white/10 hover:text-white"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link
+                  href={signedIn ? "/portal" : "/signin"}
+                  onClick={() => setOpen(false)}
+                  className="mt-2 block rounded-md bg-gold px-3 py-2.5 text-center font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm"
+                >
+                  {signedIn ? "My account" : "Sign in"}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        )}
+      </div>
     </header>
   );
 }

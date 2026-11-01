@@ -17,9 +17,6 @@ export default async function NewsPage() {
     <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
-            Public portal
-          </p>
           <h1 className="mt-2 font-display text-[34px] font-medium tracking-tight text-ink">
             Legal News
           </h1>
