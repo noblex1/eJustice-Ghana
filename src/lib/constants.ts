@@ -52,6 +52,7 @@ export const EVENT_LABELS: Record<CaseEventType, string> = {
   rejected: "Filing rejected",
   correction_requested: "Corrections requested",
   corrections_submitted: "Corrections submitted",
+  referred: "Case referred to another court",
   document_added: "Document filed",
   hearing_scheduled: "Hearing scheduled",
   hearing_updated: "Hearing updated",

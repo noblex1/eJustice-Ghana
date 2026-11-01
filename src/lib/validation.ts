@@ -67,12 +67,6 @@ export const courtFormSchema = z.object({
   district: z.string().trim().min(2, "Enter the district or municipality").max(120),
 });
 
-export const announcementSchema = z.object({
-  title: z.string().trim().min(5, "Enter a title").max(160),
-  body: z.string().trim().min(20, "Enter the announcement text").max(4000),
-  status: z.enum(["draft", "published"]),
-});
-
 export const resourceFormSchema = z.object({
   title: name,
   description: z.string().trim().min(10, "Add a short description").max(600),

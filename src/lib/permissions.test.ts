@@ -6,6 +6,7 @@ import {
   canAddCaseDocument,
   canSubmitCorrections,
   canManageUsers,
+  canReferCase,
 } from "@/lib/permissions";
 import type { CaseRecord, Profile } from "@/lib/types";
 
@@ -100,5 +101,28 @@ describe("documents and corrections", () => {
     expect(canSubmitCorrections(profile("u-party", "party"), caseOf({ status: "correction_requested" }))).toBe(true);
     expect(canSubmitCorrections(profile("u-party", "party"), caseOf({ status: "submitted" }))).toBe(false);
     expect(canSubmitCorrections(profile("u-other", "party"), caseOf({ status: "correction_requested" }))).toBe(false);
+  });
+});
+
+describe("referrals (§7)", () => {
+  it("the registrar of the current court may refer; other registrars may not", () => {
+    expect(canReferCase(profile("u-reg-acc", "registrar", "c-acc-hi"), caseOf({ status: "accepted" }))).toBe(true);
+    expect(canReferCase(profile("u-reg-kum", "registrar", "c-kum-hi"), caseOf({ status: "accepted" }))).toBe(false);
+  });
+
+  it("administrators may refer any case", () => {
+    expect(canReferCase(profile("u-admin", "admin"), caseOf({ status: "accepted" }))).toBe(true);
+  });
+
+  it("parties, lawyers and judges may never refer", () => {
+    expect(canReferCase(profile("u-party", "party"), caseOf())).toBe(false);
+    expect(canReferCase(profile("u-lawyer", "lawyer"), caseOf())).toBe(false);
+    expect(canReferCase(profile("u-judge", "judge", "c-acc-hi"), caseOf())).toBe(false);
+  });
+
+  it("referral is blocked during corrections and after closure/rejection", () => {
+    expect(canReferCase(profile("u-reg-acc", "registrar", "c-acc-hi"), caseOf({ status: "correction_requested" }))).toBe(false);
+    expect(canReferCase(profile("u-admin", "admin"), caseOf({ status: "closed" }))).toBe(false);
+    expect(canReferCase(profile("u-admin", "admin"), caseOf({ status: "rejected" }))).toBe(false);
   });
 });

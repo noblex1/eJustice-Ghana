@@ -13,7 +13,7 @@ import {
 } from "@/lib/validation";
 import { requireUser } from "@/lib/auth";
 import { withDB, uploadsDir } from "@/lib/demo/store";
-import { PermissionError, canAddCaseDocument, canReviewFilings, canSubmitCorrections, canViewCase } from "@/lib/permissions";
+import { PermissionError, canAddCaseDocument, canReferCase, canReviewFilings, canSubmitCorrections, canViewCase } from "@/lib/permissions";
 import { writeAudit, notifyMany } from "@/lib/audit";
 import { MVP_CASE_TYPE_LABEL } from "@/lib/constants";
 import { CASE_TYPE_MVP, CaseEvent, CaseEventType } from "@/lib/types";
@@ -129,6 +129,82 @@ const reviewSchema = z.object({
   decision: z.enum(["accept", "reject", "request_correction"]),
   note: z.string().trim().max(2000).optional(),
 });
+
+const referSchema = z.object({
+  caseId: z.string().min(1),
+  toCourtId: z.string().min(1),
+  note: z.string().trim().min(10, "Give the receiving registry a short reason (at least 10 characters).").max(2000),
+});
+
+/** §7 Referral workflow — transfer the case file to another court.
+ *  Status is preserved; the file simply moves registers together with a
+ *  documented reason, and the receiving registrar is notified. */
+export async function referCaseAction(payload: unknown): Promise<ActionState> {
+  const user = await requireUser();
+  const parsed = referSchema.safeParse(payload);
+  if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Check the referral request." };
+  const { caseId, toCourtId, note } = parsed.data;
+
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === caseId);
+    if (!kase || !canReferCase(user, kase)) throw new PermissionError();
+    const toCourt = db.courts.find((c) => c.id === toCourtId);
+    if (!toCourt) return { error: "Choose the receiving court." };
+    if (toCourt.id === kase.courtId) return { error: "Choose a court other than the current one." };
+
+    const fromCourt = db.courts.find((c) => c.id === kase.courtId);
+    const now = new Date().toISOString();
+    kase.courtId = toCourt.id;
+    // Judges sit at a specific court; the case must be reassigned by the
+    // receiving registry.
+    kase.assignedJudgeId = undefined;
+    kase.updatedAt = now;
+    // Hearings follow the case file.
+    for (const h of db.hearings) {
+      if (h.caseId === kase.id) h.courtId = toCourt.id;
+    }
+    addEvent(
+      db,
+      kase.id,
+      "referred",
+      "Case referred to another court",
+      `${fromCourt?.name ?? "Previous court"} → ${toCourt.name}: ${note}`,
+      user.id,
+      staffLabel(user),
+    );
+    const partyIds = kase.parties.filter((p) => p.isRegistered).map((p) => p.userId);
+    notifyMany(partyIds, "Case referral",
+      `${kase.reference} has been referred to ${toCourt.name}.`,
+      `/portal/cases/${kase.id}`);
+    const receiving = db.profiles.filter((p) => p.role === "registrar" && p.courtId === toCourt.id);
+    notifyMany(receiving.map((r) => r.id), "Referred case received",
+      `${kase.reference} was referred to your registry. Reason: ${note}`,
+      `/portal/cases/${kase.id}`);
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "case.referred",
+      targetType: "case",
+      targetId: kase.id,
+      detail: `${fromCourt?.id ?? ""} -> ${toCourt.id}`,
+    });
+    revalidatePath(`/portal/cases/${kase.id}`);
+    revalidatePath("/portal/cases");
+    revalidatePath("/portal/registrar");
+    return { ok: true };
+  });
+}
+
+export async function referCaseStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return referCaseAction({
+    caseId: String(formData.get("caseId") ?? ""),
+    toCourtId: String(formData.get("toCourtId") ?? ""),
+    note: String(formData.get("note") ?? ""),
+  });
+}
 
 export async function registrarReviewAction(payload: unknown): Promise<ActionState> {
   const user = await requireUser();

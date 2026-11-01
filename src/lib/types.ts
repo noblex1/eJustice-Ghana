@@ -94,6 +94,7 @@ export type CaseEventType =
   | "rejected"
   | "correction_requested"
   | "corrections_submitted"
+  | "referred"
   | "document_added"
   | "hearing_scheduled"
   | "hearing_updated"
@@ -173,16 +174,6 @@ export interface AuditEvent {
 
 /* ------------------------------------------------------------------ */
 
-export interface Announcement {
-  id: string;
-  slug: string;
-  title: string;
-  body: string;
-  status: "draft" | "published";
-  publishedAt?: string;
-  createdAt: string;
-}
-
 export interface PublicResource {
   id: string;
   title: string;
@@ -215,4 +206,54 @@ export interface Profile {
   phone?: string;
   status: "active" | "suspended";
   createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * Professional-directory listing (§5). DEMO data only in this MVP.
+ * Real production data would come from the General Legal Council's
+ * official roll of admitted lawyers — the platform never fabricates
+ * professional identities.
+ */
+export type PracticeArea =
+  | "Civil litigation"
+  | "Commercial"
+  | "Family"
+  | "Criminal"
+  | "Land & property"
+  | "Labour & employment"
+  | "Alternative dispute resolution";
+
+export interface LawyerListing {
+  id: string;
+  fullName: string;
+  /** Firm or chambers name. */
+  practice: string;
+  region: Region;
+  town: string;
+  areas: PracticeArea[];
+  phone?: string;
+  email?: string;
+  /** Year of admission to the bar (demo value). */
+  calledYear?: number;
+  note?: string;
+  createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Drafting workspace (§8): a legal drafting document being prepared
+ *  from a template, saved by its author before use. */
+export interface DraftRecord {
+  id: string;
+  ownerId: string;
+  ownerName: string;
+  templateId: string;
+  title: string;
+  /** Field values keyed by the template's field ids. */
+  values: Record<string, string>;
+  linkedCaseId?: string;
+  createdAt: string;
+  updatedAt: string;
 }

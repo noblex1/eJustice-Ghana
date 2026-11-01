@@ -68,6 +68,23 @@ export function canViewAuditLog(user: Profile | null): boolean {
   return !!user && user.role === "admin";
 }
 
+/** Referrals transfer a case to another court. Allowed while the file is
+ *  awaiting review or already accepted (i.e. while a registrar or the
+ *  assigned judge can still act); not during corrections or after
+ *  closure. Registrars may refer their own court's cases; admins may
+ *  refer any case. */
+export function canReferCase(
+  user: Profile | null,
+  kase: CaseRecord,
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (kase.status === "correction_requested" || kase.status === "closed" || kase.status === "rejected") {
+    return false;
+  }
+  if (user.role === "admin") return true;
+  return user.role === "registrar" && user.courtId === kase.courtId;
+}
+
 /** Party (or their lawyer) may add documents; only before/while under
  *  review, or during an open case — never after closure. */
 export function canAddCaseDocument(

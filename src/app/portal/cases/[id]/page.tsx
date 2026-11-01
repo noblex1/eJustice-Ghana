@@ -11,9 +11,11 @@ import { Timeline } from "@/components/ui/timeline";
 import { EmptyState } from "@/components/ui/empty";
 import { CorrectionBanner } from "./correction-banner";
 import { RegistrarReview } from "./registrar-review";
+import { ReferralPanel, type CourtOption } from "./referral-panel";
 import { DocPanel } from "./doc-panel";
 import { HearingPanel } from "./hearing-panel";
 import { NotePanel } from "./note-panel";
+import { listCourts } from "@/lib/queries";
 
 export default async function CaseWorkspacePage({
   params,
@@ -32,6 +34,13 @@ export default async function CaseWorkspacePage({
   const ctx = { caseId: kase.id };
   const isPartyWhoFiled = kase.filedById === user.id;
   const isStaff = user.role === "registrar" || user.role === "judge" || user.role === "admin";
+  // Consultable list for referral targets (workflow courts).
+  const courts: CourtOption[] = (await listCourts()).map((c) => ({
+    id: c.id,
+    name: c.name,
+    type: c.type,
+    region: c.region,
+  }));
 
   const TABS = [
     ["overview", "Overview"],
@@ -143,6 +152,9 @@ export default async function CaseWorkspacePage({
 
             <div className="flex flex-col gap-6">
               {isStaff && kase.status === "submitted" && <RegistrarReview ctx={ctx} />}
+              {isStaff && (kase.status === "submitted" || kase.status === "accepted") && (
+                <ReferralPanel ctx={ctx} courts={courts} currentCourtId={kase.courtId} />
+              )}
               {isStaff && kase.status === "correction_requested" && (
                 <p className="rounded-md border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
                   The party has been asked to make corrections; this filing returns for your

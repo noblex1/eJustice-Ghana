@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import {
-  announcementSchema,
   courtFormSchema,
   invitationFormSchema,
   resourceFormSchema,
@@ -18,10 +17,6 @@ function errorsOf(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) out[issue.path.join(".")] = issue.message;
   return out;
-}
-
-function slugify(t: string): string {
-  return t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 80);
 }
 
 /* Invitations ------------------------------------------------------- */
@@ -185,42 +180,6 @@ export async function upsertCourtAction(formData: FormData): Promise<ActionState
 
 /* Public content ----------------------------------------------------- */
 
-export async function saveAnnouncementAction(formData: FormData): Promise<ActionState> {
-  const user = await requireUser();
-  if (!canManagePublicContent(user)) throw new PermissionError();
-  const parsed = announcementSchema.safeParse({
-    title: String(formData.get("title") ?? ""),
-    body: String(formData.get("body") ?? ""),
-    status: String(formData.get("status") ?? "published"),
-  });
-  if (!parsed.success) return { error: "Check the announcement.", fieldErrors: errorsOf(parsed.error) };
-
-  return withDB((db) => {
-    const slug = slugify(parsed.data.title) || `announcement-${Date.now()}`;
-    const now = new Date().toISOString();
-    db.announcements.push({
-      id: `a-${crypto.randomUUID().slice(0, 10)}`,
-      slug,
-      title: parsed.data.title,
-      body: parsed.data.body,
-      status: parsed.data.status,
-      publishedAt: parsed.data.status === "published" ? now : undefined,
-      createdAt: now,
-    });
-    writeAudit({
-      actorId: user.id,
-      actorLabel: user.fullName,
-      action: `announcement.${parsed.data.status}`,
-      targetType: "announcement",
-      targetId: parsed.data.title,
-    });
-    revalidatePath("/portal/admin/content");
-    revalidatePath("/announcements");
-    if (parsed.data.status === "published") revalidatePath("/");
-    return { ok: true };
-  });
-}
-
 export async function saveResourceAction(formData: FormData): Promise<ActionState> {
   const user = await requireUser();
   if (!canManagePublicContent(user)) throw new PermissionError();
@@ -268,10 +227,6 @@ export async function updateAccountStateAction(_prev: ActionState, formData: For
 
 export async function upsertCourtStateAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
   return upsertCourtAction(formData);
-}
-
-export async function saveAnnouncementStateAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
-  return saveAnnouncementAction(formData);
 }
 
 export async function saveResourceStateAction(_prev: ActionState, formData: FormData): Promise<ActionState> {

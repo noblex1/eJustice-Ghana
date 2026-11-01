@@ -2,17 +2,18 @@ import Link from "next/link";
 import Image from "next/image";
 import { Landmark, FileText, ShieldCheck, ArrowRight, ArrowUpRight, Scale, Clock } from "lucide-react";
 import {
-  listPublishedAnnouncements,
   listApprovedResources,
 } from "@/lib/queries";
+import { getLawNewsFeed } from "@/lib/news";
 import { fmtDate } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
 
 export default async function HomePage() {
-  const [announcements, resources] = await Promise.all([
-    listPublishedAnnouncements(),
+  const [newsFeed, resources] = await Promise.all([
+    getLawNewsFeed(),
     listApprovedResources(),
   ]);
+  const news = newsFeed.articles.slice(0, 3);
 
   return (
     <>
@@ -48,43 +49,43 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Key Services Section */}
+      {/* Platform Overview */}
       <section className="border-t border-line/50 bg-gradient-to-b from-white via-paper/30 to-white">
         <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
           <div className="mx-auto max-w-3xl text-center">
             <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
-              Platform Capabilities
+              A Connected Justice System
             </p>
             <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl lg:text-6xl">
-              A Complete Judicial Ecosystem
+              End-to-End Digital Justice
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted/90 md:text-xl">
-              Unified digital infrastructure for the entire justice system—from filing to judgment.
+              Comprehensive infrastructure connecting courts, legal professionals, and citizens across Ghana and internationally.
             </p>
           </div>
 
-          <div className="mt-20 grid gap-6 md:grid-cols-3 lg:gap-8">
+          <div className="mt-20 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
             {[
               {
                 icon: Landmark,
-                title: "National Court Directory",
-                body: "Comprehensive registry of all judicial institutions across Ghana's 16 regions. Real-time access to court information, jurisdictions, and operational status.",
+                title: "National Court Infrastructure",
+                body: "Complete directory of judicial institutions, live session monitoring, and operational dashboards across all 16 regions.",
                 href: "/courts",
                 cta: "Explore Courts",
               },
               {
                 icon: FileText,
-                title: "Digital Case Filing",
-                body: "End-to-end electronic filing system with intelligent forms, document validation, and automated workflows. Track case progression at every stage.",
+                title: "Digital Case Management",
+                body: "Secure electronic filing, document management, hearing scheduling, and real-time case tracking from submission to judgment.",
                 href: "/portal",
                 cta: "File a Case",
               },
               {
                 icon: ShieldCheck,
-                title: "Secure Access Portal",
-                body: "Enterprise-grade security with role-based permissions. Dedicated interfaces for judiciary, legal practitioners, and registry officials.",
+                title: "Professional Directories",
+                body: "Verified registries of lawyers, judges, law firms, arbitrators, and mediators in Ghana and Ghanaian professionals abroad.",
                 href: "/signin",
-                cta: "Portal Access",
+                cta: "View Directory",
               },
             ].map((card) => (
               <Link
@@ -112,7 +113,100 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Trust & Excellence Section */}
+      {/* Core Capabilities Grid */}
+      <section className="border-t border-line/50 bg-paper">
+        <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
+          <div className="mx-auto mb-20 max-w-3xl text-center">
+            <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+              Complete Platform
+            </p>
+            <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
+              Comprehensive Legal Infrastructure
+            </h2>
+          </div>
+
+          <div className="grid gap-px overflow-hidden rounded-3xl border border-line/50 bg-line/50 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              {
+                title: "National Directories",
+                features: [
+                  "All lawyers registered in Ghana",
+                  "Judges and court assignments",
+                  "Law firms domestic and abroad",
+                  "Verified professional credentials",
+                ],
+              },
+              {
+                title: "Cross-Region Collaboration",
+                features: [
+                  "Lawyer-to-lawyer referrals",
+                  "Secure document sharing",
+                  "Regional case assignments",
+                  "Client consent workflows",
+                ],
+              },
+              {
+                title: "International Discovery",
+                features: [
+                  "Ghanaian lawyers abroad",
+                  "Practice area search",
+                  "Jurisdiction expertise",
+                  "Client service profiles",
+                ],
+              },
+              {
+                title: "eJustice Draft",
+                features: [
+                  "Legal document workspace",
+                  "Statement templates",
+                  "Judgment drafting tools",
+                  "Version history",
+                ],
+              },
+              {
+                title: "Live Court Sessions",
+                features: [
+                  "National operational dashboard",
+                  "Real-time session tracking",
+                  "Delay and status monitoring",
+                  "Chief Justice oversight view",
+                ],
+              },
+              {
+                title: "Professional Services",
+                features: [
+                  "Arbitrator directory",
+                  "Mediator profiles",
+                  "Service advertising",
+                  "International client access",
+                ],
+              },
+            ].map((block) => (
+              <div
+                key={block.title}
+                className="bg-white p-10 transition-colors hover:bg-paper/50"
+              >
+                <h3 className="font-display text-xl font-medium text-ink">
+                  {block.title}
+                </h3>
+                <ul className="mt-6 space-y-3">
+                  {block.features.map((feat) => (
+                    <li
+                      key={feat}
+                      className="flex items-start gap-3 text-[15px] leading-relaxed text-muted/80"
+                    >
+                      <span className="mt-1.5 block size-1.5 shrink-0 rounded-full bg-gold" />
+                      {feat}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Trust & Security */}
       <section className="relative overflow-hidden border-y border-line/50">
         <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink/95 to-ink/90" />
         <div className="absolute inset-0 opacity-5">
@@ -129,30 +223,30 @@ export default async function HomePage() {
           <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
             <div>
               <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold-bright">
-                Institutional Integrity
+                Built for Professionals
               </p>
               <h2 className="mt-6 font-display text-4xl font-medium leading-[1.15] text-white md:text-5xl lg:text-6xl">
-                Built on Transparency & Trust
+                Enterprise-Grade Security & Compliance
               </h2>
               <p className="mt-8 text-lg leading-relaxed text-white/75 md:text-xl">
-                Every transaction is auditable. Every document is tracked. Every action is logged. The platform provides complete visibility across the judicial process while maintaining the highest standards of security and confidentiality.
+                Complete audit trails, role-based access control, and end-to-end encryption ensure that every judicial transaction meets the highest standards of integrity and confidentiality.
               </p>
               <div className="mt-12 space-y-6">
                 {[
                   { 
                     icon: Scale, 
                     title: "Judicial Independence", 
-                    text: "Secure, impartial systems designed to uphold the rule of law" 
-                  },
-                  { 
-                    icon: Clock, 
-                    title: "Real-Time Tracking", 
-                    text: "Monitor case progression with complete timeline visibility" 
+                    text: "Impartial systems designed to uphold the rule of law and protect judicial process integrity" 
                   },
                   { 
                     icon: ShieldCheck, 
-                    title: "Enterprise Security", 
-                    text: "Military-grade encryption and role-based access control" 
+                    title: "Data Protection", 
+                    text: "Military-grade encryption, secure storage, and comprehensive access controls" 
+                  },
+                  { 
+                    icon: Clock, 
+                    title: "Complete Auditability", 
+                    text: "Every action logged with immutable timestamps for full transparency and accountability" 
                   },
                 ].map((item) => (
                   <div key={item.title} className="flex items-start gap-5">
@@ -171,7 +265,7 @@ export default async function HomePage() {
               <div className="aspect-[3/4] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/10">
                 <Image
                   src="/images/trust-documents.jpg"
-                  alt="Organized legal documentation"
+                  alt="Secure legal documentation system"
                   fill
                   sizes="(min-width: 1024px) 45vw, 0px"
                   className="object-cover"
@@ -180,6 +274,84 @@ export default async function HomePage() {
               <div className="absolute -right-8 -top-8 -z-10 size-64 rounded-full bg-gold/10 blur-3xl" />
               <div className="absolute -bottom-12 -left-8 -z-10 size-80 rounded-full bg-gold/5 blur-3xl" />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* For Professionals */}
+      <section className="border-t border-line/50 bg-white">
+        <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
+          <div className="mx-auto mb-20 max-w-3xl text-center">
+            <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+              Who We Serve
+            </p>
+            <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
+              Built for Legal Professionals
+            </h2>
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted/90">
+              Connecting the entire legal ecosystem—from individual practitioners to the highest courts.
+            </p>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+            {[
+              {
+                title: "Judiciary",
+                items: [
+                  "Judges & Magistrates",
+                  "Chief Justice Oversight",
+                  "Court Registrars",
+                  "Judicial Service Staff",
+                ],
+              },
+              {
+                title: "Legal Practitioners",
+                items: [
+                  "Lawyers & Advocates",
+                  "Law Firms",
+                  "Legal Consultants",
+                  "In-House Counsel",
+                ],
+              },
+              {
+                title: "Alternative Dispute Resolution",
+                items: [
+                  "Arbitrators",
+                  "Mediators",
+                  "Conciliators",
+                  "ADR Institutions",
+                ],
+              },
+              {
+                title: "Citizens & Entities",
+                items: [
+                  "Individual Litigants",
+                  "Corporate Entities",
+                  "Government Agencies",
+                  "International Clients",
+                ],
+              },
+            ].map((group) => (
+              <div
+                key={group.title}
+                className="rounded-2xl border border-line/50 bg-paper/30 p-8"
+              >
+                <h3 className="font-display text-xl font-medium text-ink">
+                  {group.title}
+                </h3>
+                <ul className="mt-6 space-y-3">
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-3 text-[15px] text-muted/80"
+                    >
+                      <span className="mt-2 block size-1 shrink-0 rounded-full bg-gold" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -197,7 +369,7 @@ export default async function HomePage() {
           </div>
 
           <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-            {/* Announcements */}
+            {/* Legal news (live feed, law-filtered) */}
             <div>
               <div className="mb-10 flex items-center justify-between">
                 <div className="flex items-center gap-4">
@@ -205,32 +377,34 @@ export default async function HomePage() {
                     <FileText className="size-6 text-gold" strokeWidth={1.5} />
                   </div>
                   <h3 className="font-display text-2xl font-medium text-ink md:text-3xl">
-                    Announcements
+                    Legal News
                   </h3>
                 </div>
               </div>
               <div className="space-y-5">
-                {announcements.slice(0, 3).map((a) => (
-                  <Link 
-                    key={a.id} 
-                    href={`/announcements/${a.slug}`} 
+                {news.map((n, i) => (
+                  <a
+                    key={`${n.url}-${i}`}
+                    href={n.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
                     className="group block overflow-hidden rounded-2xl border border-line/50 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-xl hover:shadow-gold/5"
                   >
                     <p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-gold">
-                      {a.publishedAt ? fmtDate(a.publishedAt) : ""}
+                      {n.publishedAt ? fmtDate(n.publishedAt) : ""} · {n.source}
                     </p>
                     <p className="mt-3 flex items-start justify-between gap-4 font-display text-xl font-medium leading-snug text-ink">
-                      {a.title}
+                      {n.title}
                       <ArrowUpRight className="mt-1 size-5 shrink-0 text-muted transition-all group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-gold" aria-hidden />
                     </p>
-                  </Link>
+                  </a>
                 ))}
               </div>
-              <Link 
-                href="/announcements"
+              <Link
+                href="/news"
                 className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
               >
-                View All Announcements
+                View All Legal News
                 <ArrowRight className="size-4" />
               </Link>
             </div>
@@ -278,37 +452,20 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Important Notice Section */}
-      <section className="border-t border-line/50 bg-gradient-to-br from-paper-shade via-paper to-paper-shade">
-        <div className="mx-auto max-w-5xl px-5 py-24 md:px-12 md:py-32">
-          <div className="rounded-3xl border border-warning/20 bg-gradient-to-br from-warning/5 to-warning/10 p-10 text-center md:p-14">
-            <div className="mx-auto inline-flex items-center gap-3 rounded-full bg-warning/20 px-5 py-2.5 ring-1 ring-warning/30">
-              <div className="size-2 animate-pulse rounded-full bg-warning" />
-              <span className="font-label text-[11px] font-bold uppercase tracking-[0.14em] text-warning">
-                Prototype Environment
-              </span>
-            </div>
-            <h2 className="mt-8 font-display text-3xl font-medium text-ink md:text-4xl">
-              Platform Status Notice
+      {/* Legal Notice */}
+      <section className="border-t border-line/50 bg-gradient-to-b from-white to-paper">
+        <div className="mx-auto max-w-4xl px-5 py-20 md:px-12 md:py-28">
+          <div className="text-center">
+            <h2 className="font-display text-2xl font-medium text-ink md:text-3xl">
+              Important Legal Notice
             </h2>
-            <div className="mx-auto mt-8 max-w-2xl space-y-5 text-left">
-              <p className="text-[15px] leading-relaxed text-muted/90">
-                This platform is currently in prototype stage for demonstration and stakeholder review. All court listings, case records, announcements, and legal resources displayed are illustrative demo data for testing purposes only.
+            <div className="mx-auto mt-8 max-w-2xl space-y-4 text-[15px] leading-relaxed text-muted/90">
+              <p>
+                Information provided on this platform is for general guidance purposes. For specific legal matters and professional advice, please consult a qualified legal practitioner registered with the appropriate regulatory authority.
               </p>
-              <p className="text-[15px] leading-relaxed text-muted/90">
-                Information provided is for general guidance and does not constitute legal advice. For specific legal matters, please consult a qualified legal practitioner. Digital filing capabilities are under development and not yet legally binding.
+              <p>
+                eJustice Ghana is committed to maintaining the highest standards of security, confidentiality, and judicial integrity in all platform operations.
               </p>
-            </div>
-            <div className="mt-12 flex flex-wrap items-center justify-center gap-8 text-sm font-medium">
-              <Link href="/resources" className="text-ink transition-colors hover:text-gold">
-                Legal Resources →
-              </Link>
-              <Link href="/courts" className="text-ink transition-colors hover:text-gold">
-                Court Directory →
-              </Link>
-              <Link href="/signin" className="text-ink transition-colors hover:text-gold">
-                Access Portal →
-              </Link>
             </div>
           </div>
         </div>

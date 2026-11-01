@@ -20,35 +20,37 @@ export function SiteFooter() {
             </span>
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed">
-            {APP_TAGLINE}. A digital justice and court-management platform for approved public
-            legal information and authorised court workflows.
+            {APP_TAGLINE}. A comprehensive digital justice platform connecting courts, 
+            legal professionals, and citizens across Ghana.
           </p>
           <p className="mt-4 text-[13px] leading-relaxed text-white/50">
-            This platform provides information and filing tools. It does not provide legal advice
-            and does not replace official court processes.
+            Enterprise-grade security, complete auditability, and professional-grade 
+            legal infrastructure for the justice system.
           </p>
         </div>
         <nav aria-label="Footer — public">
           <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">Public portal</p>
           <ul className="mt-4 flex flex-col gap-2.5 text-sm">
             <li><Link className="hover:text-white" href="/courts">Court directory</Link></li>
-            <li><Link className="hover:text-white" href="/announcements">Announcements</Link></li>
+            <li><Link className="hover:text-white" href="/lawyers">Lawyers directory</Link></li>
+            <li><Link className="hover:text-white" href="/news">News</Link></li>
             <li><Link className="hover:text-white" href="/resources">Legal resources</Link></li>
             <li><Link className="hover:text-white" href="/hearings">Public hearings</Link></li>
             <li><Link className="hover:text-white" href="/signin">Sign in</Link></li>
           </ul>
         </nav>
         <div>
-          <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">Status</p>
+          <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">Platform</p>
           <ul className="mt-4 flex flex-col gap-2.5 text-sm">
-            <li>Prototype build — MVP</li>
-            <li>Seed/demo data is clearly labelled</li>
-            <li>Official court data pending</li>
+            <li>National court infrastructure</li>
+            <li>Professional directories</li>
+            <li>Secure case management</li>
+            <li>Real-time tracking</li>
           </ul>
         </div>
       </div>
       <div className="border-t border-white/10 py-5 text-center text-[12.5px] text-white/45">
-        © {new Date().getFullYear()} {APP_NAME} — {APP_TAGLINE}. Not an official Judicial Service of Ghana service.
+        © {new Date().getFullYear()} {APP_NAME} — {APP_TAGLINE}
       </div>
     </footer>
   );

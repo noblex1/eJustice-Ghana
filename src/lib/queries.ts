@@ -7,7 +7,7 @@ import "server-only";
 import { cache } from "react";
 import { getDB } from "./demo/store";
 import type { DemoDB } from "./demo/seed";
-import { Profile, PublicResource, CaseRecord, Court } from "./types";
+import type { DraftRecord, LawyerListing, PracticeArea, Profile, PublicResource, CaseRecord, Court } from "./types";
 import { canViewCase } from "./permissions";
 
 export interface CourtFilters {
@@ -38,20 +38,55 @@ export const getCourt = cache((id: string): Court | undefined => {
   return getDB().courts.find((c) => c.id === id);
 });
 
-export const listPublishedAnnouncements = cache(() =>
-  getDB()
-    .announcements.filter((a) => a.status === "published")
-    .sort((a, b) => (b.publishedAt ?? "").localeCompare(a.publishedAt ?? "")),
-);
-
-export const getAnnouncementBySlug = cache((slug: string) =>
-  getDB().announcements.find((a) => a.slug === slug && a.status === "published"),
-);
-
 export const listApprovedResources = cache((): PublicResource[] =>
   getDB()
     .resources.filter((r) => r.approved)
     .sort((a, b) => a.title.localeCompare(b.title)),
+);
+
+export interface LawyerFilters {
+  region?: string;
+  area?: string;
+  q?: string;
+}
+
+export const listLawyers = cache((f: LawyerFilters = {}): LawyerListing[] => {
+  let rows = [...getDB().lawyers];
+  if (f.region) rows = rows.filter((l) => l.region === f.region);
+  if (f.area) rows = rows.filter((l) => l.areas.includes(f.area as LawyerListing["areas"][number]));
+  if (f.q) {
+    const q = f.q.toLowerCase();
+    rows = rows.filter(
+      (l) =>
+        l.fullName.toLowerCase().includes(q) ||
+        l.practice.toLowerCase().includes(q) ||
+        l.town.toLowerCase().includes(q) ||
+        l.areas.some((a) => a.toLowerCase().includes(q)),
+    );
+  }
+  return rows.sort(
+    (a, b) =>
+      a.region.localeCompare(b.region) ||
+      a.fullName.localeCompare(b.fullName),
+  );
+});
+
+export const lawyerPracticeAreas: PracticeArea[] = [
+  "Civil litigation",
+  "Commercial",
+  "Family",
+  "Criminal",
+  "Land & property",
+  "Labour & employment",
+  "Alternative dispute resolution",
+];
+
+/** Drafting workspace: a user sees only their own drafts. */
+export const listDraftsForUser = cache(
+  (userId: string): DraftRecord[] =>
+    getDB()
+      .drafts.filter((d) => d.ownerId === userId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
 );
 
 export interface PublicHearingView {

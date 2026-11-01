@@ -5,13 +5,14 @@
  * illustrative placeholder records pending official directory data.
  */
 import type {
-  Announcement,
   AuditEvent,
   CaseEvent,
   CaseRecord,
   Court,
+  DraftRecord,
   Hearing,
   Invitation,
+  LawyerListing,
   Notification,
   Profile,
   PublicResource,
@@ -27,9 +28,10 @@ export interface DemoDB {
   hearings: Hearing[];
   notifications: Notification[];
   auditEvents: AuditEvent[];
-  announcements: Announcement[];
+  lawyers: LawyerListing[];
   resources: PublicResource[];
   invitations: Invitation[];
+  drafts: DraftRecord[];
   counters: { cases: number; hearings: number; docs: number };
 }
 
@@ -148,33 +150,75 @@ export function buildSeed(): DemoDB {
     },
   ];
 
-  const announcements: Announcement[] = [
+  /** §5 Professional directory — ILLUSTRATIVE DEMO LISTINGS ONLY.
+   *  Fictional placeholder records. Real production data must come from
+   *  the General Legal Council's official roll; the platform never
+   *  invents professional identities. */
+  const lawyers: LawyerListing[] = [
     {
-      id: "a-1",
-      slug: "digital-filing-pilot",
-      title: "Digital filing pilot opens for civil claims (demo)",
-      body: "DEMO DATA — A pilot of online filing for civil claims is under way. Registered users can submit filings for registrar review and track their status online. Participation in the pilot does not replace any official court process.",
-      status: "published",
-      publishedAt: iso(7),
-      createdAt: iso(7),
+      id: "lw-1",
+      fullName: "Nana A. Abafo (Esq.) (demo)",
+      practice: "Abafo & Partners (demo)",
+      region: "Greater Accra",
+      town: "Accra",
+      areas: ["Civil litigation", "Commercial"],
+      phone: "030 111 0011",
+      email: "counsel.abafo@ejustice.demo",
+      calledYear: 2009,
+      note: "Registered portal user — can file and follow cases online.",
+      createdAt: iso(200),
     },
     {
-      id: "a-2",
-      slug: "approved-legal-resources",
-      title: "New approved legal resources added (demo)",
-      body: "DEMO DATA — The legal resources section now includes guides on civil filing steps and general court information. All resources are reviewed before publication.",
-      status: "published",
-      publishedAt: iso(12),
-      createdAt: iso(12),
+      id: "lw-2",
+      fullName: "K. Adjei-Nyarko (demo)",
+      practice: "Adjei-Nyarko Chambers (demo)",
+      region: "Greater Accra",
+      town: "Accra",
+      areas: ["Commercial", "Alternative dispute resolution"],
+      phone: "030 111 0012",
+      calledYear: 2013,
+      createdAt: iso(200),
     },
     {
-      id: "a-3",
-      slug: "registry-counter-hours",
-      title: "Registry opening hours (demo)",
-      body: "DEMO DATA — Registry counters generally operate from 8:00 am to 4:00 pm on business days. Confirm current hours with the relevant registry before travelling.",
-      status: "published",
-      publishedAt: iso(21),
-      createdAt: iso(21),
+      id: "lw-3",
+      fullName: "E. Boakye Fordjour (demo)",
+      practice: "Boakye Fordjour & Co. (demo)",
+      region: "Ashanti",
+      town: "Kumasi",
+      areas: ["Land & property", "Civil litigation"],
+      phone: "032 111 0013",
+      calledYear: 2011,
+      createdAt: iso(190),
+    },
+    {
+      id: "lw-4",
+      fullName: "A. Quayson Mensah (demo)",
+      practice: "Quayson Mensah Legal (demo)",
+      region: "Central",
+      town: "Cape Coast",
+      areas: ["Family", "Labour & employment"],
+      calledYear: 2016,
+      createdAt: iso(190),
+    },
+    {
+      id: "lw-5",
+      fullName: "S. Wuni Dery (demo)",
+      practice: "Dery & Associates (demo)",
+      region: "Northern",
+      town: "Tamale",
+      areas: ["Civil litigation", "Criminal"],
+      calledYear: 2014,
+      createdAt: iso(180),
+    },
+    {
+      id: "lw-6",
+      fullName: "M. Ewurabena Hutchful (demo)",
+      practice: "Hutchful Law Office (demo)",
+      region: "Western",
+      town: "Takoradi",
+      areas: ["Commercial", "Family"],
+      calledYear: 2018,
+      createdAt: iso(180),
     },
   ];
 
@@ -236,9 +280,10 @@ export function buildSeed(): DemoDB {
       { id: "n-1", userId: "u-party-efua", title: "Hearing scheduled", body: "A directions hearing has been scheduled for your case EJ-2026-000002.", link: "/portal/cases/cs-0002", readAt: null, createdAt: iso(15) },
     ],
     auditEvents,
-    announcements,
+    lawyers,
     resources,
     invitations,
+    drafts: [],
     counters: { cases: 2, hearings: 2, docs: 0 },
   };
 }
