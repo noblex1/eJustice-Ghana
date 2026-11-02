@@ -11,11 +11,11 @@ export function InvitationForm() {
 
   return (
     <form action={action} className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+      <label className="flex flex-col gap-1 font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
         Email
         <input name="email" type="email" required className="h-10 w-64 rounded-md border border-line bg-white px-3 text-[14px]" />
       </label>
-      <label className="flex flex-col gap-1 font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+      <label className="flex flex-col gap-1 font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
         Role
         <select name="role" className="h-10 rounded-md border border-line bg-white px-2 text-[14px]">
           <option value="lawyer">Lawyer</option>
@@ -24,7 +24,7 @@ export function InvitationForm() {
           <option value="admin">Administrator</option>
         </select>
       </label>
-      <label className="flex flex-col gap-1 font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+      <label className="flex flex-col gap-1 font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
         Court (officials)
         <select name="courtId" className="h-10 w-56 rounded-md border border-line bg-white px-2 text-[14px]">
           <option value="">— none —</option>
@@ -39,7 +39,7 @@ export function InvitationForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-10 rounded-md bg-ink px-5 font-label text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+        className="h-10 rounded-md bg-ink px-5 font-label text-[11.5px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
       >
         {pending ? "Creating…" : "Create invitation"}
       </button>
@@ -55,7 +55,7 @@ export function RevokeButton({ id }: { id: string }) {
       <input type="hidden" name="id" value={id} />
       <button
         type="submit"
-        className="rounded-md border border-danger/40 px-3 py-1.5 font-label text-[10.5px] font-semibold uppercase tracking-[0.08em] text-danger hover:bg-danger hover:text-white"
+        className="rounded-md border border-danger/40 px-3 py-1.5 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-danger hover:bg-danger hover:text-white"
       >
         Revoke
       </button>

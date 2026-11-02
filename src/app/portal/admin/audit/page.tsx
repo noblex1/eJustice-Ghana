@@ -23,7 +23,7 @@ export default async function AdminAuditPage() {
           <thead>
             <tr className="border-b border-line bg-paper-shade/60">
               {["When", "Actor", "Action", "Target", "Detail"].map((h) => (
-                <th key={h} scope="col" className="px-5 py-3 font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                <th key={h} scope="col" className="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
                   {h}
                 </th>
               ))}

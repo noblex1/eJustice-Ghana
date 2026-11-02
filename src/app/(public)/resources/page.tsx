@@ -30,7 +30,7 @@ export default async function ResourcesPage() {
           return (
             <section key={cat} aria-labelledby={`cat-${cat}`}>
               <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-                <h2 id={`cat-${cat}`} className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+                <h2 id={`cat-${cat}`} className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                   {CATEGORY_LABELS[cat]}
                 </h2>
                 <Badge tone="warning">Demo listing</Badge>

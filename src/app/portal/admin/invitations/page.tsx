@@ -29,7 +29,7 @@ export default async function AdminInvitationsPage() {
       />
 
       <div className="rounded-lg border border-line bg-white p-5">
-        <h2 className="font-label text-[12px] font-semibold uppercase tracking-[0.12em] text-ink">
+        <h2 className="font-label text-[12px] font-medium uppercase tracking-[0.12em] text-ink">
           New invitation
         </h2>
         <div className="mt-3">
@@ -37,7 +37,7 @@ export default async function AdminInvitationsPage() {
         </div>
       </div>
 
-      <h2 className="mb-3 mt-8 font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+      <h2 className="mb-3 mt-8 font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
         Invitation history
       </h2>
       {invitations.length === 0 ? (

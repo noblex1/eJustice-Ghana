@@ -37,15 +37,15 @@
   --color-warning: var(--warning);
 
   /* Typography
-     - Segoe UI: base body/UI font (system font, no webfont needed)
-     - Newsreader: display serif for headlines and editorial voice
-     - Libre Baskerville: institutional serif for case numbers / document-like surfaces
+     - Avenir / System UI: base body/UI font (using system fallback)
+     - Baskerville: display serif for headlines and body text
+     - Georgia: fallback serif
      - Montserrat: uppercase labels, nav, buttons, badges           */
-  --font-sans: "Segoe UI", "Segoe UI Variable Text", ui-sans-serif, system-ui,
-    -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --font-display: var(--font-newsreader), "Segoe UI", Georgia, serif;
-  --font-serif: var(--font-baskerville), Georgia, "Times New Roman", serif;
-  --font-label: var(--font-montserrat), "Segoe UI", sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI", 
+    "Helvetica Neue", Helvetica, Ubuntu, Roboto, Noto, Arial, sans-serif;
+  --font-display: var(--font-baskerville), Baskerville, Georgia, serif;
+  --font-serif: var(--font-baskerville), Baskerville, Georgia, "Times New Roman", serif;
+  --font-label: var(--font-montserrat), -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 body {

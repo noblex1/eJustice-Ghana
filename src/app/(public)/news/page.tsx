@@ -70,7 +70,7 @@ export default async function NewsPage() {
                 )}
               </a>
               <div className="flex flex-1 flex-col gap-3 p-5">
-                <p className="font-label text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+                <p className="font-label text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted">
                   {a.source}
                 </p>
                 <h2 className="font-display text-[18px] font-medium leading-snug text-ink">
@@ -91,7 +91,7 @@ export default async function NewsPage() {
                     href={a.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-bright hover:text-ink"
+                    className="font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold-bright hover:text-ink"
                   >
                     Read more &amp; source ↗
                   </a>

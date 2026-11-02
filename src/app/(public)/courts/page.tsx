@@ -34,7 +34,7 @@ export default async function CourtsPage({
 
       {/* Official data source + capture date (required attribution) */}
       <aside className="mb-8 rounded-xl border border-gold/40 bg-white p-5 md:p-6">
-        <p className="font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-ink">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink">
           Official source
         </p>
         <p className="mt-2 text-sm leading-relaxed text-text">
@@ -58,7 +58,7 @@ export default async function CourtsPage({
       {/* Filters */}
       <form className="mb-8 grid gap-4 rounded-xl border border-line bg-white p-6 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <div>
-          <label htmlFor="q" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+          <label htmlFor="q" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
             Search
           </label>
           <div className="relative mt-1.5">
@@ -74,7 +74,7 @@ export default async function CourtsPage({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="region" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+            <label htmlFor="region" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
               Region
             </label>
             <select
@@ -90,7 +90,7 @@ export default async function CourtsPage({
             </select>
           </div>
           <div>
-            <label htmlFor="type" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+            <label htmlFor="type" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
               Court type
             </label>
             <select
@@ -108,7 +108,7 @@ export default async function CourtsPage({
         </div>
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-md bg-ink px-6 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-raise"
+          className="inline-flex h-11 items-center justify-center rounded-md bg-ink px-6 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-raise"
         >
           Apply filters
         </button>
@@ -141,12 +141,12 @@ export default async function CourtsPage({
                   className="font-display text-xl font-medium text-ink md:text-2xl"
                 >
                   {r.region}
-                  <span className="ml-2 font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                  <span className="ml-2 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
                     {r.courts.length} {r.courts.length === 1 ? "registry" : "registries"}
                   </span>
                 </h2>
                 {Object.entries(r.counts).length > 0 && (
-                  <p className="font-label text-[11px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  <p className="font-label text-[11px] font-medium uppercase tracking-[0.08em] text-muted">
                     Official court count:{" "}
                     {Object.entries(r.counts)
                       .map(([k, v]) => `${labels[k] ?? k} ${v}`)
@@ -163,7 +163,7 @@ export default async function CourtsPage({
                     <div className="flex items-start justify-between gap-3">
                       <h3 className="font-display text-lg font-medium text-ink">{c.type}</h3>
                       {c.division && (
-                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-ink/15 px-2.5 py-0.5 font-label text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-ink/15 px-2.5 py-0.5 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
                           {c.division}
                         </span>
                       )}

@@ -32,7 +32,7 @@ export function ReferralPanel({
   return (
     <Card>
       <CardBody>
-        <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+        <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
           Refer the case
         </h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
@@ -77,7 +77,7 @@ export function ReferralPanel({
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-10 w-fit items-center rounded-md border border-ink/30 bg-white px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:border-ink hover:bg-paper disabled:opacity-60"
+            className="inline-flex h-10 w-fit items-center rounded-md border border-ink/30 bg-white px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink hover:bg-paper disabled:opacity-60"
           >
             {pending ? "Referring…" : "Refer case"}
           </button>

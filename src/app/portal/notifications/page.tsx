@@ -25,7 +25,7 @@ export default async function NotificationsPage() {
             <form action={markAllReadVoidAction}>
               <button
                 type="submit"
-                className="inline-flex h-9 items-center rounded-md border border-ink/25 bg-white px-4 font-label text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink hover:border-ink"
+                className="inline-flex h-9 items-center rounded-md border border-ink/25 bg-white px-4 font-label text-[11.5px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink"
               >
                 Mark all read
               </button>
@@ -43,14 +43,14 @@ export default async function NotificationsPage() {
         <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-white">
           {notifications.map((n) => (
             <li key={n.id} className={`px-5 py-4 ${!n.readAt ? "bg-gold/[0.06]" : ""}`}>
-              <p className="font-label text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <p className="font-label text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted">
                 {fmtShortDateTime(n.createdAt)}
                 {!n.readAt && <Badge tone="gold" className="ml-2">New</Badge>}
               </p>
               <p className="mt-1 text-[15px] font-medium text-ink">{n.title}</p>
               <p className="mt-0.5 text-[14px] leading-relaxed text-muted">{n.body}</p>
               {n.link && (
-                <Link href={n.link} className="mt-1.5 inline-block font-label text-[11.5px] font-semibold uppercase tracking-[0.08em] text-ink underline decoration-gold underline-offset-4">
+                <Link href={n.link} className="mt-1.5 inline-block font-label text-[11.5px] font-medium uppercase tracking-[0.08em] text-ink underline decoration-gold underline-offset-4">
                   View
                 </Link>
               )}

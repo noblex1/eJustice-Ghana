@@ -30,7 +30,7 @@ export function SignInForm() {
             {state.error}
           </p>
         )}
-        <Field label="Email" htmlFor="email" error={state.fieldErrors?.email} required labelClassName="!text-white !font-semibold !text-sm">
+        <Field label="Email" htmlFor="email" error={state.fieldErrors?.email} required labelClassName="!text-white !font-medium !text-sm">
           <Input
             id="email"
             name="email"
@@ -42,7 +42,7 @@ export function SignInForm() {
             className="border-white/30 bg-white text-ink placeholder:text-muted h-11"
           />
         </Field>
-        <Field label="Password" htmlFor="password" error={state.fieldErrors?.password} required labelClassName="!text-white !font-semibold !text-sm">
+        <Field label="Password" htmlFor="password" error={state.fieldErrors?.password} required labelClassName="!text-white !font-medium !text-sm">
           <Input
             id="password"
             name="password"
@@ -57,7 +57,7 @@ export function SignInForm() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 inline-flex h-12 items-center justify-center rounded-lg bg-gold px-8 font-label text-[13px] font-semibold uppercase tracking-[0.08em] text-white shadow-lg transition-all hover:scale-105 hover:shadow-xl disabled:opacity-60"
+          className="mt-2 inline-flex h-12 items-center justify-center rounded-lg bg-gold px-8 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white shadow-lg transition-all hover:scale-105 hover:shadow-xl disabled:opacity-60"
         >
           {pending ? "Signing in…" : "Sign in"}
         </button>

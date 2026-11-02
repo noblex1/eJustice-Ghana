@@ -213,7 +213,7 @@ export function FilingWizard({ courts, userDefault }: Props) {
                 "hover:border-ink/40",
               )}
             >
-              <span className="font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <span className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
                 Choose a file
               </span>
               <span className="text-sm text-muted">PDF, JPG, PNG, DOC/DOCX — max 10 MB</span>
@@ -293,7 +293,7 @@ function Section({ title, intro, children }: { title: string; intro: string; chi
 function Row({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1 border-b border-line px-5 py-3.5 last:border-b-0 sm:grid-cols-[10rem_1fr]">
-      <dt className="font-label text-[10.5px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</dt>
+      <dt className="font-label text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted">{label}</dt>
       <dd className="text-[14.5px] leading-relaxed text-ink">{value}</dd>
     </div>
   );
@@ -304,16 +304,16 @@ function Receipt({ reference, court, caseId }: { reference: string; court: strin
     <div className="flex flex-col items-center gap-6 py-6 text-center">
       <Badge tone="success">Filing received</Badge>
       <div>
-        <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-muted">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.18em] text-muted">
           Submission reference
         </p>
-        <p className="mt-3 font-serif text-[34px] font-bold tracking-wide text-ink">
+        <p className="mt-3 font-serif text-[34px] font-medium tracking-wide text-ink">
           {reference}
         </p>
         <p className="mt-2 text-[15px] text-muted">Filed at {court}</p>
       </div>
       <div className="w-full max-w-md rounded-lg border border-line bg-white p-6 text-left">
-        <p className="font-label text-[11px] font-semibold uppercase tracking-[0.14em] text-ink">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.14em] text-ink">
           What happens next
         </p>
         <ol className="mt-3 flex list-decimal flex-col gap-2 pl-5 text-[14.5px] leading-relaxed text-muted">
@@ -325,11 +325,11 @@ function Receipt({ reference, court, caseId }: { reference: string; court: strin
       <div className="flex flex-wrap justify-center gap-3">
         <Link
           href={`/portal/cases/${caseId}`}
-          className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise"
+          className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise"
         >
           Open case workspace
         </Link>
-        <Link href="/portal" className="inline-flex h-10 items-center rounded-md border border-ink/25 bg-white px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:border-ink">
+        <Link href="/portal" className="inline-flex h-10 items-center rounded-md border border-ink/25 bg-white px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink">
           Back to dashboard
         </Link>
       </div>

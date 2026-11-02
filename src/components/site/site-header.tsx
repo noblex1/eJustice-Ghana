@@ -79,14 +79,14 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             {signedIn ? (
               <Link
                 href="/portal"
-                className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
+                className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
               >
                 My account
               </Link>
             ) : (
               <Link
                 href="/signin"
-                className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
+                className="rounded-md bg-gold px-4 py-2 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-gold-bright hover:shadow-md"
               >
                 Sign in
               </Link>
@@ -125,7 +125,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                 <Link
                   href={signedIn ? "/portal" : "/signin"}
                   onClick={() => setOpen(false)}
-                  className="mt-2 block rounded-md bg-gold px-3 py-2.5 text-center font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink shadow-sm"
+                  className="mt-2 block rounded-md bg-gold px-3 py-2.5 text-center font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink shadow-sm"
                 >
                   {signedIn ? "My account" : "Sign in"}
                 </Link>

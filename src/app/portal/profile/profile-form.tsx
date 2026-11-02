@@ -29,7 +29,7 @@ export function ProfileForm({ user }: { user: { fullName: string; phone?: string
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+        className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
       >
         {pending ? "Saving…" : "Save changes"}
       </button>

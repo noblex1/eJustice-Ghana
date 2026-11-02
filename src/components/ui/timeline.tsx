@@ -25,10 +25,10 @@ export function Timeline({ events }: { events: CaseEvent[] }) {
             )}
           />
           <div className="min-w-0">
-            <p className="font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
               {fmtShortDateTime(e.at)}
             </p>
-            <p className="mt-0.5 text-[15px] font-semibold text-ink">{e.label}</p>
+            <p className="mt-0.5 text-[15px] font-medium text-ink">{e.label}</p>
             <p className="mt-1 text-sm leading-relaxed text-muted">{e.detail}</p>
             <p className="mt-1 text-[13px] text-muted">— {e.actorLabel}</p>
           </div>

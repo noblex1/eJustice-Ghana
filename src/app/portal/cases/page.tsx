@@ -37,7 +37,7 @@ export default async function CasesPage() {
           isPartySide && (
             <Link
               href="/portal/cases/new"
-              className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise"
+              className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise"
             >
               File a claim
             </Link>
@@ -59,7 +59,7 @@ export default async function CasesPage() {
             <thead>
               <tr className="border-b border-line bg-paper-shade/60">
                 {["Reference", "Title", "Court", "Filed", "Status"].map((h) => (
-                  <th key={h} scope="col" className="px-5 py-3 font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-muted">
+                  <th key={h} scope="col" className="px-5 py-3 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-muted">
                     {h}
                   </th>
                 ))}
@@ -71,7 +71,7 @@ export default async function CasesPage() {
                   <td className="px-5 py-3.5">
                     <Link
                       href={`/portal/cases/${kase.id}`}
-                      className="font-serif text-[13.5px] font-bold text-ink underline decoration-gold underline-offset-4"
+                      className="font-serif text-[13.5px] font-medium text-ink underline decoration-gold underline-offset-4"
                     >
                       {kase.reference}
                     </Link>

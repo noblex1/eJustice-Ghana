@@ -33,14 +33,14 @@ export default async function HomePage() {
             <div className="mt-12 flex flex-wrap items-center gap-4">
               <Link
                 href="/signin"
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-lg bg-gold px-8 font-label text-[13px] font-semibold uppercase tracking-[0.08em] text-white shadow-lg shadow-gold/20 transition-all hover:scale-105 hover:shadow-xl hover:shadow-gold/30"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-lg bg-gold px-8 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white shadow-lg shadow-gold/20 transition-all hover:scale-105 hover:shadow-xl hover:shadow-gold/30"
               >
                 File a Claim
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/courts"
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-lg border-2 border-white/90 bg-white/10 px-8 font-label text-[13px] font-semibold uppercase tracking-[0.08em] text-white backdrop-blur-sm transition-all hover:bg-white/20"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-lg border-2 border-white/90 bg-white/10 px-8 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white backdrop-blur-sm transition-all hover:bg-white/20"
               >
                 Explore Courts
               </Link>
@@ -53,7 +53,7 @@ export default async function HomePage() {
       <section className="border-t border-line/50 bg-gradient-to-b from-white via-paper/30 to-white">
         <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
               A Connected Justice System
             </p>
             <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl lg:text-6xl">
@@ -102,7 +102,7 @@ export default async function HomePage() {
                   </div>
                   <h3 className="mt-8 font-display text-2xl font-medium leading-tight text-ink">{card.title}</h3>
                   <p className="mt-4 flex-1 text-[15px] leading-relaxed text-muted/80">{card.body}</p>
-                  <span className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.12em] text-ink transition-colors group-hover:text-gold">
+                  <span className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors group-hover:text-gold">
                     {card.cta}
                     <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
                   </span>
@@ -117,7 +117,7 @@ export default async function HomePage() {
       <section className="border-t border-line/50 bg-paper">
         <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
           <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
               Complete Platform
             </p>
             <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
@@ -222,7 +222,7 @@ export default async function HomePage() {
         <div className="relative z-10 mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
           <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
             <div>
-              <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold-bright">
+              <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold-bright">
                 Built for Professionals
               </p>
               <h2 className="mt-6 font-display text-4xl font-medium leading-[1.15] text-white md:text-5xl lg:text-6xl">
@@ -282,7 +282,7 @@ export default async function HomePage() {
       <section className="border-t border-line/50 bg-white">
         <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
           <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
               Who We Serve
             </p>
             <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
@@ -360,7 +360,7 @@ export default async function HomePage() {
       <section className="border-y border-line/50 bg-gradient-to-b from-paper/50 to-white">
         <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
           <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-label text-[11px] font-bold uppercase tracking-[0.2em] text-gold">
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
               Stay Informed
             </p>
             <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl lg:text-6xl">
@@ -390,7 +390,7 @@ export default async function HomePage() {
                     rel="noopener noreferrer"
                     className="group block overflow-hidden rounded-2xl border border-line/50 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-xl hover:shadow-gold/5"
                   >
-                    <p className="font-label text-[10px] font-bold uppercase tracking-[0.14em] text-gold">
+                    <p className="font-label text-[10px] font-medium uppercase tracking-[0.14em] text-gold">
                       {n.publishedAt ? fmtDate(n.publishedAt) : ""} · {n.source}
                     </p>
                     <p className="mt-3 flex items-start justify-between gap-4 font-display text-xl font-medium leading-snug text-ink">
@@ -402,7 +402,7 @@ export default async function HomePage() {
               </div>
               <Link
                 href="/news"
-                className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
+                className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
               >
                 View All Legal News
                 <ArrowRight className="size-4" />
@@ -442,7 +442,7 @@ export default async function HomePage() {
               </div>
               <Link 
                 href="/resources"
-                className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-bold uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
+                className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
               >
                 View All Resources
                 <ArrowRight className="size-4" />

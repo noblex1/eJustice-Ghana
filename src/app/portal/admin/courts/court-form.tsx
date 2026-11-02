@@ -42,7 +42,7 @@ export function CourtForm({ court }: { court?: Court }) {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[11.5px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+        className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[11.5px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
       >
         {pending ? "Saving…" : court ? "Save court" : "Add court"}
       </button>

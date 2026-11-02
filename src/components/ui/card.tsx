@@ -35,7 +35,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={cn("font-label text-[13px] font-semibold uppercase tracking-[0.1em] text-ink", className)}
+      className={cn("font-label text-[13px] font-medium uppercase tracking-[0.1em] text-ink", className)}
       {...props}
     />
   );

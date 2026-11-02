@@ -1,31 +1,23 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Newsreader,
   Libre_Baskerville,
   Montserrat,
 } from "next/font/google";
 import "./globals.css";
 
-// Newsreader — display serif for headlines and editorial voice
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-  variable: "--font-newsreader",
-  display: "swap",
-});
-
-// Libre Baskerville — institutional serif for reference numbers and
-// document-like surfaces (the closest public webface to Baskerville)
+// Libre Baskerville — institutional serif (closest to Baskerville)
 const baskerville = Libre_Baskerville({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["400"],
+  style: ["normal", "italic"],
   variable: "--font-baskerville",
   display: "swap",
 });
 
-// Montserrat — uppercase micro-labels, navigation, buttons, badges
+// Montserrat — labels, navigation, buttons
 const montserrat = Montserrat({
   subsets: ["latin"],
+  weight: ["300", "400", "500"],
   variable: "--font-montserrat",
   display: "swap",
 });
@@ -47,7 +39,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${baskerville.variable} ${montserrat.variable} h-full antialiased`}
+      className={`${baskerville.variable} ${montserrat.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-paper text-text">
         <a href="#main-content" className="skip-link">

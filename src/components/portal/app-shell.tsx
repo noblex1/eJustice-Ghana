@@ -29,7 +29,7 @@ function NavList({
   return (
     <div>
       {heading && (
-        <p className="px-4 pb-2 font-label text-[10px] font-semibold uppercase tracking-[0.2em] text-white/40">
+        <p className="px-4 pb-2 font-label text-[10px] font-medium uppercase tracking-[0.2em] text-white/40">
           {heading}
         </p>
       )}
@@ -48,7 +48,7 @@ function NavList({
             >
               {item.label}
               {item.badge ? (
-                <span className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-gold px-1.5 text-[11px] font-bold text-ink">
+                <span className="ml-2 inline-flex min-w-5 justify-center rounded-full bg-gold px-1.5 text-[11px] font-medium text-ink">
                   {item.badge}
                 </span>
               ) : null}
@@ -113,7 +113,7 @@ export function AppShell({
           >
             <Bell className="size-[18px]" strokeWidth={1.75} aria-hidden />
             {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-bold text-ink">
+              <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-medium text-ink">
                 {unread}
               </span>
             )}
@@ -124,7 +124,7 @@ export function AppShell({
               {ROLE_LABELS[user.role] ?? user.role}
             </p>
           </div>
-          <span aria-hidden className="grid size-9 place-items-center rounded-full border border-gold/40 bg-ink-deep font-label text-[12px] font-bold text-gold-bright">
+          <span aria-hidden className="grid size-9 place-items-center rounded-full border border-gold/40 bg-ink-deep font-label text-[12px] font-medium text-gold-bright">
             {user.fullName.split(/\s+/).slice(0, 2).map((p) => p[0]).join("")}
           </span>
           {signOut}

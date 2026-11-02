@@ -33,7 +33,7 @@ export default async function AdminContentPage() {
               {resources.length === 0 && <li className="text-muted">None approved yet.</li>}
             </ul>
             <div className="mt-5 border-t border-line pt-5">
-              <h3 className="font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-ink">
+              <h3 className="font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-ink">
                 Approve a resource
               </h3>
               <div className="mt-4">

@@ -22,7 +22,7 @@ export function Steps({
             <span
               aria-current={active ? "step" : undefined}
               className={cn(
-                "flex size-6 items-center justify-center rounded-full border font-label text-[11px] font-bold",
+                "flex size-6 items-center justify-center rounded-full border font-label text-[11px] font-medium",
                 done && "border-success bg-success text-white",
                 active && "border-ink bg-ink text-white",
                 !done && !active && "border-line bg-white text-muted",
@@ -32,7 +32,7 @@ export function Steps({
             </span>
             <span
               className={cn(
-                "font-label text-[11px] font-semibold uppercase tracking-[0.08em]",
+                "font-label text-[11px] font-medium uppercase tracking-[0.08em]",
                 active ? "text-ink" : done ? "text-success" : "text-muted",
               )}
             >

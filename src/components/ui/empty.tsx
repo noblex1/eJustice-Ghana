@@ -23,7 +23,7 @@ export function EmptyState({
 
 export function BackLink({ href, label }: { href: string; label: string }) {
   return (
-    <Link href={href} className="inline-flex items-center gap-1.5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-muted hover:text-ink">
+    <Link href={href} className="inline-flex items-center gap-1.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-muted hover:text-ink">
       ← {label}
     </Link>
   );

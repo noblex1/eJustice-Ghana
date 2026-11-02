@@ -19,7 +19,7 @@ export default async function AdminCourtsPage() {
       />
 
       <div className="rounded-lg border border-line bg-white p-6">
-        <h2 className="font-label text-[12px] font-semibold uppercase tracking-[0.12em] text-ink">
+        <h2 className="font-label text-[12px] font-medium uppercase tracking-[0.12em] text-ink">
           Add a court
         </h2>
         <div className="mt-4">
@@ -27,7 +27,7 @@ export default async function AdminCourtsPage() {
         </div>
       </div>
 
-      <h2 className="mb-3 mt-8 font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+      <h2 className="mb-3 mt-8 font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
         Existing courts ({courts.length})
       </h2>
       <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-white">
@@ -41,7 +41,7 @@ export default async function AdminCourtsPage() {
               <Badge tone="neutral">{c.type}</Badge>
             </div>
             <details className="mt-2">
-              <summary className="cursor-pointer font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+              <summary className="cursor-pointer font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
                 Edit
               </summary>
               <div className="mt-3">

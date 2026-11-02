@@ -77,7 +77,7 @@ export default async function AdminOverviewPage() {
             <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-white">
               {upcoming.map(({ hearing, kase }) => (
                 <li key={hearing.id} className="px-5 py-3.5">
-                  <p className="font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-gold">
+                  <p className="font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-gold">
                     {fmtDateTime(hearing.startsAt)} · {HEARING_TYPE_LABELS[hearing.type]}
                   </p>
                   <p className="mt-0.5 text-[14.5px] font-medium text-ink">

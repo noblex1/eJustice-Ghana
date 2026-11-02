@@ -29,7 +29,7 @@ export function SiteFooter() {
           </p>
         </div>
         <nav aria-label="Footer — public">
-          <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">Public portal</p>
+          <p className="font-label text-[11px] font-medium uppercase tracking-[0.18em] text-gold-bright">Public portal</p>
           <ul className="mt-4 flex flex-col gap-2.5 text-sm">
             <li><Link className="hover:text-white" href="/courts">Court directory</Link></li>
             <li><Link className="hover:text-white" href="/lawyers">Lawyers directory</Link></li>
@@ -40,7 +40,7 @@ export function SiteFooter() {
           </ul>
         </nav>
         <div>
-          <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-bright">Platform</p>
+          <p className="font-label text-[11px] font-medium uppercase tracking-[0.18em] text-gold-bright">Platform</p>
           <ul className="mt-4 flex flex-col gap-2.5 text-sm">
             <li>National court infrastructure</li>
             <li>Professional directories</li>

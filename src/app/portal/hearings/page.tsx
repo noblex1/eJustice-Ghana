@@ -33,7 +33,7 @@ export default async function PortalHearingsPage() {
                 <Badge tone="ink">{HEARING_TYPE_LABELS[hearing.type]}</Badge>
                 {hearing.isPublic && <Badge tone="gold">Publicly listed</Badge>}
               </div>
-              <p className="mt-2.5 font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-gold">
+              <p className="mt-2.5 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold">
                 {fmtDateTime(hearing.startsAt)}
               </p>
               <Link

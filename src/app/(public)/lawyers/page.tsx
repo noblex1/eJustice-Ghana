@@ -25,7 +25,7 @@ export default async function LawyersPage({
       />
 
       <aside className="mb-8 rounded-xl border border-warning/40 bg-warning/5 p-5 md:p-6">
-        <p className="flex items-center gap-2 font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-warning">
+        <p className="flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-warning">
           <Badge tone="warning">Demo listing</Badge>
           Placeholder data — not an official roll
         </p>
@@ -48,7 +48,7 @@ export default async function LawyersPage({
       {/* Filters */}
       <form className="mb-8 grid gap-4 rounded-xl border border-line bg-white p-6 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <div>
-          <label htmlFor="q" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+          <label htmlFor="q" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
             Search
           </label>
           <div className="mt-1.5">
@@ -63,7 +63,7 @@ export default async function LawyersPage({
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label htmlFor="region" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+            <label htmlFor="region" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
               Region
             </label>
             <select
@@ -79,7 +79,7 @@ export default async function LawyersPage({
             </select>
           </div>
           <div>
-            <label htmlFor="area" className="font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink">
+            <label htmlFor="area" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
               Practice area
             </label>
             <select
@@ -97,7 +97,7 @@ export default async function LawyersPage({
         </div>
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-md bg-ink px-6 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-raise"
+          className="inline-flex h-11 items-center justify-center rounded-md bg-ink px-6 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-raise"
         >
           Apply filters
         </button>
@@ -133,7 +133,7 @@ export default async function LawyersPage({
               </div>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {l.areas.map((a) => (
-                  <li key={a} className="inline-flex items-center whitespace-nowrap rounded-full border border-ink/15 px-2.5 py-0.5 font-label text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">
+                  <li key={a} className="inline-flex items-center whitespace-nowrap rounded-full border border-ink/15 px-2.5 py-0.5 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
                     {a}
                   </li>
                 ))}

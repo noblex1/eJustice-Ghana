@@ -17,7 +17,7 @@ export function PageHeader({
     <header className={cn("flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between", className)}>
       <div className="max-w-2xl">
         {kicker && (
-          <p className="font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-gold">
+          <p className="font-label text-[11px] font-medium uppercase tracking-[0.18em] text-gold">
             {kicker}
           </p>
         )}
@@ -42,7 +42,7 @@ export function SectionHeading({
 }) {
   return (
     <div className={cn("mb-5 flex items-end justify-between gap-4 border-b border-line pb-3", className)}>
-      <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+      <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
         {title}
       </h2>
       {action}

@@ -13,12 +13,12 @@ export function RoleChanger({ target }: { target: Profile }) {
 
   return (
     <details className="mt-3 rounded-md border border-line bg-paper px-4 py-3">
-      <summary className="cursor-pointer font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-ink">
+      <summary className="cursor-pointer font-label text-[11px] font-medium uppercase tracking-[0.1em] text-ink">
         Change role or status
       </summary>
       <form action={action} className="mt-3 flex flex-wrap items-end gap-2">
         <input type="hidden" name="userId" value={target.id} />
-        <label className="flex flex-col gap-1 font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+        <label className="flex flex-col gap-1 font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
           Role
           <select name="role" defaultValue={target.role} className="h-9 rounded border border-line bg-white px-2 text-[13px]">
             <option value="party">Case party</option>
@@ -28,7 +28,7 @@ export function RoleChanger({ target }: { target: Profile }) {
             <option value="admin">Administrator</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+        <label className="flex flex-col gap-1 font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
           Court (officials)
           <select name="courtId" defaultValue={target.courtId ?? ""} className="h-9 w-56 rounded border border-line bg-white px-2 text-[13px]">
             <option value="">— none —</option>
@@ -38,7 +38,7 @@ export function RoleChanger({ target }: { target: Profile }) {
             <option value="c-tam-hi">High Court, Tamale</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1 font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+        <label className="flex flex-col gap-1 font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
           Status
           <select name="status" defaultValue={target.status} className="h-9 rounded border border-line bg-white px-2 text-[13px]">
             <option value="active">Active</option>
@@ -48,7 +48,7 @@ export function RoleChanger({ target }: { target: Profile }) {
         <button
           type="submit"
           disabled={pending}
-          className="h-9 rounded-md bg-ink px-4 font-label text-[11px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+          className="h-9 rounded-md bg-ink px-4 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
         >
           {pending ? "Saving…" : "Save"}
         </button>

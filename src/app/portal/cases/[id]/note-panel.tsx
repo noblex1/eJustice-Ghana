@@ -18,7 +18,7 @@ export function NotePanel({ ctx, canClose }: { ctx: { caseId: string }; canClose
   return (
     <Card>
       <CardBody>
-        <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+        <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
           Registry note
         </h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
@@ -35,7 +35,7 @@ export function NotePanel({ ctx, canClose }: { ctx: { caseId: string }; canClose
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+            className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
           >
             {pending ? "Adding…" : "Add note"}
           </button>
@@ -44,7 +44,7 @@ export function NotePanel({ ctx, canClose }: { ctx: { caseId: string }; canClose
         {canClose && (
           <form action={closeAction} className="mt-8 border-t border-line pt-5">
             <input type="hidden" name="caseId" value={ctx.caseId} />
-            <h3 className="font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+            <h3 className="font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
               Close the case file
             </h3>
             <p className="mt-1 text-[13px] text-muted">Only when all activity is complete.</p>
@@ -53,7 +53,7 @@ export function NotePanel({ ctx, canClose }: { ctx: { caseId: string }; canClose
             <button
               type="submit"
               disabled={closePending}
-              className="mt-3 inline-flex h-9 items-center rounded-md border border-danger/40 px-4 font-label text-[11px] font-semibold uppercase tracking-[0.08em] text-danger transition-colors hover:bg-danger hover:text-white disabled:opacity-60"
+              className="mt-3 inline-flex h-9 items-center rounded-md border border-danger/40 px-4 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-danger transition-colors hover:bg-danger hover:text-white disabled:opacity-60"
             >
               {closePending ? "Closing…" : "Close case"}
             </button>

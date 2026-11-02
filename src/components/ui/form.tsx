@@ -51,7 +51,7 @@ export function Field({
       <label
         htmlFor={htmlFor}
         className={cn(
-          "font-label text-[11.5px] font-semibold uppercase tracking-[0.1em] text-ink",
+          "font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink",
           labelClassName
         )}
       >

@@ -20,7 +20,7 @@ export function CorrectionBanner({
 
   return (
     <section className="mt-6 rounded-lg border border-warning/40 bg-warning/5 p-6">
-      <p className="font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-warning">
+      <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-warning">
         Corrections requested
       </p>
       <p className="mt-2 text-[15px] leading-relaxed text-text">
@@ -46,7 +46,7 @@ export function CorrectionBanner({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+          className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
         >
           {pending ? "Submitting…" : "Submit corrections"}
         </button>

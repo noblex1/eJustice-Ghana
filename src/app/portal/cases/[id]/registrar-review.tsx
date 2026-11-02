@@ -14,7 +14,7 @@ export function RegistrarReview({ ctx }: { ctx: { caseId: string } }) {
   return (
     <Card>
       <CardBody>
-        <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+        <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
           Registrar review
         </h2>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
@@ -56,7 +56,7 @@ export function RegistrarReview({ ctx }: { ctx: { caseId: string } }) {
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+            className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
           >
             {pending ? "Recording…" : "Record decision"}
           </button>

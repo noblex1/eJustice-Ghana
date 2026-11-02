@@ -30,7 +30,7 @@ export default async function RegistrarQueuePage() {
         />
       ) : (
         <>
-          <h2 className="mb-3 font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+          <h2 className="mb-3 font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
             Awaiting first review ({backlog.length})
           </h2>
           <ul className="mb-10 flex flex-col gap-3">
@@ -41,7 +41,7 @@ export default async function RegistrarQueuePage() {
                   className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white px-5 py-4 hover:border-ink/25"
                 >
                   <div className="min-w-0">
-                    <p className="font-serif text-[13.5px] font-bold text-gold">{c.reference}</p>
+                    <p className="font-serif text-[13.5px] font-medium text-gold">{c.reference}</p>
                     <p className="mt-0.5 truncate text-[15px] font-medium text-ink">{c.title}</p>
                     <p className="mt-0.5 text-[13px] text-muted">
                       Filed {fmtDate(c.createdAt)} · claims {fmtAmount(c.amountClaimed)}
@@ -55,7 +55,7 @@ export default async function RegistrarQueuePage() {
 
           {corrections.length > 0 && (
             <>
-              <h2 className="mb-3 font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <h2 className="mb-3 font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
                 Corrections outstanding ({corrections.length})
               </h2>
               <ul className="flex flex-col gap-3">
@@ -66,7 +66,7 @@ export default async function RegistrarQueuePage() {
                       className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning/30 bg-warning/5 px-5 py-4 hover:border-warning/60"
                     >
                       <div className="min-w-0">
-                        <p className="font-serif text-[13.5px] font-bold text-gold">{c.reference}</p>
+                        <p className="font-serif text-[13.5px] font-medium text-gold">{c.reference}</p>
                         <p className="mt-0.5 truncate text-[15px] font-medium text-ink">{c.title}</p>
                       </div>
                       <StatusBadge status={c.status} />

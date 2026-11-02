@@ -162,7 +162,7 @@ export function DraftEditor({ initial }: { initial: DraftRecord | null }) {
         <div className="flex flex-col gap-4">
           <div className="rounded-xl border border-line bg-white shadow-sm">
             <div className="border-b border-line px-5 py-3">
-              <p className="font-label text-[12px] font-semibold uppercase tracking-[0.1em] text-ink">
+              <p className="font-label text-[12px] font-medium uppercase tracking-[0.1em] text-ink">
                 Live preview
               </p>
             </div>
@@ -187,7 +187,7 @@ export function DraftEditor({ initial }: { initial: DraftRecord | null }) {
               type="button"
               onClick={save}
               disabled={pending}
-              className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+              className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
             >
               {pending ? "Saving…" : savedId ? "Save changes" : "Save draft"}
             </button>
@@ -195,7 +195,7 @@ export function DraftEditor({ initial }: { initial: DraftRecord | null }) {
               type="button"
               onClick={copy}
               disabled={pending}
-              className="inline-flex h-10 items-center rounded-md border border-ink/30 bg-white px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:border-ink hover:bg-paper"
+              className="inline-flex h-10 items-center rounded-md border border-ink/30 bg-white px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink hover:bg-paper"
             >
               Copy text
             </button>
@@ -203,7 +203,7 @@ export function DraftEditor({ initial }: { initial: DraftRecord | null }) {
               type="button"
               onClick={download}
               disabled={pending}
-              className="inline-flex h-10 items-center rounded-md border border-ink/30 bg-white px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink hover:border-ink hover:bg-paper"
+              className="inline-flex h-10 items-center rounded-md border border-ink/30 bg-white px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink hover:bg-paper"
             >
               Download .txt
             </button>
@@ -212,7 +212,7 @@ export function DraftEditor({ initial }: { initial: DraftRecord | null }) {
                 type="button"
                 onClick={remove}
                 disabled={pending}
-                className="inline-flex h-10 items-center rounded-md border border-danger/40 px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-danger hover:bg-danger/5 disabled:opacity-60"
+                className="inline-flex h-10 items-center rounded-md border border-danger/40 px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-danger hover:bg-danger/5 disabled:opacity-60"
               >
                 Delete draft
               </button>

@@ -42,7 +42,7 @@ export default async function PortalDashboard({
           isPartySide && (
             <Link
               href="/portal/cases/new"
-              className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise"
+              className="inline-flex h-10 items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise"
             >
               File a claim
             </Link>
@@ -92,7 +92,7 @@ export default async function PortalDashboard({
                 isPartySide && (
                   <Link
                     href="/portal/cases/new"
-                    className="font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-ink underline decoration-gold underline-offset-4"
+                    className="font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink underline decoration-gold underline-offset-4"
                   >
                     File a claim
                   </Link>
@@ -136,7 +136,7 @@ export default async function PortalDashboard({
                     href={`/portal/cases/${kase.id}`}
                     className="block rounded-lg border border-line bg-white p-4 hover:border-ink/25"
                   >
-                    <p className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-gold">
+                    <p className="font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold">
                       {fmtDateTime(hearing.startsAt)}
                     </p>
                     <p className="mt-1 text-[14.5px] font-medium text-ink">

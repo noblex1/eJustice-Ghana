@@ -29,7 +29,7 @@ export function DocPanel({
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <Card>
         <CardBody>
-          <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+          <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
             Case documents ({docList.length})
           </h2>
           {docList.length === 0 ? (
@@ -68,7 +68,7 @@ export function DocPanel({
       {showForm && (
         <Card>
           <CardBody>
-            <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+            <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
               Add a document
             </h2>
             <form action={action} className="mt-4 flex flex-col gap-4">
@@ -80,7 +80,7 @@ export function DocPanel({
                   type="file"
                   required
                   accept="application/pdf,image/jpeg,image/png,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                  className="block w-full rounded-md border border-line bg-white p-2 text-[13px] file:mr-3 file:rounded file:border-0 file:bg-ink file:px-3 file:py-1.5 file:font-label file:text-[11px] file:font-semibold file:uppercase file:tracking-[0.08em] file:text-white"
+                  className="block w-full rounded-md border border-line bg-white p-2 text-[13px] file:mr-3 file:rounded file:border-0 file:bg-ink file:px-3 file:py-1.5 file:font-label file:text-[11px] file:font-medium file:uppercase file:tracking-[0.08em] file:text-white"
                 />
               </Field>
               <Field label="Document name" htmlFor="doc-name" required>
@@ -105,7 +105,7 @@ export function DocPanel({
               <button
                 type="submit"
                 disabled={pending}
-                className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+                className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
               >
                 {pending ? "Uploading…" : "File document"}
               </button>

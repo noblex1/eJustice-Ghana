@@ -98,7 +98,7 @@ export default async function DraftsPage({
                         updated {fmtDate(d.updatedAt)}
                       </span>
                     </span>
-                    <span className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-gold-bright">
+                    <span className="font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold-bright">
                       Open →
                     </span>
                   </Link>

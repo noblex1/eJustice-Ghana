@@ -55,7 +55,7 @@ export default async function CaseWorkspacePage({
 
       <header className="mt-4 rounded-lg border border-line bg-white p-6 md:p-8">
         <div className="flex flex-wrap items-center gap-3">
-          <p className="font-serif text-[15px] font-bold tracking-wide text-gold">
+          <p className="font-serif text-[15px] font-medium tracking-wide text-gold">
             {kase.reference}
           </p>
           <StatusBadge status={kase.status} />
@@ -71,7 +71,7 @@ export default async function CaseWorkspacePage({
           </div>
           <div className="flex gap-2">
             <dt className="font-medium text-ink">Amount claimed:</dt>
-            <dd className="font-bold">{fmtAmount(kase.amountClaimed)}</dd>
+            <dd className="font-medium">{fmtAmount(kase.amountClaimed)}</dd>
           </div>
           <div className="flex gap-2">
             <dt className="font-medium text-ink">Filed:</dt>
@@ -104,7 +104,7 @@ export default async function CaseWorkspacePage({
             key={key}
             href={`/portal/cases/${kase.id}?tab=${key}`}
             aria-current={tab === key ? "page" : undefined}
-            className={`whitespace-nowrap rounded-t-md border-b-2 px-4 py-2.5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] transition-colors ${
+            className={`whitespace-nowrap rounded-t-md border-b-2 px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] transition-colors ${
               tab === key
                 ? "border-gold bg-white text-ink"
                 : "border-transparent text-muted hover:bg-white/60 hover:text-ink"
@@ -120,14 +120,14 @@ export default async function CaseWorkspacePage({
           <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
             <Card>
               <CardBody>
-                <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+                <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                   Claim summary
                 </h2>
                 <p className="mt-4 whitespace-pre-wrap text-[15px] leading-relaxed text-text">
                   {kase.description}
                 </p>
                 <div className="mt-6">
-                  <h3 className="font-label text-[11.5px] font-semibold uppercase tracking-[0.12em] text-muted">
+                  <h3 className="font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
                     Parties
                   </h3>
                   <ul className="mt-3 flex flex-col gap-3">
@@ -168,7 +168,7 @@ export default async function CaseWorkspacePage({
               {isStaff && !["submitted", "correction_requested", "accepted"].includes(kase.status) && (
                 <Card>
                   <CardBody>
-                    <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+                    <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
                       Status
                     </h2>
                     <p className="mt-3 text-sm leading-relaxed text-muted">

@@ -28,7 +28,7 @@ export function HearingPanel({
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
       <Card>
         <CardBody>
-          <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+          <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
             Hearings ({hearings.length})
           </h2>
           {hearings.length === 0 ? (
@@ -42,7 +42,7 @@ export function HearingPanel({
               {hearings.map((h) => (
                 <li key={h.id} className="py-4 first:pt-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-label text-[11px] font-semibold uppercase tracking-[0.1em] text-gold">
+                    <p className="font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold">
                       {fmtDateTime(h.startsAt)}
                     </p>
                     <div className="flex gap-2">
@@ -58,7 +58,7 @@ export function HearingPanel({
                   {canManage && h.status === "scheduled" && (
                     <form action={updateHearingFormVoidAction} className="mt-3 flex flex-wrap items-end gap-2">
                       <input type="hidden" name="hearingId" value={h.id} />
-                      <label className="font-label text-[10.5px] font-semibold uppercase tracking-[0.1em] text-muted">
+                      <label className="font-label text-[10.5px] font-medium uppercase tracking-[0.1em] text-muted">
                         Reschedule
                         <input
                           type="datetime-local"
@@ -79,7 +79,7 @@ export function HearingPanel({
                       />
                       <button
                         type="submit"
-                        className="h-9 rounded-md border border-ink/25 px-3 font-label text-[11px] font-semibold uppercase tracking-[0.08em] text-ink hover:border-ink"
+                        className="h-9 rounded-md border border-ink/25 px-3 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink"
                       >
                         Update
                       </button>
@@ -95,7 +95,7 @@ export function HearingPanel({
       {canManage && (
         <Card>
           <CardBody>
-            <h2 className="font-label text-[13px] font-semibold uppercase tracking-[0.12em] text-ink">
+            <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
               Schedule a hearing
             </h2>
             <form action={action} className="mt-4 flex flex-col gap-4">
@@ -138,7 +138,7 @@ export function HearingPanel({
               <button
                 type="submit"
                 disabled={pending}
-                className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-semibold uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
+                className="inline-flex h-10 w-fit items-center rounded-md bg-ink px-5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white hover:bg-ink-raise disabled:opacity-60"
               >
                 {pending ? "Scheduling…" : "Schedule hearing"}
               </button>
