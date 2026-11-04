@@ -31,6 +31,8 @@ export default async function PortalLayout({
     // staff hear their court's cases via case files + hearings
   }
   items.push(
+    { href: "/portal/virtual-services", label: "Virtual Services" },
+    { href: "/portal/draft", label: "eJustice Draft" },
     { href: "/portal/drafts", label: "Drafts" },
     { href: "/portal/hearings", label: "Hearings" },
     { href: "/portal/notifications", label: "Notifications", badge: unread || undefined },
