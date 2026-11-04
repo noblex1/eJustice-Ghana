@@ -40,6 +40,7 @@ export default async function PortalLayout({
   const adminItems: NavItem[] =
     user.role === "admin"
       ? [
+          { href: "/portal/chief-justice", label: "Chief Justice Dashboard" },
           { href: "/portal/admin", label: "Overview & reports" },
           { href: "/portal/admin/users", label: "Users & roles" },
           { href: "/portal/admin/invitations", label: "Invitations" },
