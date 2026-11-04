@@ -33,7 +33,7 @@ export default async function CourtsPage({
             Court Directory
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
-            Find courts across all 16 regions of Ghana — Supreme, Court of Appeal, High Court, Circuit, District, Family & Juvenile — by region, registry locality or court email.
+            Find courts across all 16 regions of Ghana: Supreme, Court of Appeal, High Court, Circuit, District, Family & Juvenile by region, registry locality or court email.
           </p>
         </div>
       </section>
