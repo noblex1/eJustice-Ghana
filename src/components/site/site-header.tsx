@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -12,12 +12,20 @@ const NAV = [
   { href: "/courts", label: "Courts" },
   { href: "/news", label: "News" },
   { href: "/lawyers", label: "Lawyers" },
-  { href: "/resources", label: "Legal resources" },
+  { href: "/contact", label: "Contact" },
   { href: "/hearings", label: "Public hearings" },
+];
+
+const LIBRARY_ITEMS = [
+  { href: "/library/case-reports", label: "Case Reports" },
+  { href: "/library/laws-of-ghana", label: "Laws of Ghana" },
+  { href: "/library/practice-direction", label: "Practice Direction" },
+  { href: "/library/case-cards", label: "Case Cards" },
 ];
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
@@ -29,6 +37,21 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // Close mobile menu on navigation
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  const isLibraryActive = pathname.startsWith("/library") || pathname.startsWith("/resources");
+
+  const handleLibraryMouseEnter = () => {
+    setLibraryOpen(true);
+  };
+
+  const handleLibraryMouseLeave = () => {
+    setLibraryOpen(false);
+  };
 
   return (
     <header
@@ -75,6 +98,48 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                 </Link>
               );
             })}
+            
+            {/* Library Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={handleLibraryMouseEnter}
+              onMouseLeave={handleLibraryMouseLeave}
+            >
+              <button
+                className={cn(
+                  "flex items-center gap-1 rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.1em] text-white/75 transition-colors hover:bg-white/10 hover:text-white",
+                  isLibraryActive && "bg-white/10 text-gold-bright",
+                )}
+              >
+                Library
+                <ChevronDown className={cn("size-3 transition-transform duration-200", libraryOpen && "rotate-180")} aria-hidden />
+              </button>
+              
+              {libraryOpen && (
+                <div 
+                  className="absolute right-0 top-full mt-1 w-56 rounded-lg border border-gold/30 bg-ink/98 shadow-xl backdrop-blur-sm"
+                  onMouseEnter={handleLibraryMouseEnter}
+                  onMouseLeave={handleLibraryMouseLeave}
+                >
+                  <div className="py-2">
+                    {LIBRARY_ITEMS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="block px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/75 transition-colors hover:bg-white/10 hover:text-gold-bright"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                    <div className="mx-4 my-2 border-t border-white/10" />
+                    <span className="block px-4 py-2 font-label text-[10px] uppercase tracking-[0.12em] text-white/40">
+                      More coming soon
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+            
             <span aria-hidden className="mx-2 h-6 w-px bg-white/20" />
             {signedIn ? (
               <Link
@@ -121,6 +186,33 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                   </Link>
                 </li>
               ))}
+              
+              {/* Library Section */}
+              <li>
+                <button
+                  onClick={() => setLibraryOpen(!libraryOpen)}
+                  className="flex w-full items-center justify-between rounded-sm px-3 py-2.5 font-label text-[13px] font-medium uppercase tracking-[0.1em] text-white/80 hover:bg-white/10 hover:text-white"
+                >
+                  Library
+                  <ChevronDown className={cn("size-4 transition-transform", libraryOpen && "rotate-180")} aria-hidden />
+                </button>
+                {libraryOpen && (
+                  <ul className="ml-4 mt-1 space-y-1 border-l border-white/10 pl-3">
+                    {LIBRARY_ITEMS.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          className="block rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/60 hover:text-gold-bright"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+              
               <li>
                 <Link
                   href={signedIn ? "/portal" : "/signin"}

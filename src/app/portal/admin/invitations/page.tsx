@@ -23,7 +23,6 @@ export default async function AdminInvitationsPage() {
   return (
     <>
       <PageHeader
-        kicker="Administration"
         title="Invitations"
         intro="Official accounts are created by invitation. A pending invitation allows the named person to join with the shown role and court — nothing more."
       />

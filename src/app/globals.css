@@ -11,6 +11,8 @@
   --ink-raise: #16304f; /* raised navy surface (hover, borders on dark) */
   --gold: #b9975b; /* restrained institutional gold */
   --gold-bright: #c9a96a; /* gold for text on navy */
+  --bronze: #b3894a; /* deep tan/bronze — single accent companion to gold */
+  --bronze-deep: #966d32; /* darker bronze for banding/gradients */
   --paper: #faf8f3; /* warm off-white page background */
   --paper-shade: #f2efe7; /* subtle section banding */
   --text: #24313f; /* primary slate text */
@@ -27,6 +29,8 @@
   --color-ink-raise: var(--ink-raise);
   --color-gold: var(--gold);
   --color-gold-bright: var(--gold-bright);
+  --color-bronze: var(--bronze);
+  --color-bronze-deep: var(--bronze-deep);
   --color-paper: var(--paper);
   --color-paper-shade: var(--paper-shade);
   --color-text: var(--text);
@@ -37,13 +41,13 @@
   --color-warning: var(--warning);
 
   /* Typography
-     - Avenir / System UI: base body/UI font (using system fallback)
-     - Baskerville: display serif for headlines and body text
-     - Georgia: fallback serif
+     - Segoe UI: titles/headings and base body/UI font (system)
+     - Baskerville: serif for editorial/formal text blocks
      - Montserrat: uppercase labels, nav, buttons, badges           */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI", 
+  --font-sans: -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir, "Segoe UI",
     "Helvetica Neue", Helvetica, Ubuntu, Roboto, Noto, Arial, sans-serif;
-  --font-display: var(--font-baskerville), Baskerville, Georgia, serif;
+  --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, "Avenir Next", Avenir,
+    "Helvetica Neue", Helvetica, Ubuntu, Roboto, Noto, Arial, sans-serif;
   --font-serif: var(--font-baskerville), Baskerville, Georgia, "Times New Roman", serif;
   --font-label: var(--font-montserrat), -apple-system, BlinkMacSystemFont, sans-serif;
 }

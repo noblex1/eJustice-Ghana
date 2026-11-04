@@ -16,7 +16,6 @@ export default async function PortalHearingsPage() {
   return (
     <>
       <PageHeader
-        kicker="Secure portal"
         title="Hearings"
         intro="Dates relevant to you. Parties are notified whenever a registrar schedules or changes a hearing."
       />

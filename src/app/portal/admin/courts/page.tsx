@@ -13,7 +13,6 @@ export default async function AdminCourtsPage() {
   return (
     <>
       <PageHeader
-        kicker="Administration"
         title="Court directory"
         intro="Structured court records shown on the public directory. Edit only from authorised data — pending official directory data, seeded records stay clearly labelled as demo."
       />

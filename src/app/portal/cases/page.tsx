@@ -26,7 +26,6 @@ export default async function CasesPage() {
   return (
     <>
       <PageHeader
-        kicker="Secure portal"
         title={isPartySide ? "My cases" : "Case files"}
         intro={
           isPartySide

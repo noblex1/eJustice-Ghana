@@ -16,9 +16,8 @@ export default async function ResourcesPage() {
   const groups = ["law", "form", "guide"] as const;
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-12 md:px-8 md:py-16">
+    <div className="mx-auto max-w-3xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
       <PageHeader
-        kicker="Public portal"
         title="Legal resources"
         intro="Approved resources for the public: official sources, forms and plain-language guides. Links open external sites — verify the source before relying on it."
       />

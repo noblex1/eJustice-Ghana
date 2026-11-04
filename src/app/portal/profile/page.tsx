@@ -17,7 +17,6 @@ export default async function ProfilePage() {
   return (
     <>
       <PageHeader
-        kicker="Secure portal"
         title="Your profile"
         intro="Your details and account role. Role changes are made by administrators and are always audited."
       />

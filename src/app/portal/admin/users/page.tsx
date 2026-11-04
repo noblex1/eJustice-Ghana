@@ -14,7 +14,6 @@ export default async function AdminUsersPage() {
   return (
     <>
       <PageHeader
-        kicker="Administration"
         title="Users & roles"
         intro="Official roles (lawyer, judge, registrar, administrator) are granted here only — they are never self-selected. Every role change is written to the audit log."
       />

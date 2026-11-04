@@ -2,10 +2,7 @@ import Link from "next/link";
 
 export default function NotFound() {
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 px-5 text-center">
-      <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
-        Not found
-      </p>
+    <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3 px-5 text-center">
       <h1 className="font-display text-4xl font-medium tracking-tight text-ink">
         This page does not exist
       </h1>

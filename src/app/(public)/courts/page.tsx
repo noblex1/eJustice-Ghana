@@ -25,9 +25,8 @@ export default async function CourtsPage({
   const labels = countLabels();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
+    <div className="mx-auto max-w-6xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
       <PageHeader
-        kicker="Public portal"
         title="Court directory"
         intro="Find courts across all 16 regions of Ghana — Supreme, Court of Appeal, High Court, Circuit, District, Family & Juvenile — by region, registry locality or court email."
       />

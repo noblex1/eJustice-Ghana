@@ -1,27 +1,20 @@
 import { cn } from "@/lib/utils";
 
 export function PageHeader({
-  kicker,
   title,
   intro,
   actions,
   className,
 }: {
-  kicker?: string;
   title: string;
   intro?: string;
   actions?: React.ReactNode;
   className?: string;
 }) {
   return (
-    <header className={cn("flex flex-col gap-4 pb-8 md:flex-row md:items-end md:justify-between", className)}>
+    <header className={cn("flex flex-col gap-4 pb-6 md:flex-row md:items-end md:justify-between", className)}>
       <div className="max-w-2xl">
-        {kicker && (
-          <p className="font-label text-[11px] font-medium uppercase tracking-[0.18em] text-gold">
-            {kicker}
-          </p>
-        )}
-        <h1 className="mt-2 font-display text-[28px] font-medium leading-tight tracking-tight text-ink md:text-[34px]">
+        <h1 className="font-display text-[28px] font-medium leading-tight tracking-tight text-ink md:text-[34px]">
           {title}
         </h1>
         {intro && <p className="mt-3 text-[15px] leading-relaxed text-muted">{intro}</p>}

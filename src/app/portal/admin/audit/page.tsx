@@ -13,7 +13,6 @@ export default async function AdminAuditPage() {
   return (
     <>
       <PageHeader
-        kicker="Administration"
         title="Audit log"
         intro="Append-only record of role changes, case decisions, document operations and hearing updates (most recent 100)."
       />

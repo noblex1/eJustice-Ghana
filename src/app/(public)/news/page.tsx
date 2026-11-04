@@ -14,7 +14,7 @@ export default async function NewsPage() {
   const feed = await getLawNewsFeed();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
+    <div className="mx-auto max-w-6xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
       <header className="flex flex-wrap items-end justify-between gap-6">
         <div>
           <h1 className="mt-2 font-display text-[34px] font-medium tracking-tight text-ink">
@@ -47,7 +47,7 @@ export default async function NewsPage() {
           No law-related stories are available right now. The feed retries automatically.
         </p>
       ) : (
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {feed.articles.map((a, i) => (
             <li
               key={`${a.url}-${i}`}

@@ -17,7 +17,6 @@ export default async function NotificationsPage() {
   return (
     <>
       <PageHeader
-        kicker="Secure portal"
         title="Notifications"
         intro="Filing receipts, review outcomes and hearing changes."
         actions={

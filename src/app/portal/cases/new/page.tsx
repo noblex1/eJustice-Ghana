@@ -17,7 +17,6 @@ export default async function NewCasePage() {
   return (
     <>
       <PageHeader
-        kicker="Guided filing"
         title="File a civil claim"
         intro="The MVP supports one case type under stakeholder review: civil claims for debt recovery. Each step is checked before submission and a registrar reviews every filing."
       />

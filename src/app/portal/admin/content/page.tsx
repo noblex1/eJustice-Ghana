@@ -14,7 +14,6 @@ export default async function AdminContentPage() {
   return (
     <>
       <PageHeader
-        kicker="Administration"
         title="Public content"
         intro="Approved legal resources appear on the public portal. The News page updates itself from the live feed and needs no publishing workflow. Publishing actions are audited."
       />

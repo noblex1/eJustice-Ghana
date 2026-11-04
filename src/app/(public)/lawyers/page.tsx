@@ -17,9 +17,8 @@ export default async function LawyersPage({
   const lawyers = listLawyers({ region, area, q });
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
+    <div className="mx-auto max-w-6xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
       <PageHeader
-        kicker="Public portal"
         title="Lawyers directory"
         intro="Find legal practitioners offering civil litigation, commercial, family, land and other services — by region, practice area or locality."
       />

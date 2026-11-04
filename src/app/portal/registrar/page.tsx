@@ -18,7 +18,6 @@ export default async function RegistrarQueuePage() {
   return (
     <>
       <PageHeader
-        kicker={user.role === "registrar" ? "Registry" : "Administration"}
         title="Filing queue"
         intro="Filings awaiting review, grouped by stage. Accept, reject with reasons, or request corrections from the party."
       />

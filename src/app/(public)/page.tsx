@@ -1,12 +1,20 @@
 import Link from "next/link";
 import Image from "next/image";
-import { Landmark, FileText, ShieldCheck, ArrowRight, ArrowUpRight, Scale, Clock } from "lucide-react";
+import {
+  Landmark,
+  FileText,
+  ShieldCheck,
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+} from "lucide-react";
 import {
   listApprovedResources,
 } from "@/lib/queries";
 import { getLawNewsFeed } from "@/lib/news";
 import { fmtDate } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { directoryTotal } from "@/lib/directory/courts";
 
 export default async function HomePage() {
   const [newsFeed, resources] = await Promise.all([
@@ -14,33 +22,34 @@ export default async function HomePage() {
     listApprovedResources(),
   ]);
   const news = newsFeed.articles.slice(0, 3);
+  const courtsCount = directoryTotal();
 
   return (
     <>
-      {/* Hero Section with Carousel */}
-      <section className="relative min-h-screen overflow-hidden">
-        {/* Background Carousel */}
+      {/* ────────────────────────────────────────────────
+          Hero
+          ──────────────────────────────────────────────── */}
+      <section className="relative min-h-svh overflow-hidden">
         <HeroCarousel />
 
-        {/* Content */}
-        <div className="relative z-10 flex min-h-screen items-end px-5 pb-20 md:px-8 md:pb-32">
+        <div className="relative z-10 flex min-h-svh items-end px-5 pb-24 md:px-8 md:pb-32">
           <div className="max-w-3xl">
-            <h1 className="font-display text-5xl font-medium leading-[1.1] tracking-tight text-white drop-shadow-2xl md:text-6xl lg:text-7xl">
+            <h1 className="font-display text-5xl font-medium leading-[1.08] tracking-tight text-white md:text-6xl lg:text-7xl">
               Digital Justice.<br />
               Accessible.<br />
-              <span className="text-gold-bright drop-shadow-xl">Transparent.</span>
+              <span className="text-gold-bright">Transparent.</span>
             </h1>
             <div className="mt-12 flex flex-wrap items-center gap-4">
               <Link
                 href="/signin"
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-lg bg-gold px-8 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white shadow-lg shadow-gold/20 transition-all hover:scale-105 hover:shadow-xl hover:shadow-gold/30"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-md bg-bronze px-9 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-ink shadow-lg shadow-bronze/30 transition-all hover:bg-bronze-deep hover:shadow-xl hover:shadow-bronze/35"
               >
                 File a Claim
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-4" aria-hidden />
               </Link>
               <Link
                 href="/courts"
-                className="inline-flex h-14 items-center justify-center gap-2 rounded-lg border-2 border-white/90 bg-white/10 px-8 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white backdrop-blur-sm transition-all hover:bg-white/20"
+                className="inline-flex h-14 items-center justify-center gap-2 rounded-md border border-white/40 bg-white/[0.06] px-9 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white backdrop-blur-sm transition-colors hover:border-white/70 hover:bg-white/15"
               >
                 Explore Courts
               </Link>
@@ -49,251 +58,289 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Platform Overview */}
-      <section className="border-t border-line/50 bg-gradient-to-b from-white via-paper/30 to-white">
-        <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
+      {/* ────────────────────────────────────────────────
+          Platform overview — three flagship cards
+          ──────────────────────────────────────────────── */}
+      <section className="bg-paper">
+        <div className="mx-auto max-w-7xl px-5 pb-6 pt-24 md:px-12 md:pb-8 md:pt-32">
           <div className="mx-auto max-w-3xl text-center">
-            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
-              A Connected Justice System
-            </p>
-            <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl lg:text-6xl">
+            <h2 className="font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
               End-to-End Digital Justice
             </h2>
-            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted/90 md:text-xl">
-              Comprehensive infrastructure connecting courts, legal professionals, and citizens across Ghana and internationally.
+            <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted/90">
+              Comprehensive infrastructure connecting courts, legal
+              professionals, and citizens across Ghana and internationally.
             </p>
-          </div>
-
-          <div className="mt-20 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8">
-            {[
-              {
-                icon: Landmark,
-                title: "National Court Infrastructure",
-                body: "Complete directory of judicial institutions, live session monitoring, and operational dashboards across all 16 regions.",
-                href: "/courts",
-                cta: "Explore Courts",
-              },
-              {
-                icon: FileText,
-                title: "Digital Case Management",
-                body: "Secure electronic filing, document management, hearing scheduling, and real-time case tracking from submission to judgment.",
-                href: "/portal",
-                cta: "File a Case",
-              },
-              {
-                icon: ShieldCheck,
-                title: "Professional Directories",
-                body: "Verified registries of lawyers, judges, law firms, arbitrators, and mediators in Ghana and Ghanaian professionals abroad.",
-                href: "/signin",
-                cta: "View Directory",
-              },
-            ].map((card) => (
-              <Link
-                key={card.title}
-                href={card.href}
-                className="group relative flex flex-col overflow-hidden rounded-2xl border border-line/50 bg-white p-10 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/30 hover:shadow-2xl hover:shadow-gold/5"
-              >
-                <div className="absolute right-8 top-8 opacity-5 transition-opacity duration-300 group-hover:opacity-10">
-                  <card.icon className="size-32 text-ink" strokeWidth={0.5} aria-hidden />
-                </div>
-                <div className="relative z-10">
-                  <div className="inline-flex size-16 items-center justify-center rounded-2xl bg-gradient-to-br from-gold/10 to-gold/5 ring-1 ring-gold/20">
-                    <card.icon className="size-8 text-gold" strokeWidth={1.5} aria-hidden />
-                  </div>
-                  <h3 className="mt-8 font-display text-2xl font-medium leading-tight text-ink">{card.title}</h3>
-                  <p className="mt-4 flex-1 text-[15px] leading-relaxed text-muted/80">{card.body}</p>
-                  <span className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors group-hover:text-gold">
-                    {card.cta}
-                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                  </span>
-                </div>
-              </Link>
-            ))}
           </div>
         </div>
-      </section>
 
-      {/* Core Capabilities Grid */}
-      <section className="border-t border-line/50 bg-paper">
-        <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
-          <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
-              Complete Platform
-            </p>
-            <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
-              Comprehensive Legal Infrastructure
-            </h2>
-          </div>
-
-          <div className="grid gap-px overflow-hidden rounded-3xl border border-line/50 bg-line/50 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              {
-                title: "National Directories",
-                features: [
-                  "All lawyers registered in Ghana",
-                  "Judges and court assignments",
-                  "Law firms domestic and abroad",
-                  "Verified professional credentials",
-                ],
-              },
-              {
-                title: "Cross-Region Collaboration",
-                features: [
-                  "Lawyer-to-lawyer referrals",
-                  "Secure document sharing",
-                  "Regional case assignments",
-                  "Client consent workflows",
-                ],
-              },
-              {
-                title: "International Discovery",
-                features: [
-                  "Ghanaian lawyers abroad",
-                  "Practice area search",
-                  "Jurisdiction expertise",
-                  "Client service profiles",
-                ],
-              },
-              {
-                title: "eJustice Draft",
-                features: [
-                  "Legal document workspace",
-                  "Statement templates",
-                  "Judgment drafting tools",
-                  "Version history",
-                ],
-              },
-              {
-                title: "Live Court Sessions",
-                features: [
-                  "National operational dashboard",
-                  "Real-time session tracking",
-                  "Delay and status monitoring",
-                  "Chief Justice oversight view",
-                ],
-              },
-              {
-                title: "Professional Services",
-                features: [
-                  "Arbitrator directory",
-                  "Mediator profiles",
-                  "Service advertising",
-                  "International client access",
-                ],
-              },
-            ].map((block) => (
+        <div className="mx-auto grid max-w-7xl gap-6 px-5 pb-24 md:grid-cols-2 md:px-12 md:pb-32 lg:grid-cols-3 lg:gap-8">
+          {[
+            {
+              icon: Landmark,
+              banner: "from-ink via-ink-raise to-ink-deep",
+              label: "Public Infrastructure",
+              title: "National Court Infrastructure",
+              body: "Complete directory of judicial institutions, live session monitoring, and operational dashboards across all 16 regions.",
+              href: "/courts",
+              cta: "Explore Courts",
+            },
+            {
+              icon: FileText,
+              banner: "from-bronze via-bronze-deep to-ink",
+              label: "Core Platform",
+              title: "Digital Case Management",
+              body: "Secure electronic filing, document management, hearing scheduling, and real-time case tracking from submission to judgment.",
+              href: "/portal",
+              cta: "File a Case",
+              featured: true,
+            },
+            {
+              icon: ShieldCheck,
+              banner: "from-gold via-gold-bright to-gold",
+              label: "Verified Directory",
+              title: "Professional Directories",
+              body: "Verified registries of lawyers, judges, law firms, arbitrators, and mediators in Ghana and Ghanaian professionals abroad.",
+              href: "/signin",
+              cta: "View Directory",
+            },
+          ].map((card) => (
+            <div
+              key={card.title}
+              className="group flex flex-col overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10"
+            >
+              {/* Banner */}
               <div
-                key={block.title}
-                className="bg-white p-10 transition-colors hover:bg-paper/50"
+                className={`relative flex h-36 items-end overflow-hidden bg-gradient-to-br p-6 ${card.banner}`}
               >
-                <h3 className="font-display text-xl font-medium text-ink">
-                  {block.title}
-                </h3>
-                <ul className="mt-6 space-y-3">
-                  {block.features.map((feat) => (
-                    <li
-                      key={feat}
-                      className="flex items-start gap-3 text-[15px] leading-relaxed text-muted/80"
-                    >
-                      <span className="mt-1.5 block size-1.5 shrink-0 rounded-full bg-gold" />
-                      {feat}
-                    </li>
-                  ))}
-                </ul>
+                <card.icon
+                  className="absolute -right-4 -top-5 size-28 text-white/10 transition-transform duration-500 group-hover:scale-110"
+                  strokeWidth={0.75}
+                  aria-hidden
+                />
+                <span className="font-label text-[10px] font-medium uppercase tracking-[0.18em] text-white/75">
+                  {card.label}
+                </span>
               </div>
-            ))}
-          </div>
+
+              {/* Body */}
+              <div className="flex flex-1 flex-col p-8">
+                <h3 className="font-display text-2xl font-medium leading-tight text-ink">
+                  {card.title}
+                </h3>
+                <p className="mt-3.5 flex-1 text-[15px] leading-relaxed text-muted/85">
+                  {card.body}
+                </p>
+                <Link
+                  href={card.href}
+                  className="mt-7 inline-flex h-12 items-center justify-center gap-2 rounded-md bg-bronze font-label text-[12px] font-medium uppercase tracking-[0.1em] text-ink shadow-sm transition-colors hover:bg-bronze-deep"
+                >
+                  {card.cta}
+                  {card.featured ? (
+                    <ArrowRight className="size-4" aria-hidden />
+                  ) : (
+                    <ArrowUpRight className="size-4" aria-hidden />
+                  )}
+                </Link>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* Trust & Security */}
-      <section className="relative overflow-hidden border-y border-line/50">
-        <div className="absolute inset-0 bg-gradient-to-br from-ink via-ink/95 to-ink/90" />
-        <div className="absolute inset-0 opacity-5">
+      {/* ────────────────────────────────────────────────
+          Stats band — institutional proof points
+          ──────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden bg-bronze">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          aria-hidden
+        >
           <Image
             src="/images/trust-library.jpg"
-            alt="Legal archives background"
+            alt=""
             fill
             sizes="100vw"
-            className="object-cover"
+            className="object-cover grayscale"
           />
         </div>
-        
-        <div className="relative z-10 mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
-          <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-20">
-            <div>
-              <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold-bright">
-                Built for Professionals
-              </p>
-              <h2 className="mt-6 font-display text-4xl font-medium leading-[1.15] text-white md:text-5xl lg:text-6xl">
-                Enterprise-Grade Security & Compliance
-              </h2>
-              <p className="mt-8 text-lg leading-relaxed text-white/75 md:text-xl">
-                Complete audit trails, role-based access control, and end-to-end encryption ensure that every judicial transaction meets the highest standards of integrity and confidentiality.
-              </p>
-              <div className="mt-12 space-y-6">
-                {[
-                  { 
-                    icon: Scale, 
-                    title: "Judicial Independence", 
-                    text: "Impartial systems designed to uphold the rule of law and protect judicial process integrity" 
-                  },
-                  { 
-                    icon: ShieldCheck, 
-                    title: "Data Protection", 
-                    text: "Military-grade encryption, secure storage, and comprehensive access controls" 
-                  },
-                  { 
-                    icon: Clock, 
-                    title: "Complete Auditability", 
-                    text: "Every action logged with immutable timestamps for full transparency and accountability" 
-                  },
-                ].map((item) => (
-                  <div key={item.title} className="flex items-start gap-5">
-                    <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-gold/10 ring-1 ring-gold/20">
-                      <item.icon className="size-6 text-gold-bright" strokeWidth={1.5} />
-                    </div>
-                    <div>
-                      <p className="font-medium text-white">{item.title}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-white/60">{item.text}</p>
-                    </div>
-                  </div>
-                ))}
+        <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 md:px-12 md:py-20">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            {[
+              {
+                value: "16",
+                label: "Regions Covered Nationwide",
+              },
+              {
+                value: courtsCount.toLocaleString("en-GH"),
+                label: "Courts in the Official Directory",
+              },
+              {
+                value: "5",
+                label: "Judicial Tiers, District to Supreme",
+              },
+              {
+                value: "100%",
+                label: "Actions Immutably Audited",
+              },
+            ].map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="font-display text-5xl font-medium tracking-tight text-white md:text-6xl">
+                  {stat.value}
+                </p>
+                <p className="mx-auto mt-3 max-w-44 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-white/75">
+                  {stat.label}
+                </p>
               </div>
-            </div>
-            <div className="relative hidden lg:block">
-              <div className="aspect-[3/4] overflow-hidden rounded-3xl shadow-2xl ring-1 ring-white/10">
-                <Image
-                  src="/images/trust-documents.jpg"
-                  alt="Secure legal documentation system"
-                  fill
-                  sizes="(min-width: 1024px) 45vw, 0px"
-                  className="object-cover"
-                />
-              </div>
-              <div className="absolute -right-8 -top-8 -z-10 size-64 rounded-full bg-gold/10 blur-3xl" />
-              <div className="absolute -bottom-12 -left-8 -z-10 size-80 rounded-full bg-gold/5 blur-3xl" />
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* For Professionals */}
-      <section className="border-t border-line/50 bg-white">
-        <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
-          <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
-              Who We Serve
-            </p>
-            <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
-              Built for Legal Professionals
+      {/* ────────────────────────────────────────────────
+          Legal news — ink band with light cards
+          ──────────────────────────────────────────────── */}
+      <section className="bg-ink-deep">
+        <div className="mx-auto max-w-7xl px-5 py-16 md:px-12 md:py-20">
+          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-xl">
+              <h2 className="font-display text-4xl font-medium leading-tight text-white md:text-5xl">
+                Legal News Nationwide
+              </h2>
+              <p className="mt-4 text-base leading-relaxed text-white/60">
+                Curated updates on Ghana&apos;s courts, jurisprudence, and the legal
+                profession — refreshed continuously.
+              </p>
+            </div>
+            <Link
+              href="/news"
+              className="group inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-gold-bright transition-colors hover:text-gold"
+            >
+              View All Legal News
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {news.map((n, i) => (
+              <a
+                key={`${n.url}-${i}`}
+                href={n.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-raise/80 transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:bg-ink-raise"
+              >
+                {/* Article image (falls back to a quiet placeholder when the
+                    source provides none) */}
+                <div className="relative aspect-[16/9] overflow-hidden bg-ink">
+                  {n.urlToImage ? (
+                    <Image
+                      src={n.urlToImage}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 grid place-items-center bg-ink/60">
+                      <FileText
+                        className="size-9 text-white/15"
+                        strokeWidth={1}
+                        aria-hidden
+                      />
+                    </div>
+                  )}
+                  <div
+                    className="absolute inset-0 bg-gradient-to-t from-ink-deep/50 via-transparent to-transparent"
+                    aria-hidden
+                  />
+                </div>
+
+                <div className="flex flex-1 flex-col p-8">
+                  <p className="font-label text-[10px] font-medium uppercase tracking-[0.16em] text-gold-bright/80">
+                    {n.publishedAt ? fmtDate(n.publishedAt) : ""} · {n.source}
+                  </p>
+                  <h3 className="mt-4 flex-1 font-display text-xl font-medium leading-snug text-white">
+                    {n.title}
+                  </h3>
+                  <span className="mt-6 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-white/60 transition-colors group-hover:text-gold-bright">
+                    Read the Story
+                    <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden />
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ────────────────────────────────────────────────
+          Legal resource hub
+          ──────────────────────────────────────────────── */}
+      <section className="bg-paper-shade">
+        <div className="mx-auto max-w-7xl px-5 py-16 md:px-12 md:py-24">
+          <div className="mx-auto mb-14 max-w-3xl text-center">
+            <h2 className="font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
+              Legal Resource Hub
+            </h2>
+          </div>
+
+          <div className="grid gap-5 md:grid-cols-3">
+            {resources.slice(0, 3).map((r) => (
+              <a
+                key={r.id}
+                href={r.url}
+                target="_blank"
+                rel="noopener noreferrer nofollow"
+                className="group flex flex-col rounded-xl border border-line bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="inline-flex size-11 items-center justify-center rounded-lg bg-gold/10 ring-1 ring-gold/20">
+                    <BookOpen className="size-5 text-gold" strokeWidth={1.5} aria-hidden />
+                  </div>
+                  <ArrowUpRight
+                    className="size-5 text-muted/60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-bronze"
+                    aria-hidden
+                  />
+                </div>
+                <h3 className="mt-6 font-display text-lg font-medium leading-snug text-ink">
+                  {r.title}
+                </h3>
+                <p className="mt-3 flex-1 text-[14.5px] leading-relaxed text-muted/85">
+                  {r.description}
+                </p>
+              </a>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <Link
+              href="/resources"
+              className="group inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-ink transition-colors hover:text-bronze"
+            >
+              Browse the Full Library
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ────────────────────────────────────────────────
+          Who we serve
+          ──────────────────────────────────────────────── */}
+      <section className="bg-white">
+        <div className="mx-auto max-w-7xl px-5 py-16 md:px-12 md:py-24">
+          <div className="mx-auto mb-14 max-w-3xl text-center">
+            <h2 className="font-display text-4xl font-medium leading-tight text-ink md:text-5xl">
+              Built for the Entire Legal Ecosystem
             </h2>
             <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-muted/90">
-              Connecting the entire legal ecosystem—from individual practitioners to the highest courts.
+              Connecting the entire legal ecosystem—from individual
+              practitioners to the highest courts.
             </p>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 lg:gap-8">
             {[
               {
                 title: "Judiciary",
@@ -334,18 +381,25 @@ export default async function HomePage() {
             ].map((group) => (
               <div
                 key={group.title}
-                className="rounded-2xl border border-line/50 bg-paper/30 p-8"
+                className="relative overflow-hidden rounded-xl border border-line bg-paper/40 p-8 transition-colors duration-300 hover:border-gold/40"
               >
-                <h3 className="font-display text-xl font-medium text-ink">
+                <span
+                  className="absolute inset-x-0 top-0 h-1 bg-bronze/60"
+                  aria-hidden
+                />
+                <h3 className="font-display text-xl font-medium leading-snug text-ink">
                   {group.title}
                 </h3>
                 <ul className="mt-6 space-y-3">
                   {group.items.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-3 text-[15px] text-muted/80"
+                      className="flex items-start gap-3 text-[15px] text-muted/85"
                     >
-                      <span className="mt-2 block size-1 shrink-0 rounded-full bg-gold" />
+                      <span
+                        className="mt-2 block size-1 shrink-0 rounded-full bg-gold"
+                        aria-hidden
+                      />
                       {item}
                     </li>
                   ))}
@@ -356,115 +410,60 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Latest Updates Section */}
-      <section className="border-y border-line/50 bg-gradient-to-b from-paper/50 to-white">
-        <div className="mx-auto max-w-7xl px-5 py-28 md:px-12 md:py-36">
-          <div className="mx-auto mb-20 max-w-3xl text-center">
-            <p className="font-label text-[11px] font-medium uppercase tracking-[0.2em] text-gold">
-              Stay Informed
-            </p>
-            <h2 className="mt-4 font-display text-4xl font-medium leading-tight text-ink md:text-5xl lg:text-6xl">
-              Latest Updates & Resources
-            </h2>
-          </div>
-
-          <div className="grid gap-12 lg:grid-cols-2 lg:gap-16">
-            {/* Legal news (live feed, law-filtered) */}
-            <div>
-              <div className="mb-10 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-gold/10 ring-1 ring-gold/20">
-                    <FileText className="size-6 text-gold" strokeWidth={1.5} />
-                  </div>
-                  <h3 className="font-display text-2xl font-medium text-ink md:text-3xl">
-                    Legal News
-                  </h3>
-                </div>
-              </div>
-              <div className="space-y-5">
-                {news.map((n, i) => (
-                  <a
-                    key={`${n.url}-${i}`}
-                    href={n.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group block overflow-hidden rounded-2xl border border-line/50 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-xl hover:shadow-gold/5"
-                  >
-                    <p className="font-label text-[10px] font-medium uppercase tracking-[0.14em] text-gold">
-                      {n.publishedAt ? fmtDate(n.publishedAt) : ""} · {n.source}
-                    </p>
-                    <p className="mt-3 flex items-start justify-between gap-4 font-display text-xl font-medium leading-snug text-ink">
-                      {n.title}
-                      <ArrowUpRight className="mt-1 size-5 shrink-0 text-muted transition-all group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-gold" aria-hidden />
-                    </p>
-                  </a>
-                ))}
-              </div>
-              <Link
-                href="/news"
-                className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
-              >
-                View All Legal News
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
-
-            {/* Resources */}
-            <div>
-              <div className="mb-10 flex items-center justify-between">
-                <div className="flex items-center gap-4">
-                  <div className="flex size-12 items-center justify-center rounded-xl bg-gold/10 ring-1 ring-gold/20">
-                    <ShieldCheck className="size-6 text-gold" strokeWidth={1.5} />
-                  </div>
-                  <h3 className="font-display text-2xl font-medium text-ink md:text-3xl">
-                    Legal Resources
-                  </h3>
-                </div>
-              </div>
-              <div className="space-y-5">
-                {resources.slice(0, 3).map((r) => (
-                  <a
-                    key={r.id}
-                    href={r.url}
-                    target="_blank"
-                    rel="noopener noreferrer nofollow"
-                    className="group block overflow-hidden rounded-2xl border border-line/50 bg-white p-8 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/30 hover:shadow-xl hover:shadow-gold/5"
-                  >
-                    <div className="flex items-start justify-between gap-5">
-                      <div className="flex-1">
-                        <p className="font-display text-xl font-medium leading-snug text-ink">{r.title}</p>
-                        <p className="mt-3 text-[15px] leading-relaxed text-muted/80">{r.description}</p>
-                      </div>
-                      <ArrowUpRight className="mt-1 size-5 shrink-0 text-muted transition-all group-hover:translate-x-1 group-hover:-translate-y-1 group-hover:text-gold" aria-hidden />
-                    </div>
-                  </a>
-                ))}
-              </div>
-              <Link 
-                href="/resources"
-                className="mt-8 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink transition-colors hover:text-gold"
-              >
-                View All Resources
-                <ArrowRight className="size-4" />
-              </Link>
-            </div>
+      {/* ────────────────────────────────────────────────
+          Closing CTA — burgundy statement band
+          ──────────────────────────────────────────────── */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-bronze-deep via-bronze to-bronze-deep">
+        <div
+          className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-gold/10 blur-3xl"
+          aria-hidden
+        />
+        <div className="relative z-10 mx-auto max-w-4xl px-5 py-16 text-center md:px-12 md:py-20">
+          <h2 className="font-display text-4xl font-medium leading-tight text-white md:text-5xl lg:text-6xl">
+            Begin Your First Case Today
+          </h2>
+          <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-white/75">
+            Create a secure account in minutes — file submissions, follow every
+            hearing, and collaborate with counsel from anywhere in the world.
+          </p>
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            <Link
+              href="/signin"
+              className="inline-flex h-14 items-center justify-center gap-2 rounded-md bg-paper px-9 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-ink shadow-lg shadow-ink/30 transition-all hover:bg-white"
+            >
+              File a Claim
+              <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <Link
+              href="/contact"
+              className="inline-flex h-14 items-center justify-center gap-2 rounded-md border border-ink/20 bg-ink px-9 font-label text-[13px] font-medium uppercase tracking-[0.08em] text-white shadow-lg shadow-ink-deep/40 transition-colors hover:bg-ink-raise"
+            >
+              Talk to Us
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* Legal Notice */}
-      <section className="border-t border-line/50 bg-gradient-to-b from-white to-paper">
-        <div className="mx-auto max-w-4xl px-5 py-20 md:px-12 md:py-28">
+      {/* ────────────────────────────────────────────────
+          Legal notice
+          ──────────────────────────────────────────────── */}
+      <section className="border-t border-line bg-paper">
+        <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-16">
           <div className="text-center">
             <h2 className="font-display text-2xl font-medium text-ink md:text-3xl">
               Important Legal Notice
             </h2>
-            <div className="mx-auto mt-8 max-w-2xl space-y-4 text-[15px] leading-relaxed text-muted/90">
+            <div className="mx-auto mt-6 max-w-2xl space-y-4 text-[15px] leading-relaxed text-muted/90">
               <p>
-                Information provided on this platform is for general guidance purposes. For specific legal matters and professional advice, please consult a qualified legal practitioner registered with the appropriate regulatory authority.
+                Information provided on this platform is for general guidance
+                purposes. For specific legal matters and professional advice,
+                please consult a qualified legal practitioner registered with
+                the appropriate regulatory authority.
               </p>
               <p>
-                eJustice Ghana is committed to maintaining the highest standards of security, confidentiality, and judicial integrity in all platform operations.
+                eJustice Ghana is committed to maintaining the highest
+                standards of security, confidentiality, and judicial integrity
+                in all platform operations.
               </p>
             </div>
           </div>
@@ -473,4 +472,3 @@ export default async function HomePage() {
     </>
   );
 }
-

@@ -14,9 +14,8 @@ export default async function PublicHearingsPage() {
   const hearings = listPublicHearings();
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-12 md:px-8 md:py-16">
+    <div className="mx-auto max-w-4xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
       <PageHeader
-        kicker="Public portal"
         title="Public hearings"
         intro="Hearings are listed publicly only when a registrar has explicitly approved their publication. Confidential case information never appears on this page."
       />

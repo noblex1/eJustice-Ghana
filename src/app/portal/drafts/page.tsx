@@ -28,7 +28,6 @@ export default async function DraftsPage({
       return (
         <>
           <PageHeader
-            kicker="Drafting workspace"
             title="Draft not found"
             intro="This draft does not exist or belongs to another user."
           />
@@ -41,7 +40,6 @@ export default async function DraftsPage({
     return (
       <>
         <PageHeader
-          kicker="Drafting workspace"
           title="Edit draft"
           intro="A private working document — only you can see and change it."
         />
@@ -55,7 +53,6 @@ export default async function DraftsPage({
     return (
       <>
         <PageHeader
-          kicker="Drafting workspace"
           title="New draft"
           intro="Fill the template fields; the preview updates as you type. Save when you want to keep your work."
         />
@@ -68,7 +65,6 @@ export default async function DraftsPage({
   return (
     <>
       <PageHeader
-        kicker="Drafting workspace"
         title="Drafts"
         intro="Prepare letters, claim statements and sworn statements from guided templates — then copy or download the text. Drafts are private working documents and are not filed to any case."
       />

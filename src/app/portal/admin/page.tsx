@@ -31,7 +31,6 @@ export default async function AdminOverviewPage() {
   return (
     <>
       <PageHeader
-        kicker="Administration"
         title="Operational overview"
         intro="Permission-scoped operational metrics. These are demo figures from labelled prototype data — they are not official court statistics."
       />

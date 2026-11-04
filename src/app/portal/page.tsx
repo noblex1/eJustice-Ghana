@@ -6,7 +6,7 @@ import {
   adminMetrics,
 } from "@/lib/queries";
 import { fmtDate, fmtDateTime } from "@/lib/format";
-import { STATUS_LABELS, ROLE_LABELS } from "@/lib/constants";
+import { STATUS_LABELS } from "@/lib/constants";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeader, SectionHeading } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
@@ -31,7 +31,6 @@ export default async function PortalDashboard({
   return (
     <>
       <PageHeader
-        kicker={ROLE_LABELS[user.role]}
         title={`Welcome, ${user.fullName.split(" ")[0]}`}
         intro={
           isPartySide
