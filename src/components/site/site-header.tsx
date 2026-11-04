@@ -11,7 +11,6 @@ const NAV = [
   { href: "/", label: "Home" },
   { href: "/courts", label: "Courts" },
   { href: "/news", label: "News" },
-  { href: "/lawyers", label: "Lawyers" },
   { href: "/contact", label: "Contact" },
   { href: "/hearings", label: "Public hearings" },
 ];
@@ -23,9 +22,16 @@ const LIBRARY_ITEMS = [
   { href: "/library/case-cards", label: "Case Cards" },
 ];
 
+const DIRECTORY_ITEMS = [
+  { href: "/lawyers", label: "Lawyers" },
+  { href: "/judges", label: "Judges" },
+  { href: "/law-firms", label: "Law Firms" },
+];
+
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const [open, setOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  const [directoriesOpen, setDirectoriesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
 
@@ -44,6 +50,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   }, [pathname]);
 
   const isLibraryActive = pathname.startsWith("/library") || pathname.startsWith("/resources");
+  const isDirectoriesActive = pathname.startsWith("/lawyers") || pathname.startsWith("/judges") || pathname.startsWith("/law-firms");
 
   const handleLibraryMouseEnter = () => {
     setLibraryOpen(true);
@@ -51,6 +58,14 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 
   const handleLibraryMouseLeave = () => {
     setLibraryOpen(false);
+  };
+
+  const handleDirectoriesMouseEnter = () => {
+    setDirectoriesOpen(true);
+  };
+
+  const handleDirectoriesMouseLeave = () => {
+    setDirectoriesOpen(false);
   };
 
   return (
@@ -98,6 +113,43 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                 </Link>
               );
             })}
+            
+            {/* Directories Dropdown */}
+            <div 
+              className="relative"
+              onMouseEnter={handleDirectoriesMouseEnter}
+              onMouseLeave={handleDirectoriesMouseLeave}
+            >
+              <button
+                className={cn(
+                  "flex items-center gap-1 rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.1em] text-white/75 transition-colors hover:bg-white/10 hover:text-white",
+                  isDirectoriesActive && "bg-white/10 text-gold-bright",
+                )}
+              >
+                Directories
+                <ChevronDown className={cn("size-3 transition-transform duration-200", directoriesOpen && "rotate-180")} aria-hidden />
+              </button>
+              
+              {directoriesOpen && (
+                <div 
+                  className="absolute right-0 top-full mt-1 w-48 rounded-lg border border-gold/30 bg-ink/98 shadow-xl backdrop-blur-sm"
+                  onMouseEnter={handleDirectoriesMouseEnter}
+                  onMouseLeave={handleDirectoriesMouseLeave}
+                >
+                  <div className="py-2">
+                    {DIRECTORY_ITEMS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        className="block px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/75 transition-colors hover:bg-white/10 hover:text-gold-bright"
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
             
             {/* Library Dropdown */}
             <div 
@@ -186,6 +238,32 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                   </Link>
                 </li>
               ))}
+              
+              {/* Directories Section */}
+              <li>
+                <button
+                  onClick={() => setDirectoriesOpen(!directoriesOpen)}
+                  className="flex w-full items-center justify-between rounded-sm px-3 py-2.5 font-label text-[13px] font-medium uppercase tracking-[0.1em] text-white/80 hover:bg-white/10 hover:text-white"
+                >
+                  Directories
+                  <ChevronDown className={cn("size-4 transition-transform", directoriesOpen && "rotate-180")} aria-hidden />
+                </button>
+                {directoriesOpen && (
+                  <ul className="ml-4 mt-1 space-y-1 border-l border-white/10 pl-3">
+                    {DIRECTORY_ITEMS.map((item) => (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          onClick={() => setOpen(false)}
+                          className="block rounded-sm px-3 py-2 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/60 hover:text-gold-bright"
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
               
               {/* Library Section */}
               <li>
