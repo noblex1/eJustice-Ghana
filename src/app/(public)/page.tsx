@@ -149,55 +149,6 @@ export default async function HomePage() {
       </section>
 
       {/* ────────────────────────────────────────────────
-          Stats band — institutional proof points
-          ──────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-bronze">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.07]"
-          aria-hidden
-        >
-          <Image
-            src="/images/trust-library.jpg"
-            alt=""
-            fill
-            sizes="100vw"
-            className="object-cover grayscale"
-          />
-        </div>
-        <div className="relative z-10 mx-auto max-w-7xl px-5 py-16 md:px-12 md:py-20">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-            {[
-              {
-                value: "16",
-                label: "Regions Covered Nationwide",
-              },
-              {
-                value: courtsCount.toLocaleString("en-GH"),
-                label: "Courts in the Official Directory",
-              },
-              {
-                value: "5",
-                label: "Judicial Tiers, District to Supreme",
-              },
-              {
-                value: "100%",
-                label: "Actions Immutably Audited",
-              },
-            ].map((stat) => (
-              <div key={stat.label} className="text-center">
-                <p className="font-display text-5xl font-medium tracking-tight text-white md:text-6xl">
-                  {stat.value}
-                </p>
-                <p className="mx-auto mt-3 max-w-44 font-label text-[11px] font-medium uppercase tracking-[0.14em] text-white/75">
-                  {stat.label}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ────────────────────────────────────────────────
           Legal news — ink band with light cards
           ──────────────────────────────────────────────── */}
       <section className="bg-ink-deep">

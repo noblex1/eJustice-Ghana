@@ -25,25 +25,34 @@ export default async function CourtsPage({
   const labels = countLabels();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
-      <PageHeader
-        title="Court directory"
-        intro="Find courts across all 16 regions of Ghana — Supreme, Court of Appeal, High Court, Circuit, District, Family & Juvenile — by region, registry locality or court email."
-      />
+    <>
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-bronze via-bronze-deep to-ink-deep pt-28 md:pt-32">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 py-10 text-center md:px-8 md:py-12">
+          <h1 className="font-display text-[42px] font-medium leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
+            Court Directory
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
+            Find courts across all 16 regions of Ghana — Supreme, Court of Appeal, High Court, Circuit, District, Family & Juvenile — by region, registry locality or court email.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
 
       {/* Official data source + capture date (required attribution) */}
-      <aside className="mb-8 rounded-xl border border-gold/40 bg-white p-5 md:p-6">
-        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-ink">
-          Official source
+      <aside className="mb-8 rounded-xl border border-gold/20 bg-gradient-to-br from-paper via-white to-paper-shade p-6 shadow-sm md:p-7">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+          Official Source
         </p>
-        <p className="mt-2 text-sm leading-relaxed text-text">
+        <p className="mt-3 text-[15px] leading-relaxed text-text">
           Compiled from the Judicial Service of Ghana&rsquo;s official
           publication{" "}
           <a
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium text-ink underline decoration-gold underline-offset-4 hover:text-gold"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
           >
             {source.title}
           </a>
@@ -55,19 +64,19 @@ export default async function CourtsPage({
       </aside>
 
       {/* Filters */}
-      <form className="mb-8 grid gap-4 rounded-xl border border-line bg-white p-6 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
+      <form className="mb-8 grid gap-4 rounded-xl border border-line bg-gradient-to-br from-white via-paper to-white p-7 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <div>
           <label htmlFor="q" className="font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-ink">
             Search
           </label>
-          <div className="relative mt-1.5">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <div className="relative mt-2">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
             <input
               id="q"
               name="q"
               defaultValue={q ?? ""}
               placeholder="Registry, locality, email"
-              className="h-11 w-full rounded-md border border-line bg-white pl-9 pr-3.5 text-[15px] placeholder:text-muted/70 focus:border-ink/40 focus:outline-none"
+              className="h-12 w-full rounded-lg border border-line bg-white pl-10 pr-4 text-[15px] transition-colors placeholder:text-muted/70 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
             />
           </div>
         </div>
@@ -80,7 +89,7 @@ export default async function CourtsPage({
               id="region"
               name="region"
               defaultValue={region ?? ""}
-              className="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[15px] focus:border-ink/40 focus:outline-none"
+              className="mt-2 h-12 w-full rounded-lg border border-line bg-white px-3.5 text-[15px] transition-colors focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
             >
               <option value="">All regions</option>
               {REGIONS.map((r) => (
@@ -96,7 +105,7 @@ export default async function CourtsPage({
               id="type"
               name="type"
               defaultValue={type ?? ""}
-              className="mt-1.5 h-11 w-full rounded-md border border-line bg-white px-3 text-[15px] focus:border-ink/40 focus:outline-none"
+              className="mt-2 h-12 w-full rounded-lg border border-line bg-white px-3.5 text-[15px] transition-colors focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/20"
             >
               <option value="">All types</option>
               {DIRECTORY_TYPES.map((t) => (
@@ -107,9 +116,9 @@ export default async function CourtsPage({
         </div>
         <button
           type="submit"
-          className="inline-flex h-11 items-center justify-center rounded-md bg-ink px-6 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-raise"
+          className="inline-flex h-12 items-center justify-center rounded-lg bg-bronze px-7 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-ink shadow-sm transition-all hover:bg-bronze-deep hover:shadow-md"
         >
-          Apply filters
+          Apply Filters
         </button>
       </form>
 
@@ -153,41 +162,41 @@ export default async function CourtsPage({
                   </p>
                 )}
               </div>
-              <ul className="grid gap-4 md:grid-cols-2">
+              <ul className="grid gap-5 md:grid-cols-2">
                 {r.courts.map((c, idx) => (
                   <li
                     key={`${r.region}-${c.type}-${c.registry}-${idx}`}
-                    className="rounded-xl border border-line bg-white p-6 shadow-sm transition hover:border-gold/40 hover:shadow-md"
+                    className="group overflow-hidden rounded-xl border border-line bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-lg font-medium text-ink">{c.type}</h3>
+                      <h3 className="font-display text-lg font-medium leading-snug text-ink">{c.type}</h3>
                       {c.division && (
-                        <span className="inline-flex items-center whitespace-nowrap rounded-full border border-ink/15 px-2.5 py-0.5 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
+                        <span className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
                           {c.division}
                         </span>
                       )}
                     </div>
-                    <dl className="mt-3 space-y-1.5 text-sm text-muted">
+                    <dl className="mt-4 space-y-2 text-[14.5px] text-muted">
                       {c.registry && (
-                        <div className="flex gap-1.5">
+                        <div className="flex gap-2">
                           <dt className="sr-only">Registry</dt>
                           <dd className="font-medium text-text">{c.registry}</dd>
                         </div>
                       )}
                       {c.location && (
-                        <div className="flex items-center gap-1.5">
-                          <MapPin className="size-4 shrink-0" aria-hidden />
+                        <div className="flex items-center gap-2">
+                          <MapPin className="size-4 shrink-0 text-gold" aria-hidden />
                           <dt className="sr-only">Location</dt>
                           <dd>{c.location}</dd>
                         </div>
                       )}
-                      <div className="flex items-center gap-1.5">
-                        <Mail className="size-4 shrink-0" aria-hidden />
+                      <div className="flex items-center gap-2">
+                        <Mail className="size-4 shrink-0 text-gold" aria-hidden />
                         <dt className="sr-only">Official email</dt>
                         <dd>
                           <a
                             href={`mailto:${c.email.split(" ; ")[0]}`}
-                            className="font-baskerville text-[13px] text-ink underline decoration-gold/60 underline-offset-2 hover:text-gold"
+                            className="font-baskerville text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
                           >
                             {c.email}
                           </a>
@@ -202,5 +211,6 @@ export default async function CourtsPage({
         </div>
       )}
     </div>
+    </>
   );
 }

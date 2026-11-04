@@ -86,17 +86,22 @@ const COURT_CATEGORIES = [
 
 export default function CaseReportsPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-paper via-white to-paper-shade">
-      <div className="mx-auto max-w-7xl px-5 py-20 pt-28 md:px-12 md:py-28 md:pt-36">
-        <header className="mb-16">
-          <h1 className="font-display text-[42px] font-normal leading-[1.1] tracking-tight text-ink md:text-6xl lg:text-7xl">
+    <>
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-bronze via-bronze-deep to-ink-deep pt-28 md:pt-32">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 py-10 text-center md:px-8 md:py-12">
+          <h1 className="font-display text-[42px] font-medium leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
             Case Reports
           </h1>
-          <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted md:text-2xl">
+          <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
             Authoritative judicial decisions from Ghana's superior courts. Access landmark cases, 
             legal precedents, and judicial interpretations that shape Ghanaian law.
           </p>
-        </header>
+        </div>
+      </section>
+
+      <div className="min-h-screen bg-gradient-to-br from-paper via-white to-paper-shade">
+        <div className="mx-auto max-w-7xl px-5 py-12 md:px-12 md:py-16">
 
         {/* Notice */}
         <aside className="mb-16 overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-white to-paper shadow-xl shadow-gold/5">
@@ -233,5 +238,6 @@ export default function CaseReportsPage() {
         </section>
       </div>
     </div>
+    </>
   );
 }

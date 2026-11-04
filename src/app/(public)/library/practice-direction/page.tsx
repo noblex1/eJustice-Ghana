@@ -109,16 +109,21 @@ const PROCEDURAL_GUIDES = [
 
 export default function PracticeDirectionPage() {
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
-      <header className="mb-12">
-        <h1 className="font-display text-[42px] font-normal leading-[1.1] tracking-tight text-ink md:text-6xl lg:text-7xl">
-          Practice Direction
-        </h1>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
-          Official practice directions, procedural guidelines, and court protocols issued by the 
-          superior courts of Ghana to ensure efficient administration of justice.
-        </p>
-      </header>
+    <>
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-bronze via-bronze-deep to-ink-deep pt-28 md:pt-32">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 py-10 text-center md:px-8 md:py-12">
+          <h1 className="font-display text-[42px] font-medium leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
+            Practice Direction
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
+            Official practice directions, procedural guidelines, and court protocols issued by the 
+            superior courts of Ghana to ensure efficient administration of justice.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
 
       {/* Authority Notice */}
       <aside className="mb-12 rounded-xl border border-gold/30 bg-white p-6">
@@ -250,5 +255,6 @@ export default function PracticeDirectionPage() {
         </div>
       </section>
     </div>
+    </>
   );
 }

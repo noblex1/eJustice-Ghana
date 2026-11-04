@@ -109,16 +109,21 @@ const QUICK_REFERENCE = [
 
 export default function CaseCardsPage() {
   return (
-    <div className="mx-auto max-w-7xl px-5 py-12 pt-28 md:px-8 md:py-16 md:pt-32">
-      <header className="mb-12">
-        <h1 className="font-display text-[42px] font-normal leading-[1.1] tracking-tight text-ink md:text-6xl lg:text-7xl">
-          Case Cards
-        </h1>
-        <p className="mt-4 max-w-3xl text-lg leading-relaxed text-muted">
-          Concise summaries of landmark cases organized by legal area. Quick reference cards 
-          containing facts, holdings, legal principles, and practical applications.
-        </p>
-      </header>
+    <>
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-bronze via-bronze-deep to-ink-deep pt-28 md:pt-32">
+        <div className="relative z-10 mx-auto max-w-7xl px-5 py-10 text-center md:px-8 md:py-12">
+          <h1 className="font-display text-[42px] font-medium leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
+            Case Cards
+          </h1>
+          <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
+            Concise summaries of landmark cases organized by legal area. Quick reference cards 
+            containing facts, holdings, legal principles, and practical applications.
+          </p>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-5 py-12 md:px-8 md:py-16">
 
       {/* Search Bar */}
       <div className="mb-12">
@@ -277,5 +282,6 @@ export default function CaseCardsPage() {
         </div>
       </section>
     </div>
+    </>
   );
 }

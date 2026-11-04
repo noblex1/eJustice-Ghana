@@ -40,16 +40,21 @@ const CONTACT_METHODS = [
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-paper via-white to-paper-shade">
-      <div className="mx-auto max-w-6xl px-5 py-20 pt-28 md:px-12 md:py-28 md:pt-36">
-        <header className="mb-16 text-center">
-          <h1 className="font-display text-[42px] font-normal leading-[1.1] tracking-tight text-ink md:text-6xl lg:text-7xl">
+    <>
+      {/* Hero Banner */}
+      <section className="relative overflow-hidden bg-gradient-to-br from-bronze via-bronze-deep to-ink-deep pt-28 md:pt-32">
+        <div className="relative z-10 mx-auto max-w-6xl px-5 py-10 text-center md:px-8 md:py-12">
+          <h1 className="font-display text-[42px] font-medium leading-tight tracking-tight text-white md:text-5xl lg:text-6xl">
             Contact Us
           </h1>
-          <p className="mx-auto mt-6 max-w-2xl font-serif text-xl leading-relaxed text-muted md:text-2xl">
+          <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
             Get in touch with the eJustice Ghana team. We're here to assist with your inquiries.
           </p>
-        </header>
+        </div>
+      </section>
+
+      <div className="min-h-screen bg-gradient-to-br from-paper via-white to-paper-shade">
+        <div className="mx-auto max-w-6xl px-5 py-12 md:px-12 md:py-16">
 
         {/* Contact Methods */}
         <div className="mb-16 grid gap-8 md:grid-cols-3">
@@ -200,5 +205,6 @@ export default function ContactPage() {
         </aside>
       </div>
     </div>
+    </>
   );
 }
