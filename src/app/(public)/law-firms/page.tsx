@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Building2, MapPin, Phone, Mail, Globe, Users } from "lucide-react";
+import Image from "next/image";
+import { Building2, MapPin, Phone, Mail, Globe } from "lucide-react";
 import { getLawFirms } from "@/lib/queries/directories";
 import { EmptyState } from "@/components/ui/empty";
 
@@ -123,102 +124,123 @@ export default async function LawFirmsPage({
       ) : (
         <ul className="grid gap-6 md:grid-cols-2">
           {firms.map((firm: any) => (
-            <li key={firm.id} className="group overflow-hidden rounded-xl border border-line bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5">
-              <div className="flex items-start gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-bronze/10 to-gold/10 ring-1 ring-bronze/20">
-                  <Building2 className="size-7 text-bronze" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-start justify-between gap-2">
-                    <h2 className="font-display text-xl font-medium leading-snug text-ink">
-                      {firm.name}
-                    </h2>
-                    {firm.is_international && (
-                      <Globe className="size-5 text-gold shrink-0" aria-label="International Firm" />
+            <li key={firm.id} className="group overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5">
+              {/* Firm Header with Logo */}
+              <div className="relative h-36 bg-gradient-to-br from-ink-deep via-ink to-bronze/20">
+                <div className="absolute -bottom-12 left-7">
+                  <div className="relative size-24 overflow-hidden rounded-xl border-4 border-white bg-white shadow-md">
+                    {firm.logo_url ? (
+                      <Image
+                        src={firm.logo_url}
+                        alt={firm.name}
+                        fill
+                        className="object-contain p-2"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-gradient-to-br from-bronze/10 to-gold/10">
+                        <Building2 className="size-12 text-bronze/60" />
+                      </div>
                     )}
                   </div>
-                  
-                  {firm.is_international && firm.country && (
-                    <p className="mt-1.5 text-[13px] font-label uppercase tracking-wider text-bronze">
-                      {firm.country}
-                    </p>
-                  )}
                 </div>
+                {firm.is_international && (
+                  <div className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+                    <div className="flex items-center gap-1.5">
+                      <Globe className="size-3.5 text-gold" />
+                      <span className="font-label text-[10px] font-medium uppercase tracking-wider text-ink">
+                        {firm.country || "International"}
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {firm.specializations && firm.specializations.length > 0 && (
-                <ul className="mt-5 flex flex-wrap gap-2">
-                  {firm.specializations.slice(0, 4).map((spec: string) => (
-                    <li key={spec} className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
-                      {spec}
-                    </li>
-                  ))}
-                  {firm.specializations.length > 4 && (
-                    <li className="inline-flex items-center whitespace-nowrap rounded-full bg-muted/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
-                      +{firm.specializations.length - 4} more
-                    </li>
-                  )}
-                </ul>
-              )}
-
-              <dl className="mt-6 space-y-3 text-[14.5px] text-muted">
-                {firm.address && (
-                  <div className="flex items-start gap-2">
-                    <MapPin className="size-4 shrink-0 text-gold mt-0.5" aria-hidden />
-                    <dt className="sr-only">Address</dt>
-                    <dd>{firm.address}</dd>
-                  </div>
-                )}
-                {firm.phone && (
-                  <div className="flex items-center gap-2">
-                    <Phone className="size-4 shrink-0 text-gold" aria-hidden />
-                    <dt className="sr-only">Phone</dt>
-                    <dd>
-                      <a href={`tel:${firm.phone}`} className="hover:text-ink transition-colors">
-                        {firm.phone}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-                {firm.email && (
-                  <div className="flex items-center gap-2">
-                    <Mail className="size-4 shrink-0 text-gold" aria-hidden />
-                    <dt className="sr-only">Email</dt>
-                    <dd>
-                      <a
-                        href={`mailto:${firm.email}`}
-                        className="text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
-                      >
-                        {firm.email}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-                {firm.website && (
-                  <div className="flex items-center gap-2">
-                    <Globe className="size-4 shrink-0 text-gold" aria-hidden />
-                    <dt className="sr-only">Website</dt>
-                    <dd>
-                      <a
-                        href={firm.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
-                      >
-                        Visit Website
-                      </a>
-                    </dd>
-                  </div>
-                )}
-              </dl>
-
-              {firm.founded_year && (
-                <div className="mt-5 pt-5 border-t border-line">
-                  <p className="text-[13px] text-muted">
-                    Established {firm.founded_year}
+              {/* Firm Content */}
+              <div className="px-7 pb-7 pt-16">
+                <h2 className="font-display text-xl font-medium leading-snug text-ink">
+                  {firm.name}
+                </h2>
+                
+                {firm.description && (
+                  <p className="mt-3 text-[14px] leading-relaxed text-muted line-clamp-2">
+                    {firm.description}
                   </p>
-                </div>
-              )}
+                )}
+
+                {firm.practice_areas && firm.practice_areas.length > 0 && (
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {firm.practice_areas.slice(0, 4).map((spec: string) => (
+                      <li key={spec} className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
+                        {spec}
+                      </li>
+                    ))}
+                    {firm.practice_areas.length > 4 && (
+                      <li className="inline-flex items-center whitespace-nowrap rounded-full bg-muted/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
+                        +{firm.practice_areas.length - 4} more
+                      </li>
+                    )}
+                  </ul>
+                )}
+
+                <dl className="mt-6 space-y-3 text-[14.5px] text-muted">
+                  {firm.address && (
+                    <div className="flex items-start gap-2">
+                      <MapPin className="size-4 shrink-0 text-gold mt-0.5" aria-hidden />
+                      <dt className="sr-only">Address</dt>
+                      <dd>{firm.address}</dd>
+                    </div>
+                  )}
+                  {firm.phone && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="size-4 shrink-0 text-gold" aria-hidden />
+                      <dt className="sr-only">Phone</dt>
+                      <dd>
+                        <a href={`tel:${firm.phone}`} className="hover:text-ink transition-colors">
+                          {firm.phone}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {firm.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="size-4 shrink-0 text-gold" aria-hidden />
+                      <dt className="sr-only">Email</dt>
+                      <dd>
+                        <a
+                          href={`mailto:${firm.email}`}
+                          className="text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
+                        >
+                          {firm.email}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {firm.website && (
+                    <div className="flex items-center gap-2">
+                      <Globe className="size-4 shrink-0 text-gold" aria-hidden />
+                      <dt className="sr-only">Website</dt>
+                      <dd>
+                        <a
+                          href={firm.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
+                        >
+                          Visit Website
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+
+                {firm.founding_year && (
+                  <div className="mt-5 pt-5 border-t border-line">
+                    <p className="text-[13px] text-muted">
+                      Established {firm.founding_year}
+                    </p>
+                  </div>
+                )}
+              </div>
             </li>
           ))}
         </ul>

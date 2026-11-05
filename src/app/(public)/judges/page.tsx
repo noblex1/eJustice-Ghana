@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Scale, MapPin, Building2 } from "lucide-react";
+import Image from "next/image";
+import { Scale, MapPin, Building2, User } from "lucide-react";
 import { getJudges, getCourtTypes, getRegions } from "@/lib/queries/directories";
 import { EmptyState } from "@/components/ui/empty";
 
@@ -118,55 +119,76 @@ export default async function JudgesPage({
       ) : (
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {judges.map((judge: any) => (
-            <li key={judge.id} className="group overflow-hidden rounded-xl border border-line bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5">
-              <div className="flex items-start gap-3">
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-bronze/10 ring-1 ring-bronze/20">
-                  <Scale className="size-6 text-bronze" />
+            <li key={judge.id} className="group overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5">
+              {/* Profile Header with Image */}
+              <div className="relative h-28 bg-gradient-to-br from-ink-deep/90 via-ink-deep to-bronze-deep/30">
+                <div className="absolute -bottom-10 left-6">
+                  <div className="relative size-20 overflow-hidden rounded-full border-4 border-white bg-paper shadow-md">
+                    {judge.photo_url ? (
+                      <Image
+                        src={judge.photo_url}
+                        alt={judge.full_name}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-gradient-to-br from-ink/10 to-bronze/10">
+                        <Scale className="size-9 text-bronze/60" />
+                      </div>
+                    )}
+                  </div>
                 </div>
-                <div className="flex-1 min-w-0">
-                  <h2 className="font-display text-lg font-medium leading-snug text-ink truncate">
-                    {judge.title} {judge.profile?.first_name} {judge.profile?.last_name}
-                  </h2>
-                  <p className="mt-1 text-[13px] text-bronze font-label uppercase tracking-wider">
+                <div className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+                  <span className="font-label text-[10px] font-medium uppercase tracking-wider text-bronze">
                     {judge.court_type}
-                  </p>
+                  </span>
                 </div>
               </div>
 
-              <dl className="mt-5 space-y-3 text-[14.5px] text-muted">
-                {judge.court && (
-                  <div className="flex items-start gap-2">
-                    <Building2 className="size-4 shrink-0 text-gold mt-0.5" aria-hidden />
-                    <div>
-                      <dt className="sr-only">Court Assignment</dt>
-                      <dd className="text-ink font-medium">{judge.court.name}</dd>
-                      {judge.court.region && (
-                        <dd className="text-[13px] text-muted mt-0.5">{judge.court.region}</dd>
-                      )}
-                    </div>
-                  </div>
-                )}
-                
-                {judge.appointment_date && (
-                  <div>
-                    <dt className="text-[12px] text-muted">Appointed</dt>
-                    <dd className="text-ink mt-0.5">
-                      {new Date(judge.appointment_date).toLocaleDateString('en-GB', { 
-                        year: 'numeric', 
-                        month: 'long',
-                        day: 'numeric'
-                      })}
-                    </dd>
-                  </div>
-                )}
+              {/* Profile Content */}
+              <div className="px-6 pb-6 pt-14">
+                <h2 className="font-display text-lg font-medium leading-snug text-ink">
+                  {judge.title} {judge.full_name}
+                </h2>
 
-                {judge.seniority_level !== null && (
-                  <div>
-                    <dt className="text-[12px] text-muted">Seniority Level</dt>
-                    <dd className="text-ink mt-0.5">{judge.seniority_level}</dd>
-                  </div>
-                )}
-              </dl>
+                <dl className="mt-5 space-y-3 text-[14.5px] text-muted">
+                  {judge.region && (
+                    <div className="flex items-start gap-2">
+                      <MapPin className="size-4 shrink-0 text-gold mt-0.5" aria-hidden />
+                      <div>
+                        <dt className="sr-only">Region</dt>
+                        <dd className="text-ink font-medium">{judge.region}</dd>
+                      </div>
+                    </div>
+                  )}
+                  
+                  {judge.appointment_date && (
+                    <div>
+                      <dt className="text-[12px] text-muted">Appointed</dt>
+                      <dd className="text-ink mt-0.5">
+                        {new Date(judge.appointment_date).toLocaleDateString('en-GB', { 
+                          year: 'numeric', 
+                          month: 'long',
+                          day: 'numeric'
+                        })}
+                      </dd>
+                    </div>
+                  )}
+
+                  {judge.specializations && judge.specializations.length > 0 && (
+                    <div>
+                      <dt className="text-[12px] text-muted">Specializations</dt>
+                      <dd className="text-ink mt-1 flex flex-wrap gap-1.5">
+                        {judge.specializations.slice(0, 3).map((spec: string) => (
+                          <span key={spec} className="rounded-full bg-bronze/10 px-2.5 py-0.5 text-[11.5px] text-bronze">
+                            {spec}
+                          </span>
+                        ))}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </div>
             </li>
           ))}
         </ul>

@@ -34,6 +34,10 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   const [directoriesOpen, setDirectoriesOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  
+  // Timers for delayed closing
+  const [libraryCloseTimer, setLibraryCloseTimer] = useState<NodeJS.Timeout | null>(null);
+  const [directoriesCloseTimer, setDirectoriesCloseTimer] = useState<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -44,28 +48,47 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Close mobile menu on navigation
-  useEffect(() => {
+  // Close all menus when navigation happens (React-recommended
+  // "adjust state on prop change" pattern instead of an effect setState).
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
     setOpen(false);
-  }, [pathname]);
+    setLibraryOpen(false);
+    setDirectoriesOpen(false);
+  }
 
   const isLibraryActive = pathname.startsWith("/library") || pathname.startsWith("/resources");
   const isDirectoriesActive = pathname.startsWith("/lawyers") || pathname.startsWith("/judges") || pathname.startsWith("/law-firms");
 
   const handleLibraryMouseEnter = () => {
+    if (libraryCloseTimer) {
+      clearTimeout(libraryCloseTimer);
+      setLibraryCloseTimer(null);
+    }
     setLibraryOpen(true);
   };
 
   const handleLibraryMouseLeave = () => {
-    setLibraryOpen(false);
+    const timer = setTimeout(() => {
+      setLibraryOpen(false);
+    }, 150);
+    setLibraryCloseTimer(timer);
   };
 
   const handleDirectoriesMouseEnter = () => {
+    if (directoriesCloseTimer) {
+      clearTimeout(directoriesCloseTimer);
+      setDirectoriesCloseTimer(null);
+    }
     setDirectoriesOpen(true);
   };
 
   const handleDirectoriesMouseLeave = () => {
-    setDirectoriesOpen(false);
+    const timer = setTimeout(() => {
+      setDirectoriesOpen(false);
+    }, 150);
+    setDirectoriesCloseTimer(timer);
   };
 
   return (
@@ -132,20 +155,22 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               
               {directoriesOpen && (
                 <div 
-                  className="absolute right-0 top-full mt-1 w-48 rounded-lg border border-gold/30 bg-ink/98 shadow-xl backdrop-blur-sm"
+                  className="absolute right-0 top-full pt-1 w-48"
                   onMouseEnter={handleDirectoriesMouseEnter}
                   onMouseLeave={handleDirectoriesMouseLeave}
                 >
-                  <div className="py-2">
-                    {DIRECTORY_ITEMS.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="block px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/75 transition-colors hover:bg-white/10 hover:text-gold-bright"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
+                  <div className="rounded-lg border border-gold/30 bg-ink/98 shadow-xl backdrop-blur-sm">
+                    <div className="py-2">
+                      {DIRECTORY_ITEMS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="block px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/75 transition-colors hover:bg-white/10 hover:text-gold-bright"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -169,24 +194,26 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               
               {libraryOpen && (
                 <div 
-                  className="absolute right-0 top-full mt-1 w-56 rounded-lg border border-gold/30 bg-ink/98 shadow-xl backdrop-blur-sm"
+                  className="absolute right-0 top-full pt-1 w-56"
                   onMouseEnter={handleLibraryMouseEnter}
                   onMouseLeave={handleLibraryMouseLeave}
                 >
-                  <div className="py-2">
-                    {LIBRARY_ITEMS.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className="block px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/75 transition-colors hover:bg-white/10 hover:text-gold-bright"
-                      >
-                        {item.label}
-                      </Link>
-                    ))}
-                    <div className="mx-4 my-2 border-t border-white/10" />
-                    <span className="block px-4 py-2 font-label text-[10px] uppercase tracking-[0.12em] text-white/40">
-                      More coming soon
-                    </span>
+                  <div className="rounded-lg border border-gold/30 bg-ink/98 shadow-xl backdrop-blur-sm">
+                    <div className="py-2">
+                      {LIBRARY_ITEMS.map((item) => (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className="block px-4 py-2.5 font-label text-[12px] font-medium uppercase tracking-[0.08em] text-white/75 transition-colors hover:bg-white/10 hover:text-gold-bright"
+                        >
+                          {item.label}
+                        </Link>
+                      ))}
+                      <div className="mx-4 my-2 border-t border-white/10" />
+                      <span className="block px-4 py-2 font-label text-[10px] uppercase tracking-[0.12em] text-white/40">
+                        More coming soon
+                      </span>
+                    </div>
                   </div>
                 </div>
               )}

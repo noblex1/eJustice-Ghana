@@ -1,4 +1,28 @@
-import { serverSupabase } from "@/lib/supabase/server";
+import { createClient } from "@supabase/supabase-js";
+
+/**
+ * Public directory read helpers.
+ *
+ * Supabase is an optional system of record: when the organisation has not
+ * supplied credentials yet, every query degrades to an empty result so the
+ * public pages render their usual empty states (never a 500) — mirroring
+ * how the live-news feed falls back to demo placeholders.
+ */
+
+/** Returns a server Supabase client, or null when credentials are missing
+ *  or still the .env.example placeholders (not a real HTTP URL). */
+function optionalSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+  } catch {
+    return null;
+  }
+  if (!anon) return null;
+  return createClient(url, anon, { auth: { persistSession: false } });
+}
 
 export interface LawyerFilters {
   search?: string;
@@ -20,13 +44,13 @@ export interface LawFirmFilters {
 }
 
 export async function getLawyers(filters: LawyerFilters = {}) {
-  const supabase = await serverSupabase();
+  const supabase = optionalSupabase();
+  if (!supabase) return [];
   
   let query = supabase
     .from("lawyers")
     .select(`
       *,
-      profile:profiles(first_name, last_name, email),
       firm:law_firms(name, is_international)
     `)
     .eq("status", "active")
@@ -34,16 +58,16 @@ export async function getLawyers(filters: LawyerFilters = {}) {
 
   if (filters.search) {
     query = query.or(
-      `ghana_bar_number.ilike.%${filters.search}%,profile.first_name.ilike.%${filters.search}%,profile.last_name.ilike.%${filters.search}%`
+      `ghana_bar_number.ilike.%${filters.search}%,full_name.ilike.%${filters.search}%`
     );
   }
 
   if (filters.specialization) {
-    query = query.contains("specializations", [filters.specialization]);
+    query = query.contains("practice_areas", [filters.specialization]);
   }
 
   if (filters.location) {
-    query = query.eq("location", filters.location);
+    query = query.eq("region", filters.location);
   }
 
   if (filters.is_international !== undefined) {
@@ -61,22 +85,17 @@ export async function getLawyers(filters: LawyerFilters = {}) {
 }
 
 export async function getJudges(filters: JudgeFilters = {}) {
-  const supabase = await serverSupabase();
+  const supabase = optionalSupabase();
+  if (!supabase) return [];
   
   let query = supabase
     .from("judges")
-    .select(`
-      *,
-      profile:profiles(first_name, last_name),
-      court:courts(name, type, region)
-    `)
+    .select("*")
     .eq("status", "active")
-    .order("seniority_level", { ascending: true });
+    .order("appointment_date", { ascending: false });
 
   if (filters.search) {
-    query = query.or(
-      `profile.first_name.ilike.%${filters.search}%,profile.last_name.ilike.%${filters.search}%`
-    );
+    query = query.ilike("full_name", `%${filters.search}%`);
   }
 
   if (filters.court_type) {
@@ -84,7 +103,7 @@ export async function getJudges(filters: JudgeFilters = {}) {
   }
 
   if (filters.region) {
-    query = query.eq("court.region", filters.region);
+    query = query.eq("region", filters.region);
   }
 
   const { data, error } = await query;
@@ -98,7 +117,8 @@ export async function getJudges(filters: JudgeFilters = {}) {
 }
 
 export async function getLawFirms(filters: LawFirmFilters = {}) {
-  const supabase = await serverSupabase();
+  const supabase = await optionalSupabase();
+  if (!supabase) return [];
   
   let query = supabase
     .from("law_firms")
@@ -132,31 +152,37 @@ export async function getLawFirms(filters: LawFirmFilters = {}) {
 }
 
 export async function getSpecializations() {
-  const supabase = await serverSupabase();
+  const supabase = optionalSupabase();
+  if (!supabase) return [];
   
   const { data, error } = await supabase
     .from("lawyers")
-    .select("specializations")
+    .select("practice_areas")
     .eq("status", "active");
 
   if (error || !data) return [];
 
-  const allSpecializations = data.flatMap((lawyer: any) => lawyer.specializations || []);
+  const allSpecializations = data.flatMap(
+    (lawyer: { practice_areas?: string[] | null }) => lawyer.practice_areas || [],
+  );
   return Array.from(new Set(allSpecializations)).sort();
 }
 
 export async function getLocations() {
-  const supabase = await serverSupabase();
+  const supabase = optionalSupabase();
+  if (!supabase) return [];
   
   const { data, error } = await supabase
     .from("lawyers")
-    .select("location")
+    .select("region")
     .eq("status", "active")
-    .not("location", "is", null);
+    .not("region", "is", null);
 
   if (error || !data) return [];
 
-  const locations = data.map((lawyer: any) => lawyer.location);
+  const locations = data
+    .map((lawyer: { region?: string | null }) => lawyer.region)
+    .filter((l): l is NonNullable<typeof l> => Boolean(l));
   return Array.from(new Set(locations)).sort();
 }
 

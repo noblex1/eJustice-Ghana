@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { MapPin, Phone, Mail, Building2, Globe } from "lucide-react";
+import Image from "next/image";
+import { MapPin, Phone, Mail, Building2, Globe, User } from "lucide-react";
 import { getLawyers, getSpecializations, getLocations } from "@/lib/queries/directories";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
@@ -137,17 +138,41 @@ export default async function LawyersPage({
       ) : (
         <ul className="grid gap-5 md:grid-cols-2">
           {lawyers.map((lawyer: any) => (
-            <li key={lawyer.id} className="group overflow-hidden rounded-xl border border-line bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-display text-lg font-medium leading-snug text-ink">
-                      {lawyer.profile?.first_name} {lawyer.profile?.last_name}
-                    </h2>
-                    {lawyer.is_international && (
-                      <Globe className="size-4 text-gold" aria-label="International Lawyer" />
+            <li key={lawyer.id} className="group overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5">
+              {/* Profile Header with Image */}
+              <div className="relative h-32 bg-gradient-to-br from-bronze/10 via-gold/10 to-bronze/5">
+                <div className="absolute -bottom-10 left-7">
+                  <div className="relative size-20 overflow-hidden rounded-full border-4 border-white bg-paper shadow-md">
+                    {lawyer.photo_url ? (
+                      <Image
+                        src={lawyer.photo_url}
+                        alt={lawyer.full_name}
+                        fill
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div className="flex size-full items-center justify-center bg-gradient-to-br from-bronze/20 to-gold/10">
+                        <User className="size-10 text-bronze/60" />
+                      </div>
                     )}
                   </div>
+                </div>
+                {lawyer.is_international && (
+                  <div className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1.5 shadow-sm backdrop-blur-sm">
+                    <div className="flex items-center gap-1.5">
+                      <Globe className="size-3.5 text-gold" />
+                      <span className="font-label text-[10px] font-medium uppercase tracking-wider text-ink">International</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Profile Content */}
+              <div className="px-7 pb-7 pt-14">
+                <div className="flex-1">
+                  <h2 className="font-display text-xl font-medium leading-snug text-ink">
+                    {lawyer.full_name}
+                  </h2>
                   <p className="mt-1 text-[13px] text-muted">
                     Bar No: {lawyer.ghana_bar_number}
                   </p>
@@ -161,58 +186,63 @@ export default async function LawyersPage({
                     </div>
                   )}
                 </div>
+
+                {lawyer.practice_areas && lawyer.practice_areas.length > 0 && (
+                  <ul className="mt-5 flex flex-wrap gap-2">
+                    {lawyer.practice_areas.slice(0, 3).map((spec: string) => (
+                      <li key={spec} className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
+                        {spec}
+                      </li>
+                    ))}
+                    {lawyer.practice_areas.length > 3 && (
+                      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-muted/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted">
+                        +{lawyer.practice_areas.length - 3}
+                      </span>
+                    )}
+                  </ul>
+                )}
+
+                <dl className="mt-5 space-y-2 text-[14.5px] text-muted">
+                  {lawyer.region && (
+                    <div className="flex items-center gap-2">
+                      <MapPin className="size-4 shrink-0 text-gold" aria-hidden />
+                      <dt className="sr-only">Location</dt>
+                      <dd>{lawyer.region}{lawyer.district && `, ${lawyer.district}`}</dd>
+                    </div>
+                  )}
+                  {lawyer.phone && (
+                    <div className="flex items-center gap-2">
+                      <Phone className="size-4 shrink-0 text-gold" aria-hidden />
+                      <dt className="sr-only">Phone</dt>
+                      <dd>
+                        <a href={`tel:${lawyer.phone}`} className="hover:text-ink">
+                          {lawyer.phone}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {lawyer.email && (
+                    <div className="flex items-center gap-2">
+                      <Mail className="size-4 shrink-0 text-gold" aria-hidden />
+                      <dt className="sr-only">Email</dt>
+                      <dd>
+                        <a
+                          href={`mailto:${lawyer.email}`}
+                          className="text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
+                        >
+                          {lawyer.email}
+                        </a>
+                      </dd>
+                    </div>
+                  )}
+                  {lawyer.year_called && (
+                    <div>
+                      <dt className="sr-only">Year Called to the Bar</dt>
+                      <dd className="text-[13px]">Called {lawyer.year_called}</dd>
+                    </div>
+                  )}
+                </dl>
               </div>
-
-              {lawyer.specializations && lawyer.specializations.length > 0 && (
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {lawyer.specializations.map((spec: string) => (
-                    <li key={spec} className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
-                      {spec}
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <dl className="mt-5 space-y-2 text-[14.5px] text-muted">
-                {lawyer.location && (
-                  <div className="flex items-center gap-2">
-                    <MapPin className="size-4 shrink-0 text-gold" aria-hidden />
-                    <dt className="sr-only">Location</dt>
-                    <dd>{lawyer.location}</dd>
-                  </div>
-                )}
-                {lawyer.phone && (
-                  <div className="flex items-center gap-2">
-                    <Phone className="size-4 shrink-0 text-gold" aria-hidden />
-                    <dt className="sr-only">Phone</dt>
-                    <dd>
-                      <a href={`tel:${lawyer.phone}`} className="hover:text-ink">
-                        {lawyer.phone}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-                {lawyer.profile?.email && (
-                  <div className="flex items-center gap-2">
-                    <Mail className="size-4 shrink-0 text-gold" aria-hidden />
-                    <dt className="sr-only">Email</dt>
-                    <dd>
-                      <a
-                        href={`mailto:${lawyer.profile.email}`}
-                        className="text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
-                      >
-                        {lawyer.profile.email}
-                      </a>
-                    </dd>
-                  </div>
-                )}
-                {lawyer.years_of_experience && (
-                  <div>
-                    <dt className="sr-only">Years of Experience</dt>
-                    <dd className="text-[13px]">{lawyer.years_of_experience}+ years experience</dd>
-                  </div>
-                )}
-              </dl>
             </li>
           ))}
         </ul>

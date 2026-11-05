@@ -14,7 +14,6 @@ import {
 import { getLawNewsFeed } from "@/lib/news";
 import { fmtDate } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
-import { directoryTotal } from "@/lib/directory/courts";
 
 export default async function HomePage() {
   const [newsFeed, resources] = await Promise.all([
@@ -22,7 +21,6 @@ export default async function HomePage() {
     listApprovedResources(),
   ]);
   const news = newsFeed.articles.slice(0, 3);
-  const courtsCount = directoryTotal();
 
   return (
     <>
