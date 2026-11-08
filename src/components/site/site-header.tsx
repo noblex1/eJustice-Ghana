@@ -16,6 +16,7 @@ const NAV = [
 ];
 
 const LIBRARY_ITEMS = [
+  { href: "/library/judgments", label: "Judgments" },
   { href: "/library/case-reports", label: "Case Reports" },
   { href: "/library/laws-of-ghana", label: "Laws of Ghana" },
   { href: "/library/practice-direction", label: "Practice Direction" },

@@ -18,7 +18,12 @@ alter table public.profiles
 alter table public.case_parties
   add column if not exists rep_lawyer_id uuid,
   add column if not exists rep_lawyer_status text
-    check (rep_lawyer_status is null or rep_lawyer_status in ('invited','active','declined'));
+    check (rep_lawyer_status is null or rep_lawyer_status in ('invited','active','declined')),
+  add column if not exists served_at timestamptz,
+  add column if not exists served_by_id uuid references public.profiles (id),
+  add column if not exists service_method text
+    check (service_method is null or service_method in ('personal','post','electronic','substituted')),
+  add column if not exists acknowledged_at timestamptz;
 
 create index if not exists case_parties_rep_idx on public.case_parties (rep_lawyer_id);
 

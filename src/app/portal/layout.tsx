@@ -55,6 +55,7 @@ export default async function PortalLayout({
           { href: "/portal/admin/directory", label: "Directory verification", badge: metrics.pendingLawyerListings || undefined },
           { href: "/portal/admin/courts", label: "Court directory" },
           { href: "/portal/admin/content", label: "Public content" },
+          { href: "/portal/admin/judgments", label: "Judgments registry" },
           { href: "/portal/admin/audit", label: "Audit log" },
         ]
       : [];

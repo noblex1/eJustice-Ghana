@@ -26,7 +26,16 @@ export function canViewCase(user: Profile | null, kase: CaseRecord): boolean {
     case "lawyer":
     case "party": {
       const isParty = kase.parties.some((p) => p.userId === user.id);
-      return isParty || kase.filedById === user.id;
+      if (isParty || kase.filedById === user.id) return true;
+      // Engaged counsel: actively representing a party sees the whole
+      // file; an invited lawyer gets read access so they can review the
+      // matter before accepting the engagement.
+      if (user.role !== "lawyer") return false;
+      return kase.parties.some(
+        (p) =>
+          p.repLawyerId === user.id &&
+          (p.repLawyerStatus === "active" || p.repLawyerStatus === "invited"),
+      );
     }
     default:
       return false;

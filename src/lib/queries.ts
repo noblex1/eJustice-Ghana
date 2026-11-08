@@ -7,7 +7,7 @@ import "server-only";
 import { cache } from "react";
 import { getDB } from "./demo/store";
 import type { DemoDB } from "./demo/seed";
-import type { DraftRecord, LawyerListing, PracticeArea, Profile, PublicResource, CaseRecord, Court } from "./types";
+import type { DraftRecord, Judgment, LawyerListing, PracticeArea, Profile, PublicResource, CaseRecord, Court } from "./types";
 import { canViewCase } from "./permissions";
 
 export interface CourtFilters {
@@ -150,6 +150,36 @@ export const listPendingCounselInvites = cache((user: Profile) => {
       const inviting = k.parties.find((p) => p.repLawyerId === user.id);
       return { kase: k, party: inviting! };
     });
+});
+
+/* -------------------------------------------------------------------- */
+/* Judgments library (Tier 3 #6).                                       */
+
+/** Full-text search over published judgments (title, summary, body) —
+ *  the demo-store stand-in for the GIN tsvector index in migration 0007.
+ *  Every word must match somewhere (AND semantics). */
+export const searchJudgments = cache((q?: string): (Judgment & { court?: Court })[] => {
+  const db = getDB();
+  const words = (q ?? "")
+    .toLowerCase()
+    .split(/\s+/)
+    .map((w) => w.trim())
+    .filter(Boolean);
+  return db.judgments
+    .filter((j) => {
+      if (!j.approved) return false;
+      if (words.length === 0) return true;
+      const hay = `${j.title} ${j.summary} ${j.body} ${j.caseRef ?? ""}`.toLowerCase();
+      return words.every((w) => hay.includes(w));
+    })
+    .sort((a, b) => b.decidedOn.localeCompare(a.decidedOn))
+    .map((j) => ({ ...j, court: db.courts.find((c) => c.id === j.courtId) }));
+});
+
+/** Management view for the admin content screens — includes drafts. */
+export const listAllJudgments = cache((): Judgment[] => {
+  const db = getDB();
+  return [...db.judgments].sort((a, b) => b.decidedOn.localeCompare(a.decidedOn));
 });
 
 export interface CaseView {

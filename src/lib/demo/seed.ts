@@ -12,6 +12,7 @@ import type {
   DraftRecord,
   Hearing,
   Invitation,
+  Judgment,
   LawyerListing,
   Notification,
   Profile,
@@ -32,6 +33,7 @@ export interface DemoDB {
   resources: PublicResource[];
   invitations: Invitation[];
   drafts: DraftRecord[];
+  judgments: Judgment[];
   counters: { cases: number; hearings: number; docs: number };
 }
 
@@ -286,6 +288,64 @@ export function buildSeed(): DemoDB {
     { id: "ae-2", at: iso(20, 11), actorId: "u-party-efua", actorLabel: "Efua Darko", action: "case.filed", targetType: "case", targetId: "cs-0002", detail: "Civil claim — debt recovery." },
   ];
 
+  /* Judgments library (Tier 3 #6) — clearly-labelled demo decisions for
+   * exercising the public search; never presented as real case law. */
+  const judgments: Judgment[] = [
+    {
+      id: "j-1",
+      title: "Asare v. Mensah (demo)",
+      courtId: "c-acc-hi",
+      caseRef: "EJ-2026-000001",
+      decidedOn: iso(14).slice(0, 10),
+      summary:
+        "Debt recovery claim. The court considered whether a delivery receipt signed by the defendant's storekeeper binds the defendant.",
+      body:
+        "The plaintiff, a licensed timber dealer, sued for the price of goods delivered to the defendant's Sawmill and received by the defendant's storekeeper. HELD: (1) An employee acting within the scope of ordinary business may bind his principal for the receipt of goods; the storekeeper's signature was therefore effective. (2) Payment terms of thirty days were inferred from the course of dealing between the parties. (3) Judgment entered for the plaintiff with interest at the average bank rate from the date of writ. NOTE — this is DEMO content for exercising the judgments library; it is not a real decision.",
+      approved: true,
+      createdById: "u-admin",
+      createdAt: iso(13),
+    },
+    {
+      id: "j-2",
+      title: "Darko v. Adjei Contract Works (demo)",
+      courtId: "c-kum-hi",
+      decidedOn: iso(40).slice(0, 10),
+      summary:
+        "Construction dispute over defective works. Considered the duty of a main contractor to a subsequent purchaser of a house.",
+      body:
+        "The plaintiff purchased a dwelling later found to suffer from defective drainage installed by the defendant contractor. HELD: (1) A contractor owes a duty of care in workmanship foreseeable to be relied upon by subsequent owners. (2) The limitation period runs from discovery, not completion. (3) Damages assessed at the reasonable cost of reinstatement. NOTE — this is DEMO content for exercising the judgments library; it is not a real decision.",
+      approved: true,
+      createdById: "u-admin",
+      createdAt: iso(39),
+    },
+    {
+      id: "j-3",
+      title: "Republic v. Registrar of Companies, ex parte Ofori (demo)",
+      courtId: "c-hofa",
+      decidedOn: iso(75).slice(0, 10),
+      summary:
+        "Judicial review of a refusal to register a company name. Considered the standard of Wednesbury unreasonableness in administrative decisions.",
+      body:
+        "The applicant sought an order of mandamus compelling the Registrar to register a company name earlier refused as identical to an existing mark. HELD: (1) A decision-maker must direct itself correctly on the law; a misdirection vitiates the decision. (2) Unreasonableness is established where a decision no reasonable authority could have reached on the material. (3) Mandamus issued; the Registrar was ordered to reconsider within 14 days. NOTE — this is DEMO content for exercising the judgments library; it is not a real decision.",
+      approved: true,
+      createdById: "u-admin",
+      createdAt: iso(74),
+    },
+    {
+      id: "j-4",
+      title: "Boateng v. Ghana Cargo Co. (demo)",
+      courtId: "c-tak-ci",
+      decidedOn: iso(100).slice(0, 10),
+      summary:
+        "Employment termination dispute. Considered whether summary dismissal for alleged theft satisfies the fair-hearing standard.",
+      body:
+        "The plaintiff was dismissed for alleged theft of consignment goods without being given an opportunity to respond to the accusation. HELD: (1) Summary dismissal requires an investigation and an opportunity for the employee to be heard; the audi alteram partem rule applies to private employment. (2) Damages equivalent to two months' pay per year of service awarded. (3) A certificate of contest refused. NOTE — this is DEMO content for exercising the judgments library; it is not a real decision.",
+      approved: false,
+      createdById: "u-admin",
+      createdAt: iso(99),
+    },
+  ];
+
   return {
     profiles,
     courts,
@@ -301,6 +361,7 @@ export function buildSeed(): DemoDB {
     resources,
     invitations,
     drafts: [],
+    judgments,
     counters: { cases: 2, hearings: 2, docs: 0 },
   };
 }

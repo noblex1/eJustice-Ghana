@@ -29,6 +29,7 @@ export async function inviteCounselAction(formData: FormData): Promise<ActionSta
   const user = await requireUser();
   const caseId = String(formData.get("caseId") ?? "");
   const identifier = String(formData.get("identifier") ?? "").trim();
+  const partyIndex = Number(String(formData.get("partyIndex") ?? ""));
   if (identifier.length < 3) return { error: "Enter the lawyer's Bar number or platform email." };
 
   return withDB((db) => {
@@ -37,10 +38,16 @@ export async function inviteCounselAction(formData: FormData): Promise<ActionSta
     if (!canViewCase(user, kase)) throw new PermissionError();
 
     const acting = isActingParty(kase, user.id);
-    if (user.role !== "admin" && !acting) {
+    // Registrars/admin may invite on behalf of any party (administrative
+    // assistance at the registry); parties only for themselves.
+    const target =
+      user.role === "admin" || user.role === "registrar"
+        ? kase.parties[Number.isInteger(partyIndex) && partyIndex >= 0 && partyIndex < kase.parties.length ? partyIndex : 0]
+        : acting;
+    if (user.role !== "admin" && user.role !== "registrar" && !acting) {
       return { error: "Only a party to this case (or an administrator) may invite counsel." };
     }
-    const target = acting ?? kase.parties[0];
+    if (!target) return { error: "Party not found." };
 
     // Resolve the lawyer: bar number first, else directory email.
     const needle = identifier.toLowerCase();
@@ -155,14 +162,19 @@ export async function respondCounselAction(formData: FormData): Promise<ActionSt
 export async function disengageCounselAction(formData: FormData): Promise<ActionState> {
   const user = await requireUser();
   const caseId = String(formData.get("caseId") ?? "");
+  const partyIndex = Number(String(formData.get("partyIndex") ?? ""));
   return withDB((db) => {
     const kase = db.cases.find((c) => c.id === caseId);
     if (!kase) return { error: "Case not found." };
     const acting = isActingParty(kase, user.id);
-    if (user.role !== "admin" && !acting) {
+    const target =
+      user.role === "admin" || user.role === "registrar"
+        ? kase.parties[Number.isInteger(partyIndex) && partyIndex >= 0 && partyIndex < kase.parties.length ? partyIndex : 0]
+        : acting;
+    if (user.role !== "admin" && user.role !== "registrar" && !acting) {
       return { error: "Only the represented party (or an administrator) may end a representation." };
     }
-    const target = acting ?? kase.parties[0];
+    if (!target) return { error: "Party not found." };
     if (!target.repLawyerId) return { error: "This party has no counsel on record." };
     const oldId = target.repLawyerId;
     target.repLawyerId = undefined;

@@ -5,4 +5,6 @@ export interface ActionState {
   error?: string;
   fieldErrors?: Record<string, string>;
   values?: Record<string, string>;
+  /** Human-readable success note shown in form banners. */
+  message?: string;
 }

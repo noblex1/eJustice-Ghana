@@ -71,6 +71,13 @@ export interface CaseParty {
    *  platform user acting for this party, with a confirm handshake. */
   repLawyerId?: string;
   repLawyerStatus?: "invited" | "active" | "declined";
+  /** Service of process (Tier 3 #7): when and how this party was served
+   *  with the case papers, who effected service, and the recipient's
+   *  acknowledgement. */
+  servedAt?: string;
+  servedById?: string;
+  serviceMethod?: "personal" | "post" | "electronic" | "substituted";
+  acknowledgedAt?: string;
 }
 
 export interface CaseRecord {
@@ -185,6 +192,25 @@ export interface PublicResource {
   url: string;
   category: "law" | "form" | "guide";
   approved: boolean;
+  createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Editorial judgment registry (Tier 3 #6): a searchable library of
+ *  court decisions. Admins publish; the public reads. Search runs over
+ *  title, summary and full body text. */
+export interface Judgment {
+  id: string;
+  title: string;
+  courtId?: string;
+  caseRef?: string;
+  decidedOn: string; // ISO date
+  summary: string;
+  body: string;
+  fileUrl?: string;
+  approved: boolean;
+  createdById?: string;
   createdAt: string;
 }
 

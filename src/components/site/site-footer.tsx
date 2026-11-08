@@ -12,6 +12,7 @@ const PUBLIC_LINKS = [
 ];
 
 const LIBRARY_LINKS = [
+  { href: "/library/judgments", label: "Judgments" },
   { href: "/library/case-reports", label: "Case reports" },
   { href: "/library/laws-of-ghana", label: "Laws of Ghana" },
   { href: "/library/practice-direction", label: "Practice directions" },
