@@ -3,6 +3,7 @@ import { requireRole } from "@/lib/auth";
 import { listRegistrarQueue } from "@/lib/queries";
 import { fmtDate, fmtAmount } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/ui/page-header";
 
@@ -14,6 +15,11 @@ export default async function RegistrarQueuePage() {
 
   const backlog = queue.filter((c) => c.status === "submitted");
   const corrections = queue.filter((c) => c.status === "correction_requested");
+  // Service of process (Tier 3 #7): accepted matters with parties the
+  // registry has not yet served with the case papers.
+  const awaitingService = queue.filter(
+    (c) => c.status === "accepted" && c.parties.some((p) => !p.servedAt),
+  );
 
   return (
     <>
@@ -69,6 +75,34 @@ export default async function RegistrarQueuePage() {
                         <p className="mt-0.5 truncate text-[15px] font-medium text-ink">{c.title}</p>
                       </div>
                       <StatusBadge status={c.status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+
+          {awaitingService.length > 0 && (
+            <>
+              <h2 className="mb-3 mt-10 font-label text-[11.5px] font-medium uppercase tracking-[0.12em] text-muted">
+                Service of process outstanding ({awaitingService.length})
+              </h2>
+              <ul className="flex flex-col gap-3">
+                {awaitingService.map((c) => (
+                  <li key={c.id}>
+                    <Link
+                      href={`/portal/cases/${c.id}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-white px-5 py-4 hover:border-ink/25"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-serif text-[13.5px] font-medium text-gold">{c.reference}</p>
+                        <p className="mt-0.5 truncate text-[15px] font-medium text-ink">{c.title}</p>
+                        <p className="mt-0.5 text-[13px] text-muted">
+                          {c.parties.filter((p) => !p.servedAt).length} of {c.parties.length}{" "}
+                          {c.parties.filter((p) => !p.servedAt).length === 1 ? "party" : "parties"} unserved
+                        </p>
+                      </div>
+                      <Badge tone="warning">Service outstanding</Badge>
                     </Link>
                   </li>
                 ))}

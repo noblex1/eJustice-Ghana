@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { requireActiveUser } from "@/lib/auth";
-import { listCasesForUser } from "@/lib/queries";
+import { listCasesForUser, listPendingCounselInvites } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/constants";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader } from "@/components/ui/page-header";
 import { listCasesByStatus } from "@/lib/queries";
+import { PendingCounselInvites } from "./pending-invites";
 
 export const metadata = { title: "Cases" };
 
@@ -22,6 +23,16 @@ export default async function CasesPage() {
   const mine = await listCasesForUser(user);
   const visible = new Set(mine.map((c) => c.id));
   const filtered = rows.filter((r) => visible.has(r.kase.id));
+  // Counsel engagement requests (Tier 2 #3) — lawyers only.
+  const invites =
+    user.role === "lawyer"
+      ? listPendingCounselInvites(user).map(({ kase, party }) => ({
+          caseId: kase.id,
+          reference: kase.reference,
+          title: kase.title,
+          partyName: party.fullName,
+        }))
+      : [];
 
   return (
     <>
@@ -43,6 +54,10 @@ export default async function CasesPage() {
           )
         }
       />
+
+      {isPartySide && invites.length > 0 && (
+        <PendingCounselInvites invites={invites} />
+      )}
 
       {filtered.length === 0 ? (
         <EmptyState

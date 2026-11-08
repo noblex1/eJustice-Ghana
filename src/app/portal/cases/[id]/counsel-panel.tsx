@@ -7,6 +7,8 @@ import {
   disengageCounselStateAction,
 } from "@/app/actions/counsel-actions";
 
+type Feedback = { ok?: boolean; error?: string; message?: string };
+
 /** Counsel representation controls on a case party (Tier 2 #3).
  *  - No representation yet: the party identifies a lawyer by Ghana Bar
  *    enrolment number or platform email and invites them.
@@ -23,8 +25,14 @@ export function CounselPanel({
   repLawyerStatus?: "invited" | "active" | "declined";
   counselName?: string;
 }) {
-  const [inviteState, inviteAction, inviting] = useActionState(inviteCounselStateAction, {});
-  const [endState, endAction, ending] = useActionState(disengageCounselStateAction, {});
+  const [inviteState, inviteAction, inviting] = useActionState<Feedback, FormData>(
+    inviteCounselStateAction,
+    {},
+  );
+  const [endState, endAction, ending] = useActionState<Feedback, FormData>(
+    disengageCounselStateAction,
+    {},
+  );
 
   if (repLawyerStatus === "active" && counselName) {
     return (

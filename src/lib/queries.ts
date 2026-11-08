@@ -152,6 +152,12 @@ export const listPendingCounselInvites = cache((user: Profile) => {
     });
 });
 
+/** Name lookup for engaged counsel display (server-rendered case view). */
+export const getProfileById = cache((id: string): Profile | null => {
+  const db = getDB();
+  return db.profiles.find((p) => p.id === id) ?? null;
+});
+
 /* -------------------------------------------------------------------- */
 /* Judgments library (Tier 3 #6).                                       */
 

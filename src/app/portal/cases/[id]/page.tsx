@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireActiveUser } from "@/lib/auth";
-import { getCaseView } from "@/lib/queries";
 import { fmtDate, fmtDateTime, fmtAmount } from "@/lib/format";
 import { BackLink } from "@/components/ui/empty";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -15,7 +14,21 @@ import { ReferralPanel, type CourtOption } from "./referral-panel";
 import { DocPanel } from "./doc-panel";
 import { HearingPanel } from "./hearing-panel";
 import { NotePanel } from "./note-panel";
-import { listCourts } from "@/lib/queries";
+import { CounselPanel } from "./counsel-panel";
+import { acknowledgeServiceVoidAction, servePartyVoidAction } from "@/app/actions/serve-actions";
+import { getCaseView, listCourts, getProfileById } from "@/lib/queries";
+
+/* Service-of-process method options (mirrors serve-actions.ts). */
+const SERVICE_METHOD_OPTIONS = [
+  ["personal", "Personal delivery"],
+  ["post", "Registered post"],
+  ["electronic", "Electronic (via portal)"],
+  ["substituted", "Substituted service"],
+] as const;
+
+const SERVICE_METHOD_LABELS: Record<string, string> = Object.fromEntries(
+  SERVICE_METHOD_OPTIONS.map(([value, label]) => [value, label]),
+);
 
 export default async function CaseWorkspacePage({
   params,
@@ -34,6 +47,13 @@ export default async function CaseWorkspacePage({
   const ctx = { caseId: kase.id };
   const isPartyWhoFiled = kase.filedById === user.id;
   const isStaff = user.role === "registrar" || user.role === "judge" || user.role === "admin";
+  const canServe = user.role === "registrar" || user.role === "admin";
+  const counselNames = new Map(
+    kase.parties
+      .map((p) => p.repLawyerId)
+      .filter((v): v is string => Boolean(v))
+      .map((lawyerId) => [lawyerId, getProfileById(lawyerId)?.fullName ?? "Counsel"] as const),
+  );
   // Consultable list for referral targets (workflow courts).
   const courts: CourtOption[] = (await listCourts()).map((c) => ({
     id: c.id,
@@ -131,20 +151,104 @@ export default async function CaseWorkspacePage({
                     Parties
                   </h3>
                   <ul className="mt-3 flex flex-col gap-3">
-                    {kase.parties.map((p, i) => (
-                      <li key={i} className="rounded-md border border-line bg-paper px-4 py-3">
-                        <p className="text-[15px] font-medium text-ink">
-                          {p.fullName}{" "}
-                          <Badge tone={p.role === "claimant" ? "ink" : "gold"} className="ml-1">
-                            {p.role}
-                          </Badge>
-                        </p>
-                        <p className="mt-1 text-[13px] text-muted">
-                          {p.address}
-                          {p.isRegistered ? " · registered user" : " · unregistered party"}
-                        </p>
-                      </li>
-                    ))}
+                    {kase.parties.map((p, i) => {
+                      const awaitingAck = p.isRegistered && p.userId === user.id && p.servedAt && !p.acknowledgedAt;
+                      const canManageThisParty =
+                        canServe || (p.isRegistered && p.userId === user.id);
+                      return (
+                        <li key={i} className="rounded-md border border-line bg-paper px-4 py-3">
+                          <p className="text-[15px] font-medium text-ink">
+                            {p.fullName}{" "}
+                            <Badge tone={p.role === "claimant" ? "ink" : "gold"} className="ml-1">
+                              {p.role}
+                            </Badge>
+                            {p.servedAt ? (
+                              <Badge tone="success" className="ml-1">
+                                Served · {SERVICE_METHOD_LABELS[p.serviceMethod ?? "personal"]}
+                              </Badge>
+                            ) : (
+                              <Badge tone="warning" className="ml-1">
+                                Unserved
+                              </Badge>
+                            )}
+                            {p.acknowledgedAt && (
+                              <Badge tone="neutral" className="ml-1">
+                                Acknowledged
+                              </Badge>
+                            )}
+                          </p>
+                          <p className="mt-1 text-[13px] text-muted">
+                            {p.address}
+                            {p.isRegistered ? " · registered user" : " · unregistered party"}
+                            {p.servedAt ? ` · served ${fmtDate(p.servedAt)}` : ""}
+                          </p>
+
+                          {/* Service of process (Tier 3 #7) */}
+                          {canServe && !p.servedAt && (
+                            <form
+                              action={servePartyVoidAction}
+                              className="mt-2 flex flex-wrap items-center gap-2"
+                            >
+                              <input type="hidden" name="caseId" value={kase.id} />
+                              <input type="hidden" name="partyIndex" value={i} />
+                              <select
+                                name="method"
+                                defaultValue="personal"
+                                aria-label={`Service method for ${p.fullName}`}
+                                className="h-9 rounded-md border border-line bg-white px-2 text-[13px]"
+                              >
+                                {SERVICE_METHOD_OPTIONS.map(([value, label]) => (
+                                  <option key={value} value={value}>
+                                    {label}
+                                  </option>
+                                ))}
+                              </select>
+                              <input
+                                name="note"
+                                placeholder="Note (optional)"
+                                className="h-9 w-44 rounded-md border border-line bg-white px-3 text-[13px] placeholder:text-muted/70"
+                              />
+                              <button
+                                type="submit"
+                                className="rounded-md bg-ink px-3.5 py-1.5 text-[12px] font-medium text-white hover:bg-ink-raise"
+                              >
+                                Mark served
+                              </button>
+                            </form>
+                          )}
+                          {awaitingAck && (
+                            <form action={acknowledgeServiceVoidAction} className="mt-2">
+                              <input type="hidden" name="caseId" value={kase.id} />
+                              <button
+                                type="submit"
+                                className="rounded-md border border-gold/50 bg-gold/10 px-3 py-1.5 text-[12px] font-medium text-[#8a6d33] hover:bg-gold/20"
+                              >
+                                Acknowledge receipt of case papers
+                              </button>
+                            </form>
+                          )}
+
+                          {/* Counsel representation (Tier 2 #3) */}
+                          {canManageThisParty && (
+                            <CounselPanel
+                              caseId={kase.id}
+                              partyIndex={i}
+                              repLawyerStatus={p.repLawyerStatus}
+                              counselName={
+                                p.repLawyerId
+                                  ? counselNames.get(p.repLawyerId)
+                                  : undefined
+                              }
+                            />
+                          )}
+                          {!canManageThisParty && p.repLawyerStatus === "active" && p.repLawyerId && (
+                            <p className="mt-2 text-[13px] text-muted">
+                              Counsel for this party: {counselNames.get(p.repLawyerId)}
+                            </p>
+                          )}
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </CardBody>

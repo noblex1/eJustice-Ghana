@@ -206,3 +206,10 @@ export async function respondCounselStateAction(_prev: ActionState, formData: Fo
 export async function respondCounselVoidAction(formData: FormData): Promise<void> {
   await respondCounselAction(formData);
 }
+
+export async function disengageCounselStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return disengageCounselAction(formData);
+}

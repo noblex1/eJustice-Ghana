@@ -18,12 +18,22 @@ const UPLOADS_DIR = path.join(DATA_DIR, "uploads");
 function load(): DemoDB {
   try {
     const raw = fs.readFileSync(DB_FILE, "utf8");
-    return JSON.parse(raw) as DemoDB;
+    return migrate(JSON.parse(raw) as DemoDB);
   } catch {
     const seed = buildSeed();
     save(seed);
     return seed;
   }
+}
+
+/**
+ * Repairs an older persisted store by adding collections introduced by
+ * newer feature work (judgments library etc.). Without this the file
+ * load succeeds and the page then crashes on the missing array.
+ */
+function migrate(db: DemoDB): DemoDB {
+  if (typeof db.judgments === "undefined") db.judgments = buildSeed().judgments;
+  return db;
 }
 
 function save(db: DemoDB) {

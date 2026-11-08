@@ -1,6 +1,5 @@
 import { requireRole } from "@/lib/auth";
-import { listAllJudgments } from "@/lib/queries";
-import { listCourts } from "@/lib/queries/directories";
+import { listAllJudgments, listCourts } from "@/lib/queries";
 import { PageHeader, SectionHeading } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +16,7 @@ export const metadata = { title: "Judgments registry" };
 export default async function AdminJudgmentsPage() {
   await requireRole("admin");
   const judgments = listAllJudgments();
-  const courtOptions = (await listCourts()).map((c) => ({ id: c.id, name: c.name }));
+  const courtOptions = listCourts().map((c) => ({ id: c.id, name: c.name }));
 
   return (
     <>
