@@ -1,4 +1,5 @@
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
+import { getDB } from "@/lib/demo/store";
 import { listCourts } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { ROLE_LABELS } from "@/lib/constants";
@@ -6,12 +7,18 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ProfileForm } from "./profile-form";
+import { PasswordForm } from "./password-form";
 
 export const metadata = { title: "Profile" };
 
 export default async function ProfilePage() {
-  const user = await requireUser();
-  const courts = await listCourts();
+  const user = await requireActiveUser();
+  const [courts, listing] = await Promise.all([
+    listCourts(),
+    Promise.resolve(
+      getDB().lawyers.find((l) => l.userId === user.id) ?? null,
+    ),
+  ]);
   const court = courts.find((c) => c.id === user.courtId);
 
   return (
@@ -54,7 +61,16 @@ export default async function ProfilePage() {
             <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
               Contact details
             </h2>
-            <ProfileForm user={{ fullName: user.fullName, phone: user.phone }} />
+            <ProfileForm user={user} listing={listing} />
+          </CardBody>
+        </Card>
+
+        <Card>
+          <CardBody>
+            <h2 className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
+              Password
+            </h2>
+            <PasswordForm />
           </CardBody>
         </Card>
       </div>

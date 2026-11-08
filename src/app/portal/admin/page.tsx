@@ -6,7 +6,7 @@ import {
   listUpcomingHearingsScoped,
 } from "@/lib/queries";
 import { fmtDate, fmtDateTime } from "@/lib/format";
-import { STATUS_LABELS, HEARING_TYPE_LABELS } from "@/lib/constants";
+import { STATUS_LABELS, HEARING_TYPE_LABELS, ROLE_LABELS } from "@/lib/constants";
 import type { CaseStatus } from "@/lib/types";
 import { PageHeader, SectionHeading } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
@@ -41,6 +41,10 @@ export default async function AdminOverviewPage() {
           ["Awaiting review", metrics.awaitingReview],
           ["Upcoming hearings", metrics.upcomingHearings],
           ["Pending invitations", metrics.pendingInvitations],
+          ["Accounts", metrics.accounts],
+          ["Directory: pending", metrics.pendingLawyerListings],
+          ["Directory: verified", metrics.verifiedLawyerListings],
+          ["Lawyer accounts", metrics.accountsByRole.lawyer],
         ].map(([label, value]) => (
           <Card key={String(label)}>
             <CardBody>
@@ -54,6 +58,21 @@ export default async function AdminOverviewPage() {
       </dl>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+        {/* Accounts by role */}
+        <section>
+          <SectionHeading title="Accounts by role" />
+          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-white">
+            {Object.entries(ROLE_LABELS).map(([role, label]) => (
+              <li key={role} className="flex items-center justify-between gap-3 px-5 py-3">
+                <span className="text-[14px] text-ink">{label}</span>
+                <span className="font-display text-lg text-ink">
+                  {metrics.accountsByRole[role as keyof typeof metrics.accountsByRole]}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Filings by status */}
         <section>
           <SectionHeading title="Filings by status" />

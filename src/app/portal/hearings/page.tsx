@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { listUpcomingHearingsForUser } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
 import { HEARING_TYPE_LABELS } from "@/lib/constants";
@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata = { title: "Hearings" };
 
 export default async function PortalHearingsPage() {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const hearings = await listUpcomingHearingsForUser(user);
 
   return (

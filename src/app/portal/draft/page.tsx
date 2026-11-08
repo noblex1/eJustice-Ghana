@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Plus, FileText, Search, Filter } from "lucide-react";
 import { getUserDrafts, getTemplateCategories } from "@/lib/queries/draft";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { EmptyState } from "@/components/ui/empty";
 
 export const metadata = { title: "eJustice Draft - Document Drafting" };
@@ -15,7 +15,7 @@ export default async function DraftPage({
     search?: string;
   }>;
 }) {
-  const user = await requireUser();
+  const user = await requireActiveUser();
 
   const params = await searchParams;
   const { status, type, search } = params;

@@ -66,6 +66,7 @@ export function AppShell({
   adminItems,
   unread,
   signOut,
+  banner,
   children,
 }: {
   user: { fullName: string; role: string };
@@ -73,6 +74,8 @@ export function AppShell({
   adminItems?: NavItem[];
   unread: number;
   signOut: React.ReactNode;
+  /** Full-width banner above the content (e.g. forced password change). */
+  banner?: { tone: "warn"; text: string };
   children: React.ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -157,6 +160,11 @@ export function AppShell({
 
         {/* Content */}
         <main id="main-content" className="min-w-0 flex-1 bg-paper px-4 py-8 md:px-10 md:py-10">
+          {banner && banner.tone === "warn" && (
+            <div role="alert" className="mx-auto mb-6 max-w-4xl rounded-lg border border-gold/50 bg-gold/15 px-4 py-3 text-[13.5px] font-medium text-ink">
+              {banner.text}
+            </div>
+          )}
           <div className="mx-auto max-w-4xl">{children}</div>
         </main>
       </div>

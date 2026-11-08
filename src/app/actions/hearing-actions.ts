@@ -42,6 +42,56 @@ export async function scheduleHearingAction(formData: FormData): Promise<ActionS
     if (kase.status !== "accepted") {
       return { error: "Hearings can only be scheduled for accepted cases." };
     }
+
+    /* Scheduling deconfliction — a hearing must not overlap on:
+     *   (a) the court itself (courtroom capacity per location),
+     *   (b) the assigned judge's calendar,
+     *   (c) any already-scheduled party in another matter.        */
+    const start = new Date(data.startsAt).getTime();
+    const end = start + data.durationMinutes * 60_000;
+    const active = db.hearings.filter(
+      (h) => h.status === "scheduled" || h.status === "rescheduled",
+    );
+    const overlaps = (o: { startsAt: string; durationMinutes: number }): boolean => {
+      const os = new Date(o.startsAt).getTime();
+      const oe = os + o.durationMinutes * 60_000;
+      return os < end && start < oe;
+    };
+    const fmt = (id: string) => db.cases.find((c) => c.id === id)?.reference ?? id;
+
+    const courtClash = active.filter(
+      (h) => h.courtId === kase.courtId && h.location.toLowerCase() === data.location.trim().toLowerCase() && overlaps(h),
+    );
+    if (courtClash.length > 0) {
+      return {
+        error: `Courtroom clash: "${data.location}" is already in use at that time (${courtClash.map((h) => fmt(h.caseId)).join(", ")}). Pick another seat or slot.`,
+      };
+    }
+
+    const judge = db.profiles.find((p) => p.id === kase.assignedJudgeId);
+    const judgeClash = active
+      .filter((h) => {
+        const jcase = db.cases.find((c) => c.id === h.caseId);
+        return jcase?.assignedJudgeId === kase.assignedJudgeId && overlaps(h);
+      });
+    if (judge && judgeClash.length > 0) {
+      return {
+        error: `${judge.fullName} is already scheduled then (${judgeClash.map((h) => fmt(h.caseId)).join(", ")}). Choose another time.`,
+      };
+    }
+
+    const partyIds = kase.parties.filter((p) => p.isRegistered).map((p) => p.userId);
+    const partyClash = active.filter((h) => {
+      if (!overlaps(h)) return false;
+      const hcase = db.cases.find((c) => c.id === h.caseId);
+      return hcase?.parties.some((p) => p.isRegistered && partyIds.includes(p.userId));
+    });
+    if (partyClash.length > 0) {
+      return {
+        error: `A party in this matter is already in a hearing at that time (${partyClash.map((h) => fmt(h.caseId)).join(", ")}).`,
+      };
+    }
+
     const now = new Date().toISOString();
     const id = `h-${crypto.randomUUID().slice(0, 10)}`;
     db.hearings.push({
@@ -125,7 +175,29 @@ export async function updateHearingAction(formData: FormData): Promise<ActionSta
       if (!startsAt || Number.isNaN(new Date(startsAt).getTime()) || new Date(startsAt).getTime() <= Date.now()) {
         return { error: "Enter a future date and time to reschedule." };
       }
-      hearing.startsAt = new Date(startsAt).toISOString();
+      const newStart = new Date(startsAt).toISOString();
+      const newStartMs = new Date(newStart).getTime();
+      const newEnd = newStartMs + hearing.durationMinutes * 60_000;
+      const overlaps = (o: { startsAt: string; durationMinutes: number }): boolean => {
+        const os = new Date(o.startsAt).getTime();
+        const oe = os + o.durationMinutes * 60_000;
+        return os < newEnd && newStartMs < oe;
+      };
+      const clash = db.hearings.filter(
+        (h) =>
+          h.id !== hearing.id &&
+          (h.status === "scheduled" || h.status === "rescheduled") &&
+          h.courtId === hearing.courtId &&
+          h.location.toLowerCase() === hearing.location.trim().toLowerCase() &&
+          overlaps(h),
+      );
+      if (clash.length > 0) {
+        const refs = clash
+          .map((h) => db.cases.find((c) => c.id === h.caseId)?.reference ?? h.caseId)
+          .join(", ");
+        return { error: `Courtroom clash: "${hearing.location}" is in use then (${refs}).` };
+      }
+      hearing.startsAt = newStart;
       detail = `Hearing rescheduled to ${formatWhen(hearing.startsAt)}.`;
       hearing.status = "rescheduled";
     } else {

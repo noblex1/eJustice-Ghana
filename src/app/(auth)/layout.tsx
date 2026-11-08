@@ -12,7 +12,7 @@ export default async function AuthLayout({
   return (
     <>
       <SiteHeader signedIn={!!user} />
-      <main id="main-content" className="relative flex min-h-[calc(100vh-56px)] flex-1">
+      <main id="main-content" className="relative flex min-h-svh flex-1 flex-col">
         {/* Background Image */}
         <div className="absolute inset-0 z-0">
           <Image
@@ -25,8 +25,10 @@ export default async function AuthLayout({
           />
         </div>
 
-        {/* Content - Perfectly Centered */}
-        <div className="relative z-10 flex w-full items-center justify-center px-5 py-12 md:px-8">
+        {/* Content — vertically centred in the space below the overlay header.
+            The header floats (absolute/fixed), so top padding—not a shorter
+            min-height—reserves its space. Header height ≈ 80px (12 + 56 + 12). */}
+        <div className="relative z-10 flex w-full flex-1 items-center justify-center px-5 pb-10 pt-[92px] md:px-8 md:pt-[100px]">
           <div className="w-full max-w-lg">{children}</div>
         </div>
       </main>

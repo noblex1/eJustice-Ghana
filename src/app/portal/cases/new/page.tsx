@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { listCourts } from "@/lib/queries";
 import { PageHeader } from "@/components/ui/page-header";
 import { FilingWizard } from "./filing-wizard";
@@ -7,7 +7,7 @@ import { FilingWizard } from "./filing-wizard";
 export const metadata = { title: "File a claim" };
 
 export default async function NewCasePage() {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   // Filing is for parties and representing lawyers — officials file offline.
   if (user.role !== "party" && user.role !== "lawyer") {
     redirect("/portal?denied=1");

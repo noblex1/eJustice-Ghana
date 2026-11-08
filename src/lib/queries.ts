@@ -129,12 +129,27 @@ export const listCasesForUser = cache((user: Profile): CaseRecord[] => {
   const mine = db.cases.filter((k) => {
     if (k.filedById === user.id) return true;
     if (k.parties.some((p) => p.userId === user.id)) return true;
+    // Cases the lawyer is engaged on as confirmed (or invited) counsel.
+    if (user.role === "lawyer" && k.parties.some((p) => p.repLawyerId === user.id)) return true;
     if (user.role === "registrar" || user.role === "judge")
       return k.courtId === user.courtId;
     if (user.role === "admin") return true;
     return false;
   });
   return mine.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+});
+
+/** Counsel engagements pending the lawyer's response. */
+export const listPendingCounselInvites = cache((user: Profile) => {
+  const db = getDB();
+  return db.cases
+    .filter((k) =>
+      k.parties.some((p) => p.repLawyerId === user.id && p.repLawyerStatus === "invited"),
+    )
+    .map((k) => {
+      const inviting = k.parties.find((p) => p.repLawyerId === user.id);
+      return { kase: k, party: inviting! };
+    });
 });
 
 export interface CaseView {
@@ -234,6 +249,34 @@ export const listUpcomingHearingsScoped = cache((limit = 6) => {
     }));
 });
 
+/* ------------------------------------------------------------------ */
+/* Judge workbench ---------------------------------------------------- */
+
+/** Cases assigned to a judge by their scope of work. */
+export const listAssignedCases = cache((judgeId: string) =>
+  getDB()
+    .cases.filter((c) => c.assignedJudgeId === judgeId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+);
+
+/** Upcoming hearings on cases assigned to a judge. */
+export const listAssignedHearings = cache((judgeId: string) => {
+  const db = getDB();
+  const now = new Date().toISOString();
+  return db.hearings
+    .filter((h) => {
+      if (h.startsAt < now) return false;
+      const kase = db.cases.find((c) => c.id === h.caseId);
+      return kase?.assignedJudgeId === judgeId;
+    })
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+    .map((hearing) => ({
+      hearing,
+      kase: db.cases.find((c) => c.id === hearing.caseId)!,
+      court: db.courts.find((c) => c.id === hearing.courtId),
+    }));
+});
+
 export const listProfiles = cache((): Profile[] =>
   getDB()
     .profiles.map(({ passwordHash: _ph, ...p }) => {
@@ -264,6 +307,18 @@ export const adminMetrics = cache(() => {
     ).length,
     pendingInvitations: db.invitations.filter((i) => i.status === "pending").length,
     accounts: db.profiles.length,
+    accountsByRole: {
+      party: db.profiles.filter((p) => p.role === "party").length,
+      lawyer: db.profiles.filter((p) => p.role === "lawyer").length,
+      judge: db.profiles.filter((p) => p.role === "judge").length,
+      registrar: db.profiles.filter((p) => p.role === "registrar").length,
+      admin: db.profiles.filter((p) => p.role === "admin").length,
+    },
+    /** Lawyer directory verification queue. */
+    pendingLawyerListings: db.lawyers.filter((l) => l.verification === "pending").length,
+    verifiedLawyerListings: db.lawyers.filter(
+      (l) => l.verification === "verified" || l.verification === undefined,
+    ).length,
   };
 });
 

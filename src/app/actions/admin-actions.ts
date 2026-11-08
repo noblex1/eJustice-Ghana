@@ -11,12 +11,24 @@ import { requireUser } from "@/lib/auth";
 import { withDB } from "@/lib/demo/store";
 import { PermissionError, canManageCourts, canManagePublicContent, canManageUsers } from "@/lib/permissions";
 import { writeAudit, notify } from "@/lib/audit";
+import { sendInvitationEmail } from "@/lib/email";
+import { hash } from "@/lib/demo/seed";
 import type { ActionState } from "@/lib/action-state";
 
 function errorsOf(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) out[issue.path.join(".")] = issue.message;
   return out;
+}
+
+/** Temporary password format: EJ-xxxx-xxxx (readable over the phone). */
+function generateTempPassword(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const pick = (n: number): string =>
+    Array.from(crypto.getRandomValues(new Uint32Array(n)))
+      .map((v) => alphabet[v % alphabet.length])
+      .join("");
+  return `EJ-${pick(4)}-${pick(4)}`;
 }
 
 /* Invitations ------------------------------------------------------- */
@@ -41,15 +53,36 @@ export async function createInvitationAction(formData: FormData): Promise<Action
     if (db.invitations.some((i) => i.email.toLowerCase() === parsed.data.email.toLowerCase() && i.status === "pending")) {
       return { error: "A pending invitation already exists for this email." };
     }
-    db.invitations.push({
+
+    // The account is created at invitation time with a temporary password
+    // — the recipient changes it on first sign-in (mustChangePassword).
+    const tempPassword = generateTempPassword();
+    const now = new Date().toISOString();
+    const token = crypto.randomUUID().replace(/-/g, "");
+    const userId = `u-${crypto.randomUUID().slice(0, 8)}`;
+    db.profiles.push({
+      id: userId,
+      email: parsed.data.email.toLowerCase(),
+      fullName: "New official account (name pending first sign-in)",
+      role: parsed.data.role,
+      courtId: parsed.data.courtId,
+      status: "active",
+      createdAt: now,
+      passwordHash: hash(tempPassword),
+      mustChangePassword: true,
+    });
+    const invitation = {
       id: `i-${crypto.randomUUID().slice(0, 10)}`,
       email: parsed.data.email.toLowerCase(),
       role: parsed.data.role,
       courtId: parsed.data.courtId,
-      status: "pending",
+      status: "pending" as const,
       invitedBy: user.id,
-      invitedAt: new Date().toISOString(),
-    });
+      invitedAt: now,
+      token,
+      tempPassword, // demo-mode only: keeps the credentials displayable
+    };
+    db.invitations.push(invitation);
     writeAudit({
       actorId: user.id,
       actorLabel: user.fullName,
@@ -58,9 +91,38 @@ export async function createInvitationAction(formData: FormData): Promise<Action
       targetId: parsed.data.email,
       detail: `Role: ${parsed.data.role}`,
     });
+
+    // Delivery: Brevo when configured, labelled local outbox otherwise.
+    const courtName = db.courts.find((c) => c.id === invitation.courtId)?.name;
+    void (async () => {
+      try {
+        await sendInvitationEmail({
+          to: invitation.email,
+          fullName: "New official account",
+          role: invitation.role,
+          courtName,
+          tempPassword,
+          acceptUrl: `${siteBaseUrl()}/accept-invite/${token}`,
+        });
+      } catch (err) {
+        console.error("[email] invitation send failed:", err);
+      }
+    })();
+
     revalidatePath("/portal/admin/invitations");
-    return { ok: true };
+    revalidatePath("/portal/admin/users");
+    return { ok: true, message: `Invitation created. Temporary password: ${tempPassword} — ${emailDeliveryNote()}` };
   });
+}
+
+function siteBaseUrl(): string {
+  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+}
+
+function emailDeliveryNote(): string {
+  return process.env.BREVO_API_KEY
+    ? "The credentials were emailed via Brevo."
+    : "Brevo is not configured — the credentials were written to .data/outbox.json (demo mode).";
 }
 
 export async function revokeInvitationAction(formData: FormData): Promise<ActionState> {
@@ -209,6 +271,79 @@ export async function saveResourceAction(formData: FormData): Promise<ActionStat
     revalidatePath("/resources");
     return { ok: true };
   });
+}
+
+/* Lawyer directory verification -------------------------------------- */
+
+/** Approves (or re-pends) a lawyer's public directory listing. */
+export async function setLawyerVerificationAction(formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!canManageUsers(user)) throw new PermissionError();
+  const id = String(formData.get("id") ?? "");
+  const verify = String(formData.get("verify") ?? "");
+  if (!["verified", "pending"].includes(verify)) {
+    return { error: "Choose a verification status." };
+  }
+  return withDB((db) => {
+    const listing = db.lawyers.find((l) => l.id === id);
+    if (!listing) return { error: "Directory listing not found." };
+    listing.verification = verify as "pending" | "verified";
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: verify === "verified" ? "lawyer.verified" : "lawyer.unverified",
+      targetType: "lawyer_listing",
+      targetId: listing.id,
+      detail: `${listing.fullName} — bar no. ${listing.ghanaBarNumber ?? "not provided"}`,
+    });
+    if (listing.userId) {
+      const linked = db.profiles.find((p) => p.id === listing.userId);
+      notify(
+        listing.userId,
+        verify === "verified" ? "Directory listing verified" : "Directory listing returned for review",
+        verify === "verified"
+          ? "Your public listing in the national Lawyers directory is now live."
+          : "Your directory listing needs attention from the registry before it can appear publicly.",
+        "/portal/profile",
+      );
+      if (linked) revalidatePath("/portal/profile");
+    }
+    revalidatePath("/portal/admin/directory");
+    revalidatePath("/lawyers");
+    return { ok: true, message: verify === "verified" ? "Listing verified and published." : "Listing moved back to pending." };
+  });
+}
+
+/** Server-actions usable directly as form `action` (must return void). */
+export async function setLawyerVerificationVoidAction(formData: FormData): Promise<void> {
+  await setLawyerVerificationAction(formData);
+}
+
+/** Admin-side removal of a linked listing that turns out to be invalid. */
+export async function deleteLawyerListingAction(formData: FormData): Promise<ActionState> {
+  const user = await requireUser();
+  if (!canManageUsers(user)) throw new PermissionError();
+  const id = String(formData.get("id") ?? "");
+  return withDB((db) => {
+    const index = db.lawyers.findIndex((l) => l.id === id);
+    if (index < 0) return { error: "Directory listing not found." };
+    const [removed] = db.lawyers.splice(index, 1);
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "lawyer.listing_removed",
+      targetType: "lawyer_listing",
+      targetId: id,
+      detail: removed.fullName,
+    });
+    revalidatePath("/portal/admin/directory");
+    revalidatePath("/lawyers");
+    return { ok: true, message: "Listing removed." };
+  });
+}
+
+export async function deleteLawyerListingVoidAction(formData: FormData): Promise<void> {
+  await deleteLawyerListingAction(formData);
 }
 
 /* State-aware forms (useActionState) --------------------------------- */

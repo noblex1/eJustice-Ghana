@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import {
@@ -20,7 +20,7 @@ export const metadata = { title: "Chief Justice Dashboard" };
 export const revalidate = 30;
 
 export default async function ChiefJusticeDashboard() {
-  const user = await requireUser();
+  const user = await requireActiveUser();
 
   // Only Chief Justice/Admin can access
   if (user.role !== "admin") {

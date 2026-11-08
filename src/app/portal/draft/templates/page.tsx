@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, FileText, Scale, Building2, Mail, FileSignature, Gavel } from "lucide-react";
 import { getDocumentTemplates, getTemplateCategories, getCourtTypesForDraft } from "@/lib/queries/draft";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { EmptyState } from "@/components/ui/empty";
 
 export const metadata = { title: "Document Templates - eJustice Draft" };
@@ -24,7 +24,7 @@ export default async function TemplatesPage({
     search?: string;
   }>;
 }) {
-  const user = await requireUser();
+  const user = await requireActiveUser();
 
   const params = await searchParams;
   const { category, court_type, search } = params;

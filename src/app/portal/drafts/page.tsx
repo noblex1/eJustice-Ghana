@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { listDraftsForUser } from "@/lib/queries";
 import { DRAFT_TEMPLATES, getDraftTemplate } from "@/lib/drafting-templates";
 import { fmtDate } from "@/lib/format";
@@ -17,7 +17,7 @@ export default async function DraftsPage({
 }: {
   searchParams: Promise<{ id?: string; template?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const { id, template } = await searchParams;
   const drafts = listDraftsForUser(user.id);
 

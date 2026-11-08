@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import {
   listCasesForUser,
   listUpcomingHearingsForUser,
@@ -19,7 +19,7 @@ export default async function PortalDashboard({
 }: {
   searchParams: Promise<{ denied?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const { denied } = await searchParams;
   const cases = await listCasesForUser(user);
   const hearings = await listUpcomingHearingsForUser(user);

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { getCaseView } from "@/lib/queries";
 import { fmtDate, fmtDateTime, fmtAmount } from "@/lib/format";
 import { BackLink } from "@/components/ui/empty";
@@ -24,7 +24,7 @@ export default async function CaseWorkspacePage({
   params: Promise<{ id: string }>;
   searchParams: Promise<{ tab?: string; reviewed?: string }>;
 }) {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const { id } = await params;
   const { tab = "overview", reviewed } = await searchParams;
   const view = await getCaseView(user, id);

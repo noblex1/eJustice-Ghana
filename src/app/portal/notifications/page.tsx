@@ -1,4 +1,4 @@
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { listNotifications } from "@/lib/queries";
 import { fmtShortDateTime } from "@/lib/format";
 import { markAllReadVoidAction } from "@/app/actions/notification-actions";
@@ -10,7 +10,7 @@ import Link from "next/link";
 export const metadata = { title: "Notifications" };
 
 export default async function NotificationsPage() {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const notifications = await listNotifications(user.id);
   const unread = notifications.filter((n) => !n.readAt).length;
 

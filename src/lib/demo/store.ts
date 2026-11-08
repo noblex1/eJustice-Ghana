@@ -31,17 +31,33 @@ function save(db: DemoDB) {
   fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), "utf8");
 }
 
-/** Runs a set of mutations atomically (single process demo semantics). */
+/**
+ * Tracks the in-flight transaction so nested `withDB` calls (e.g.
+ * `writeAudit` invoked inside an admin action) share the same object and
+ * do not clobber each other's writes when they save.
+ */
+let inFlight: DemoDB | null = null;
+
+/** Runs a set of mutations atomically (single process demo semantics).
+ *  Nested calls join the outer transaction instead of re-reading the
+ *  file, so an inner save can never be over written by the outer one. */
 export function withDB<T>(fn: (db: DemoDB) => T): T {
+  if (inFlight) return fn(inFlight);
   const db = load();
-  const result = fn(db);
-  save(db);
-  return result;
+  inFlight = db;
+  try {
+    const result = fn(db);
+    save(db);
+    return result;
+  } finally {
+    inFlight = null;
+  }
 }
 
-/** Read-only access. */
+/** Read-only access. While a transaction is in flight it returns that
+ *  transaction's view (read-your-writes within an action). */
 export function getDB(): DemoDB {
-  return load();
+  return inFlight ?? load();
 }
 
 export function uploadsDir(): string {

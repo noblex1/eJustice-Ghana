@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { Scale, Briefcase, Handshake, MessageSquare, TrendingUp, Clock } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { getUserConsultations } from "@/lib/queries/virtual-services";
 
 export const metadata = { title: "Virtual Legal Services - eJustice Ghana" };
 
 export default async function VirtualServicesPage() {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   
   const consultations = await getUserConsultations(user.id);
   const activeConsultations = consultations.filter((c: any) => 

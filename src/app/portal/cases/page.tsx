@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { listCasesForUser } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { STATUS_LABELS } from "@/lib/constants";
@@ -11,7 +11,7 @@ import { listCasesByStatus } from "@/lib/queries";
 export const metadata = { title: "Cases" };
 
 export default async function CasesPage() {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const isPartySide = user.role === "party" || user.role === "lawyer";
 
   // Staff see their court's full pipeline grouped by stage; parties see their own matters.

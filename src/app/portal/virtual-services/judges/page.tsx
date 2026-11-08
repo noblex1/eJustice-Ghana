@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft, Scale, Award, FileText } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requireActiveUser } from "@/lib/auth";
 import { getVirtualJudges, getCourtLevels, getSpecializations } from "@/lib/queries/virtual-services";
 import { EmptyState } from "@/components/ui/empty";
 
@@ -14,7 +14,7 @@ export default async function VirtualJudgesPage({
     specialization?: string;
   }>;
 }) {
-  const user = await requireUser();
+  const user = await requireActiveUser();
   const params = await searchParams;
   const { court_level, specialization } = params;
 

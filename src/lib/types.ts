@@ -67,6 +67,10 @@ export interface CaseParty {
   address: string;
   email?: string;
   phone?: string;
+  /** Counsel representation (user-directory integration): the lawyer
+   *  platform user acting for this party, with a confirm handshake. */
+  repLawyerId?: string;
+  repLawyerStatus?: "invited" | "active" | "declined";
 }
 
 export interface CaseRecord {
@@ -194,6 +198,15 @@ export interface Invitation {
   status: "pending" | "accepted" | "revoked";
   invitedBy: string;
   invitedAt: string;
+  /** One-time link token the email points at (/accept-invite/<token>). */
+  token?: string;
+  /**
+   * Demo-mode only: the temporary password is kept so the accept page and
+   * admin queue can display it locally. With Brevo configured it is
+   * delivered by email and never stored.
+   */
+  tempPassword?: string;
+  acceptedAt?: string;
 }
 
 export interface Profile {
@@ -206,6 +219,10 @@ export interface Profile {
   phone?: string;
   status: "active" | "suspended";
   createdAt: string;
+  /** Public profile photo (demo mode: compressed JPEG data URL ≤400 KB). */
+  photoUrl?: string;
+  /** Invited officials must replace their temporary password before use. */
+  mustChangePassword?: boolean;
 }
 
 /* ------------------------------------------------------------------ */
@@ -225,6 +242,8 @@ export type PracticeArea =
   | "Labour & employment"
   | "Alternative dispute resolution";
 
+export type LawyerVerification = "pending" | "verified";
+
 export interface LawyerListing {
   id: string;
   fullName: string;
@@ -237,6 +256,18 @@ export interface LawyerListing {
   email?: string;
   /** Year of admission to the bar (demo value). */
   calledYear?: number;
+  /** Ghana Bar Association enrolment number — the verification anchor. */
+  ghanaBarNumber?: string;
+  /** Directory record created from a platform signup links here. */
+  userId?: string;
+  /** Public profile photo (same value as the linked profile's photoUrl). */
+  photoUrl?: string;
+  /**
+   * Listings from lawyer signups start "pending" and are shown publicly
+   * only after a registrar/admin confirms the bar number. Seeded records
+   * from before this field existed are treated as verified (undefined).
+   */
+  verification?: LawyerVerification;
   note?: string;
   createdAt: string;
 }

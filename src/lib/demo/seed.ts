@@ -157,6 +157,7 @@ export function buildSeed(): DemoDB {
   const lawyers: LawyerListing[] = [
     {
       id: "lw-1",
+      userId: "u-lawyer",
       fullName: "Nana A. Abafo (Esq.) (demo)",
       practice: "Abafo & Partners (demo)",
       region: "Greater Accra",
@@ -165,6 +166,7 @@ export function buildSeed(): DemoDB {
       phone: "030 111 0011",
       email: "counsel.abafo@ejustice.demo",
       calledYear: 2009,
+      ghanaBarNumber: "BAR/2009/0112",
       note: "Registered portal user — can file and follow cases online.",
       createdAt: iso(200),
     },
@@ -219,6 +221,21 @@ export function buildSeed(): DemoDB {
       areas: ["Commercial", "Family"],
       calledYear: 2018,
       createdAt: iso(180),
+    },
+    {
+      id: "lw-7",
+      fullName: "T. Osei-Bonsu (Esq.) (demo)",
+      practice: "Osei-Bonsu Legal Consult (demo)",
+      region: "Ashanti",
+      town: "Kumasi",
+      areas: ["Criminal", "Labour & employment"],
+      phone: "032 111 0014",
+      calledYear: 2021,
+      ghanaBarNumber: "BAR/2021/0388",
+      // Signup-created listings arrive like this until an admin verifies
+      // the bar enrolment — shown here so the admin queue is exercisable.
+      verification: "pending",
+      createdAt: iso(6),
     },
   ];
 

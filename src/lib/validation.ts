@@ -9,20 +9,70 @@ const phone = z
   .trim()
   .regex(/^[0+][0-9 ()-]{6,20}$/, "Enter a valid phone number");
 
+const email = z.string().trim().email("Enter a valid email address");
+
 export const signInSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address"),
+  email,
   password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
-export const signUpSchema = z.object({
-  fullName: name,
-  email: z.string().trim().email("Enter a valid email address"),
-  phone: phone,
-  password: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .max(72),
-});
+const CALLED_YEAR_MAX = new Date().getFullYear();
+
+export const signUpSchema = z
+  .object({
+    fullName: name,
+    email,
+    phone: phone,
+    password: z
+      .string()
+      .min(8, "Password must be at least 8 characters")
+      .max(72),
+    /** Public self-selection is limited to citizens and practitioners. */
+    role: z.enum(["party", "lawyer"]).default("party"),
+    /** Lawyer professional section (required when role = lawyer). */
+    ghanaBarNumber: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9/()\-. ]{4,40}$/, "Enter the Bar enrolment number")
+      .optional()
+      .or(z.literal("")),
+    practice: z.string().trim().min(3, "Enter your firm or chambers name").max(160).optional().or(z.literal("")),
+    region: z.string().trim().min(1, "Choose a region") as z.ZodType<Region>,
+    town: z.string().trim().min(2, "Enter your town or city").max(120).optional().or(z.literal("")),
+    areas: z.array(z.string()).optional(),
+    calledYear: z.coerce.number().int().min(1950, "Enter a valid year").max(CALLED_YEAR_MAX, "Enter a valid year").optional(),
+    photoUrl: z.string().max(600_000).optional().or(z.literal("")),
+  })
+  .superRefine((data, ctx) => {
+    if (data.role !== "lawyer") return;
+    const requireField = (key: string, issue: string) => {
+      const value = (data as Record<string, unknown>)[key];
+      if (typeof value !== "string" || value.trim().length === 0) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: [key], message: issue });
+      }
+    };
+    requireField("ghanaBarNumber", "Enter your Ghana Bar enrolment number");
+    requireField("practice", "Enter your firm or chambers name");
+    requireField("town", "Enter your town or city");
+    if (!data.areas || data.areas.length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["areas"],
+        message: "Choose at least one practice area",
+      });
+    }
+  });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Enter your current password"),
+    newPassword: z.string().min(8, "Password must be at least 8 characters").max(72),
+    confirmPassword: z.string().min(1, "Repeat the new password"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "The passwords do not match",
+  });
 
 export const claimantSchema = z.object({
   fullName: name,
