@@ -44,6 +44,65 @@ lawyers, judges, registrars and administrators run civil filings end to end.
   audit log.
 - **Notifications** for case events; **profile & demo sign out**.
 
+### Services platform (v2 MVP) — filing assistance, payments & discovery
+- **Online case filing (`/case-filing` + `/portal/apply`)** — clients choose a
+  case type, complete the application (dynamic per-case-type questions), upload
+  the required documents and submit **online**; eJustice Ghana staff then
+  handle the actual court filing. No office visit required.
+- **Application lifecycle (staff-processed, distinct from a court case)** —
+  `Submitted → Under review → Awaiting additional information → Processing →
+  Submitted to court → Completed`, with staff rejection (reason mandatory) at
+  any point. The client tracking page (`/portal/applications`) clearly states
+  whether an application is still "with eJustice Ghana" or has been
+  **officially filed at court** (court name + court file reference).
+- **Staff dashboard (`/portal/staff`)** — application queue with stage /
+  payment filters; per-application workspace: client information, uploaded
+  documents (download), required-documents checklist, status updates,
+  information requests, rejection, court-filing recorder (court + file
+  reference), staff-only notes, receipts/acknowledgement uploads and
+  **delivery tracking** (pickup/courier/post/electronic with status).
+- **Payments — PayBay only (`/portal/payments`)** — every service payment
+  (case filing fees, featured lawyer listings, legal assistance charges) is
+  collected through **PayBay** (the organisation's own payment app;
+  `src/lib/paybay.ts`). Payers see the **statutory fee vs. service charge
+  breakdown** before paying; the system generates numbered receipts, links
+  transactions to applications and lets staff verify payments. Until
+  `PAYBAY_API_URL`/`PAYBAY_API_KEY` are set, checkout runs in a
+  clearly-labelled **sandbox** (no real charges).
+- **Case types & fees (admin: `/portal/admin/case-types`)** — configurable
+  case category, description, applicable court, statutory filing fee, service
+  charge, required documents and application questions. Seeded statutory fees
+  are **placeholders pending the official fee schedule**.
+- **In-app messaging (`/portal/messages`)** — conversations between clients
+  and eJustice staff (application / assistance / general contexts) and
+  between clients and lawyers, with unread counts, read receipts, close and
+  notification integration.
+- **Hearing schedules (staff: `/portal/staff/hearings`, public: `/hearings`)**
+  — staff publish upcoming hearings obtained from court registries (single
+  entry or **bulk CSV import**), with court, location, date/time, case
+  reference where authorised, status and — shown publicly — the **source and
+  last-updated date**.
+- **Lawyers** — free registration; professional profiles
+  (`/portal/lawyer/profile`: biography, practice areas, qualifications,
+  experience, contact) verified by administrators before public display;
+  **featured listings** (`/portal/lawyer/featured`) paid via PayBay with an
+  admin-managed promotion window (`/portal/admin/featured`).
+- **Find a lawyer & legal assistance** — public directory with filters and a
+  featured section; clients can message lawyers and submit **legal assistance
+  requests** (`/portal/assistance`) which staff review, match with a verified
+  lawyer and coordinate; the facilitation **service charge is
+  admin-configurable** and collected via PayBay.
+- **AI legal assistant** — floating assistant on public pages answering
+  questions about services, filing procedures, court processes, finding
+  lawyers and Ghanaian law generally, and producing clearly-labelled **draft**
+  documents (Statements of Claim/Defence, legal letters). It never presents
+  itself as a lawyer or issues decisions. Uses an LLM when
+  `OPENAI_API_KEY`/`ANTHROPIC_API_KEY` is set; otherwise a local
+  knowledge-base engine answers from the live service configuration.
+- **Administration (§12)** — staff accounts via invitations/role management,
+  case types & statutory fees, service charges, payments & receipts, featured
+  listings, assistance requests, hearing schedules, messaging oversight.
+
 ### Business rules (enforced server-side)
 - Filing lifecycle: `submitted → accepted | rejected | correction_requested`,
   corrections can be re-submitted, open cases can be closed.
@@ -85,12 +144,14 @@ The first request seeds the demo store (`.data/demo-db.json`) automatically.
 | Email | Role |
 | ----- | ---- |
 | `admin@ejustice.demo` | Administrator (everything) |
+| `staff.amankwah@ejustice.demo` | eJustice staff — case application processing |
+| `staff.owusu@ejustice.demo` | eJustice staff — case application processing |
 | `registrar.accra@ejustice.demo` | Registrar — High Court, Accra |
 | `registrar.kumasi@ejustice.demo` | Registrar — High Court, Kumasi |
 | `judge.tetteh@ejustice.demo` | Judge — High Court, Accra |
-| `counsel.abafo@ejustice.demo` | Lawyer — High Court, Accra |
-| `party.kwame@ejustice.demo` | Case party |
-| `party.efua@ejustice.demo` | Case party |
+| `counsel.abafo@ejustice.demo` | Lawyer — featured listing, profile & messaging |
+| `party.kwame@ejustice.demo` | Case party — sample applications + assistance request |
+| `party.efua@ejustice.demo` | Case party — sample application + conversation |
 
 Demo mode is for local testing only; public visitors can also self-register
 and receive a "case party" role.
@@ -105,6 +166,8 @@ production values become required when Supabase is connected:
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `DEMO_SESSION_SECRET` | HMAC secret for the demo session cookie (set it for anything non-local) |
+| `PAYBAY_API_URL` / `PAYBAY_API_KEY` | PayBay merchant API — the exclusive payment gateway. Unset = labelled sandbox checkout. |
+| `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | AI legal assistant (optional; local knowledge-base fallback otherwise) |
 
 ## 5. Testing
 
@@ -131,6 +194,10 @@ The intent for production:
 1. Create a Supabase project and apply `supabase/migrations/0001_schema.sql`
    (tables) and `0002_rls.sql` (row-level security mirroring the app's
    permission rules), optionally `supabase/seed_demo.sql` for demo rows.
+   The services platform (case applications, payments, messaging, hearing
+   schedules, assistance requests, case-type/fee config, `staff` role and
+   lawyer profile extensions) is covered by
+   `supabase/migrations/0010_services.sql`.
 2. Wire `@supabase/ssr` browser/server clients (package already installed).
 3. Replace the read layer (`src/lib/queries.ts`) and the write functions in
    `src/app/actions/*` with Supabase client calls; keep the same ActionState
@@ -174,9 +241,15 @@ Jurisdiction, Criminal, Land, Commercial, Financial & Economic Crime, Probate
   lawyer, judge or judgment data is loaded; those artefacts are labelled
   demo/prototype. The court directory is an exception: it is compiled from
   the official JSG publication (see *Court directory data source*).
-- **One case type** (civil debt recovery). Others need form schemas, fees and
-  an approved workflow.
-- **No fees/payments**, no e-signing, no SMS/WhatsApp notifications, no
+- **Statutory fees are placeholders** — the seeded filing fees and service
+  charges are for exercising the platform; the official court fee schedule
+  and final case categories must be configured by administrators before any
+  real filing (`/portal/admin/case-types`).
+- **PayBay runs in sandbox** until the merchant API credentials are set;
+  sandbox transactions are marked `PBY-SBX-…` and never charge anyone.
+- **Case types** are administrator-configurable (five seeded); filing
+  assistance currently covers civil service requests.
+- **No e-signing**, no SMS/WhatsApp notifications, no
   document OCR/scan pipeline.
 - **No official identity verification** — account creation is not proof of
   identity; the invitations flow for official roles is the bridge until an

@@ -1,4 +1,14 @@
-import type { CaseEventType, CaseStatus, Region } from "./types";
+import type {
+  ApplicationStage,
+  AssistanceStage,
+  CaseEventType,
+  CaseStatus,
+  ConversationContext,
+  PaymentPurpose,
+  PaymentStatus,
+  Region,
+  ScheduledHearingStatus,
+} from "./types";
 
 export const APP_NAME = "eJustice Ghana";
 export const APP_TAGLINE = "A Connected Justice System";
@@ -65,6 +75,7 @@ export const ROLE_LABELS: Record<string, string> = {
   lawyer: "Lawyer",
   judge: "Judge / Magistrate",
   registrar: "Registrar",
+  staff: "eJustice Staff",
   admin: "Administrator",
 };
 
@@ -78,3 +89,71 @@ export const MVP_CASE_TYPE_LABEL = "Civil claim — debt recovery";
 
 /** Demo accounts all share this placeholder password (demo mode only). */
 export const DEMO_PASSWORD = "demo1234";
+
+/* ------------------------------------------------------------------ */
+/* Services platform (v2 MVP) labels                                   */
+
+/** Client-facing application stages (§2). */
+export const APPLICATION_STAGE_LABELS: Record<ApplicationStage, string> = {
+  submitted: "Submitted",
+  under_review: "Under review",
+  awaiting_info: "Awaiting additional information",
+  processing: "Processing",
+  submitted_to_court: "Submitted to court",
+  completed: "Completed",
+  rejected: "Rejected",
+};
+
+export const ASSISTANCE_STAGE_LABELS: Record<AssistanceStage, string> = {
+  submitted: "Submitted",
+  under_review: "Under review",
+  lawyer_proposed: "Lawyer proposed",
+  in_progress: "In progress",
+  matched: "Matched with a lawyer",
+  completed: "Completed",
+  rejected: "Rejected",
+};
+
+export const PAYMENT_PURPOSE_LABELS: Record<PaymentPurpose, string> = {
+  case_filing: "Case filing service",
+  featured_lawyer: "Featured lawyer listing",
+  assistance: "Legal assistance service",
+};
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  pending: "Pending payment",
+  paid: "Paid",
+  failed: "Failed",
+  refunded: "Refunded",
+};
+
+export const CONVERSATION_CONTEXT_LABELS: Record<ConversationContext, string> = {
+  application: "Case application",
+  assistance: "Legal assistance",
+  lawyer: "Lawyer enquiry",
+  general: "General enquiry",
+};
+
+export const SCHEDULED_HEARING_STATUS_LABELS: Record<ScheduledHearingStatus, string> = {
+  scheduled: "Scheduled",
+  held: "Held",
+  postponed: "Postponed",
+  cancelled: "Cancelled",
+};
+
+export const APPLICATION_DOC_CATEGORIES = [
+  { value: "client", label: "Client document" },
+  { value: "filing", label: "Court filing document" },
+  { value: "receipt", label: "Receipt / proof of payment" },
+  { value: "acknowledgement", label: "Court acknowledgement" },
+  { value: "other", label: "Other" },
+] as const;
+
+/** Currency formatting helper used across the services UI. */
+export function formatGhs(amount: number): string {
+  return new Intl.NumberFormat("en-GH", {
+    style: "currency",
+    currency: "GHS",
+    minimumFractionDigits: 2,
+  }).format(amount);
+}

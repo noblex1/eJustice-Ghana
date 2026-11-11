@@ -146,7 +146,7 @@ export const hearingFormSchema = z.object({
 
 export const invitationFormSchema = z.object({
   email: z.string().trim().email("Enter a valid email address"),
-  role: z.enum(["lawyer", "judge", "registrar", "admin"]),
+  role: z.enum(["lawyer", "judge", "registrar", "staff", "admin"]),
   courtId: z.string().optional(),
 });
 

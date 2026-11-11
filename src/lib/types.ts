@@ -5,7 +5,12 @@
  * the demo store, server actions and (later) the Supabase schema.
  */
 
-export type Role = "party" | "lawyer" | "judge" | "registrar" | "admin";
+/**
+ * Roles. "staff" are eJustice Ghana service staff who process client
+ * case applications on the organisation's behalf (filing assistant
+ * service). Judges and registrars remain the court-side official roles.
+ */
+export type Role = "party" | "lawyer" | "judge" | "registrar" | "staff" | "admin";
 
 export type Region =
   | "Greater Accra"
@@ -296,6 +301,16 @@ export interface LawyerListing {
   verification?: LawyerVerification;
   note?: string;
   createdAt: string;
+  /** Professional profile extensions (§7). */
+  bio?: string;
+  /** Professional qualifications / credentials, e.g. "BL (Ghana)", "LLM". */
+  qualifications?: string[];
+  experienceYears?: number;
+  contactAddress?: string;
+  /** Featured listing window (§8) — set after a successful PayBay
+   *  payment; the profile is promoted until this instant. */
+  featuredUntil?: string;
+  featuredPaymentId?: string;
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,4 +328,331 @@ export interface DraftRecord {
   linkedCaseId?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/* ================================================================== */
+/* Services platform (v2 MVP) — case filing assistance, payments,     */
+/* messaging, hearing schedules, lawyers, legal assistance requests.  */
+/* ================================================================== */
+
+/** Configurable case type + fees (§4). Statutory fees and required
+ *  documents are configured by administrators — the values seeded here
+ *  are placeholders pending the official fee schedule. */
+export interface CaseTypeInfoField {
+  key: string;
+  label: string;
+  type: "text" | "textarea" | "number";
+  required: boolean;
+}
+
+export interface CaseTypeConfig {
+  /** Stable slug, e.g. "civil-debt-recovery". */
+  id: string;
+  name: string;
+  category: string;
+  description: string;
+  /** Applicable court, e.g. "High Court" — free text from the official
+   *  fee schedule; clients see this before applying. */
+  applicableCourt: string;
+  /** Statutory court filing fee (GH₵) — set from the official schedule. */
+  statutoryFee: number;
+  /** eJustice Ghana service charge (GH₵). */
+  serviceCharge: number;
+  /** Document names the client must upload. */
+  requiredDocuments: string[];
+  /** Extra application questions beyond the standard form. */
+  requiredInfo: CaseTypeInfoField[];
+  active: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** Application lifecycle (§2). Distinct from the court case status — an
+ *  application is eJustice Ghana's own processing pipeline until the
+ *  matter is officially filed and accepted by a court. */
+export type ApplicationStage =
+  | "submitted"
+  | "under_review"
+  | "awaiting_info"
+  | "processing"
+  | "submitted_to_court"
+  | "completed"
+  | "rejected";
+
+export const APPLICATION_STAGE_ORDER: ApplicationStage[] = [
+  "submitted",
+  "under_review",
+  "awaiting_info",
+  "processing",
+  "submitted_to_court",
+  "completed",
+];
+
+export interface ApplicationEvent {
+  id: string;
+  applicationId: string;
+  type:
+    | "submitted"
+    | "status_changed"
+    | "info_requested"
+    | "info_provided"
+    | "document_added"
+    | "payment"
+    | "court_filing"
+    | "delivery"
+    | "message"
+    | "rejected"
+    | "note";
+  label: string;
+  detail: string;
+  actorId?: string;
+  actorLabel: string;
+  /** Internal staff notes are hidden from the client timeline. */
+  visibleToClient: boolean;
+  at: string;
+}
+
+export interface ApplicationDocument {
+  id: string;
+  applicationId: string;
+  name: string;
+  mime: string;
+  size: number;
+  /** Which required document (from the case type) this satisfies. */
+  requirement?: string;
+  category: "client" | "filing" | "receipt" | "acknowledgement" | "other";
+  uploadedById: string;
+  uploadedByName: string;
+  uploadedByRole: Role;
+  storagePath: string;
+  uploadedAt: string;
+}
+
+/** Physical delivery of filing documents to the client (§3). */
+export interface DeliveryRecord {
+  id: string;
+  applicationId: string;
+  items: string;
+  method: "pickup" | "courier" | "post" | "electronic";
+  courier?: string;
+  trackingRef?: string;
+  recipientName: string;
+  address: string;
+  status: "pending" | "dispatched" | "delivered" | "failed";
+  note?: string;
+  recordedById: string;
+  recordedByName: string;
+  createdAt: string;
+  dispatchedAt?: string;
+  deliveredAt?: string;
+  updatedAt: string;
+}
+
+export type ApplicationPaymentStatus = "unpaid" | "pending" | "paid";
+
+export interface CaseApplication {
+  id: string;
+  /** Public reference, e.g. EGA-2026-000041 */
+  reference: string;
+  caseTypeId: string;
+  /** Court the client prefers; staff confirm/adjust during processing. */
+  courtId?: string;
+  applicantId: string;
+  applicantName: string;
+  applicantEmail: string;
+  applicantPhone: string;
+  applicantAddress: string;
+  /** Other party (defendant/respondent), when applicable. */
+  opposingParty?: { fullName: string; address: string; phone?: string; email?: string };
+  title: string;
+  description: string;
+  /** Answers keyed by the case type's requiredInfo field keys. */
+  extraInfo: Record<string, string>;
+  stage: ApplicationStage;
+  paymentStatus: ApplicationPaymentStatus;
+  assignedStaffId?: string;
+  /** Private staff-side working notes (never shown to the client). */
+  staffNotes?: string;
+  /** What the staff asked the client to provide. */
+  infoRequestNote?: string;
+  rejectionReason?: string;
+  /** Official court record once the matter is filed — the boundary
+   *  between "application with eJustice Ghana" and "case before a court". */
+  courtName?: string;
+  courtFileRef?: string;
+  courtFiledAt?: string;
+  filingNotes?: string;
+  /** Physical deliveries of filing documents to the client (§3). */
+  delivery?: DeliveryRecord[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+export type PaymentPurpose = "case_filing" | "featured_lawyer" | "assistance";
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+
+export interface Payment {
+  id: string;
+  /** Platform reference, e.g. EGP-2026-000012 */
+  reference: string;
+  purpose: PaymentPurpose;
+  /** case_filing → application id; featured_lawyer → lawyer listing id. */
+  linkedId?: string;
+  caseTypeId?: string;
+  payerId: string;
+  payerName: string;
+  payerEmail: string;
+  /** GH₵ breakdown shown to the payer before confirming. */
+  statutoryFee: number;
+  serviceCharge: number;
+  total: number;
+  method: "paybay";
+  status: PaymentStatus;
+  /** PayBay transaction reference returned by the gateway. */
+  paybayReference?: string;
+  checkoutUrl?: string;
+  receiptNumber?: string;
+  paidAt?: string;
+  /** Admin manual verification (when the gateway is not auto-linked). */
+  verifiedById?: string;
+  verifiedByName?: string;
+  verifiedAt?: string;
+  /** Featured listing duration etc. */
+  metadata?: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/** In-app messaging (§3, §10). A conversation links a client with a
+ *  staff member (application support) or a lawyer (enquiries). */
+export type ConversationContext = "application" | "assistance" | "lawyer" | "general";
+
+export interface Conversation {
+  id: string;
+  context: ConversationContext;
+  /** Application id, assistance request id, etc. */
+  contextRef?: string;
+  contextLabel?: string;
+  subject: string;
+  clientId: string;
+  clientName: string;
+  /** eJustice staff handling this conversation (optional until assigned). */
+  staffId?: string;
+  staffName?: string;
+  /** Lawyer on the other side (lawyer-context conversations). */
+  lawyerId?: string;
+  lawyerName?: string;
+  status: "open" | "closed";
+  lastMessageAt: string;
+  createdAt: string;
+}
+
+export interface ConversationMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName: string;
+  senderRole: Role;
+  body: string;
+  /** userId → ISO timestamp of when each participant read it. */
+  reads: Record<string, string>;
+  createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Staff-uploaded hearing schedule entries (§6). eJustice Ghana obtains
+ *  hearing lists from court registries and publishes them — the source
+ *  and last-updated date are displayed with every entry. */
+export type ScheduledHearingStatus = "scheduled" | "held" | "postponed" | "cancelled";
+
+export interface ScheduledHearing {
+  id: string;
+  courtId?: string;
+  courtName: string;
+  region?: string;
+  location: string;
+  caseRef?: string;
+  caseTitle?: string;
+  partiesInfo?: string;
+  hearingType: string;
+  scheduledAt: string; // ISO 8601
+  status: ScheduledHearingStatus;
+  /** Where the schedule came from, e.g. "High Court Registry, Accra". */
+  source: string;
+  note?: string;
+  published: boolean;
+  addedById?: string;
+  addedByName?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+export type AssistanceStage =
+  | "submitted"
+  | "under_review"
+  | "lawyer_proposed"
+  | "in_progress"
+  | "matched"
+  | "completed"
+  | "rejected";
+
+export interface AssistanceRequest {
+  id: string;
+  /** Public reference, e.g. ASR-2026-000007 */
+  reference: string;
+  clientId: string;
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  areaOfPractice?: string;
+  region?: string;
+  description: string;
+  urgency: "normal" | "urgent";
+  stage: AssistanceStage;
+  assignedStaffId?: string;
+  proposedLawyerId?: string;
+  proposedLawyerName?: string;
+  proposalNote?: string;
+  /** eJustice Ghana service charge for facilitating the engagement. */
+  serviceCharge: number;
+  paymentStatus: ApplicationPaymentStatus;
+  paymentId?: string;
+  rejectionReason?: string;
+  staffNotes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Global, administrator-configured service charges (§4, §9, §12). */
+export interface ServiceConfig {
+  id: "default";
+  /** Service charge for legal assistance facilitation (GH₵). */
+  assistanceServiceCharge: number;
+  /** Price of a featured lawyer listing (GH₵). */
+  featuredLawyerPrice: number;
+  /** How long a featured listing stays promoted (days). */
+  featuredDurationDays: number;
+  updatedAt: string;
+}
+
+/** LawyerListing extensions (§7, §8) live in the listing itself: */
+export interface LawyerProfileExtras {
+  /** Professional biography. */
+  bio?: string;
+  /** Professional qualifications / credentials. */
+  qualifications?: string[];
+  experienceYears?: number;
+  contactAddress?: string;
+  /** Featured listing window (paid promotion). */
+  featuredUntil?: string;
+  featuredPaymentId?: string;
 }

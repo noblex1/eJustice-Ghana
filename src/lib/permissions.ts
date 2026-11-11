@@ -143,3 +143,95 @@ export function atLeast(
 ): boolean {
   return !!user && roles.includes(user.role);
 }
+
+/* ------------------------------------------------------------------ */
+/* Services platform (v2 MVP)                                          */
+
+/** eJustice service staff (and admins) process client applications. */
+export function canProcessApplications(user: Profile | null): boolean {
+  return !!user && user.status === "active" &&
+    (user.role === "staff" || user.role === "admin");
+}
+
+/** Staff see every application; admins too. Others only their own. */
+export function canViewApplication(
+  user: Profile | null,
+  application: { applicantId: string },
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (user.role === "staff" || user.role === "admin") return true;
+  return application.applicantId === user.id;
+}
+
+/** Staff can act on an application (status changes, uploads, notes). */
+export function canActOnApplication(
+  user: Profile | null,
+  application: { applicantId: string },
+): boolean {
+  if (!canProcessApplications(user)) return false;
+  // Assigned staff own the file; admins and unassigned staff may act too
+  // (small-team model — the assignment is a workflow aid, not a lock).
+  return true;
+}
+
+/** Clients may upload additional documents to their own application while
+ *  it is alive, and reply to an information request. */
+export function canClientUpdateApplication(
+  user: Profile | null,
+  application: { applicantId: string; stage: string },
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (application.applicantId !== user.id) return false;
+  return application.stage !== "completed" && application.stage !== "rejected";
+}
+
+/** Hearing schedule publishing (§6) — staff or administrators. */
+export function canManageHearingSchedule(user: Profile | null): boolean {
+  return canProcessApplications(user);
+}
+
+/** Case types, statutory fees and service charges (§4, §12) — admins. */
+export function canManageServiceConfig(user: Profile | null): boolean {
+  return !!user && user.role === "admin";
+}
+
+/** Featured listings management (§8) — admins. */
+export function canManageFeaturedListings(user: Profile | null): boolean {
+  return !!user && user.role === "admin";
+}
+
+/** Assistance requests: clients see their own; staff/admin process. */
+export function canViewAssistanceRequest(
+  user: Profile | null,
+  request: { clientId: string },
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (user.role === "staff" || user.role === "admin") return true;
+  return request.clientId === user.id;
+}
+
+/** A lawyer manages their own directory profile. */
+export function canManageLawyerProfile(user: Profile | null, listingUserId?: string): boolean {
+  if (!user || user.status !== "active" || user.role !== "lawyer") return false;
+  return !!listingUserId && listingUserId === user.id;
+}
+
+/** Conversation participants only. */
+export function canJoinConversation(
+  user: Profile | null,
+  conversation: {
+    clientId: string;
+    staffId?: string;
+    lawyerId?: string;
+  },
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (user.role === "admin" || user.role === "staff") {
+    // Staff see the support inbox; unassigned staff may pick up enquiries.
+    return true;
+  }
+  return (
+    conversation.clientId === user.id ||
+    (conversation.lawyerId !== undefined && conversation.lawyerId === user.id)
+  );
+}

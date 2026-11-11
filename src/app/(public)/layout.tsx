@@ -1,6 +1,7 @@
 import { getSessionUser } from "@/lib/auth";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { AiAssistant } from "@/components/site/ai-assistant";
 
 export default async function PublicLayout({
   children,
@@ -15,6 +16,7 @@ export default async function PublicLayout({
         {children}
       </main>
       <SiteFooter />
+      <AiAssistant />
     </>
   );
 }

@@ -15,7 +15,7 @@ export default async function AdminUsersPage() {
     <>
       <PageHeader
         title="Users & roles"
-        intro="Official roles (lawyer, judge, registrar, administrator) are granted here only — they are never self-selected. Every role change is written to the audit log."
+        intro="Official roles (lawyer, judge, registrar, eJustice staff, administrator) are granted here only — they are never self-selected. Every role change is written to the audit log."
       />
       <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-white">
         {profiles.map((p) => (

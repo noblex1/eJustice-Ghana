@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 
 const NAV = [
   { href: "/", label: "Home" },
+  { href: "/case-filing", label: "File a case" },
   { href: "/courts", label: "Courts" },
   { href: "/news", label: "News" },
   { href: "/contact", label: "Contact" },
@@ -210,10 +211,6 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
                           {item.label}
                         </Link>
                       ))}
-                      <div className="mx-4 my-2 border-t border-white/10" />
-                      <span className="block px-4 py-2 font-label text-[10px] uppercase tracking-[0.12em] text-white/40">
-                        More coming soon
-                      </span>
                     </div>
                   </div>
                 </div>

@@ -1,6 +1,9 @@
-import { requireActiveUser } from "@/lib/auth";
-import { unreadNotificationCount } from "@/lib/queries";
-import { adminMetrics } from "@/lib/queries";
+import { requireUser } from "@/lib/auth";
+import { unreadNotificationCount, adminMetrics } from "@/lib/queries";
+import {
+  applicationMetrics,
+  unreadMessageCount,
+} from "@/lib/queries/services";
 import { AppShell, type NavItem } from "@/components/portal/app-shell";
 import { SignOutButton } from "@/components/portal/sign-out-button";
 
@@ -9,9 +12,15 @@ export default async function PortalLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await requireActiveUser();
+  // Sign-in only: /portal/first-password must stay reachable while a
+  // temporary password is still in force (it also lives under this
+  // layout). Every portal PAGE enforces requireActiveUser itself, and
+  // requireRole does the same, so the hard gate holds everywhere else.
+  const user = await requireUser();
   const unread = await unreadNotificationCount(user.id);
   const metrics = await adminMetrics();
+  const apps = await applicationMetrics();
+  const messagesUnread = await unreadMessageCount(user.id);
 
   const items: NavItem[] = [{ href: "/portal", label: "Dashboard" }];
 
@@ -24,6 +33,30 @@ export default async function PortalLayout({
     items.push({ href: "/portal/cases", label: "Case files" });
   }
 
+  /* Services platform navigation. */
+  if (user.role === "party" || user.role === "lawyer") {
+    items.push(
+      { href: "/portal/applications", label: "My applications" },
+      { href: "/portal/apply", label: "Apply for case filing" },
+    );
+  }
+  if (user.role === "staff" || user.role === "admin") {
+    items.push(
+      { href: "/portal/staff", label: "Applications queue", badge: apps.submitted + apps.underReview || undefined },
+      { href: "/portal/staff/hearings", label: "Hearing schedules" },
+      { href: "/portal/staff/assistance", label: "Assistance requests" },
+    );
+  }
+  if (user.role === "lawyer") {
+    items.push(
+      { href: "/portal/lawyer/profile", label: "Lawyer profile" },
+      { href: "/portal/lawyer/featured", label: "Get featured" },
+    );
+  }
+  items.push(
+    { href: "/portal/messages", label: "Messages", badge: messagesUnread || undefined },
+  );
+
   if (user.role === "judge") {
     items.push({ href: "/portal/judge", label: "Judge dashboard" });
   }
@@ -32,9 +65,6 @@ export default async function PortalLayout({
       { href: "/portal/registrar", label: "Filing queue", badge: metrics.awaitingReview || undefined },
       { href: "/portal/cause-list", label: "Cause list" },
     );
-  }
-  if (user.role !== "admin") {
-    // staff hear their court's cases via case files + hearings
   }
   items.push(
     { href: "/portal/virtual-services", label: "Virtual Services" },
@@ -50,6 +80,9 @@ export default async function PortalLayout({
       ? [
           { href: "/portal/chief-justice", label: "Chief Justice Dashboard" },
           { href: "/portal/admin", label: "Overview & reports" },
+          { href: "/portal/admin/case-types", label: "Case types & fees" },
+          { href: "/portal/admin/payments", label: "Payments & receipts" },
+          { href: "/portal/admin/featured", label: "Featured listings" },
           { href: "/portal/admin/users", label: "Users & roles" },
           { href: "/portal/admin/invitations", label: "Invitations" },
           { href: "/portal/admin/directory", label: "Directory verification", badge: metrics.pendingLawyerListings || undefined },

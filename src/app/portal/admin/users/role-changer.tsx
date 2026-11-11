@@ -25,6 +25,7 @@ export function RoleChanger({ target }: { target: Profile }) {
             <option value="lawyer">Lawyer</option>
             <option value="judge">Judge / Magistrate</option>
             <option value="registrar">Registrar</option>
+            <option value="staff">eJustice Staff</option>
             <option value="admin">Administrator</option>
           </select>
         </label>

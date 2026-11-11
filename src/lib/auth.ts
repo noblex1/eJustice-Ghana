@@ -16,6 +16,9 @@ import { hash } from "./demo/seed";
 import { writeAudit } from "./audit";
 import { sendPasswordChangedEmail } from "./email";
 import { LawyerListing, Profile, Role } from "./types";
+import { authSupabase, isSupabaseAuthMode } from "./supabase/auth";
+import type { ProfileRow, SignupMetadata } from "./supabase/profile-mapper";
+import { profileFromRow } from "./supabase/profile-mapper";
 
 const COOKIE_NAME = "ejustice_session";
 const DAY = 60 * 60 * 24;
@@ -50,6 +53,9 @@ function readToken(token: string | undefined): string | null {
 }
 
 export async function getSessionUser(): Promise<Profile | null> {
+  if (isSupabaseAuthMode()) return getSupabaseSessionUser();
+
+  // Demo fall-back path: signed, httpOnly cookie into the demo store.
   const jar = await cookies();
   const id = readToken(jar.get(COOKIE_NAME)?.value);
   if (!id) return null;
@@ -58,6 +64,25 @@ export async function getSessionUser(): Promise<Profile | null> {
   const { passwordHash: _ph, ...profile } = record;
   void _ph;
   return profile as Profile;
+}
+
+/** Supabase Auth session: verify the JWT from the ssr cookies, then
+ *  load the profile row through RLS (users read their own profile). */
+async function getSupabaseSessionUser(): Promise<Profile | null> {
+  const supabase = await authSupabase();
+  const { data, error } = await supabase.auth.getUser();
+  if (error || !data.user) return null;
+  const { data: row, error: rowError } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (rowError) {
+    console.error("[auth] profile lookup failed:", rowError.message);
+    return null;
+  }
+  if (!row) return null;
+  return profileFromRow(row as ProfileRow);
 }
 
 export async function requireUser(): Promise<Profile> {
@@ -139,9 +164,41 @@ export interface AuthResult {
   /** Used by the sign-in action to land on the correct dashboard. */
   role?: Role;
   mustChangePassword?: boolean;
+  /** Supabase mode: the project requires email confirmation before a
+   *  session is issued; the UI should show a "check your inbox" state. */
+  confirmationPending?: boolean;
 }
 
 export async function signIn(email: string, password: string): Promise<AuthResult> {
+  if (!isSupabaseAuthMode()) return demoSignIn(email, password);
+  // Supabase Auth handles brute-force protection / throttling at the
+  // platform level; the demo throttle applies to the demo path only.
+  const supabase = await authSupabase();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data.user) {
+    const message = error?.message ?? "";
+    if (/not confirmed/i.test(message))
+      return { ok: false, error: "Confirm your email address first — check your inbox." };
+    return { ok: false, error: "Email or password is not correct." };
+  }
+  const { data: row } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (row && (row as ProfileRow).status !== "active") {
+    return { ok: false, error: "This account is suspended. Contact an administrator." };
+  }
+  const profile = row ? profileFromRow(row as ProfileRow) : null;
+  return {
+    ok: true,
+    userId: data.user.id,
+    role: profile?.role,
+    mustChangePassword: profile?.mustChangePassword === true,
+  };
+}
+
+async function demoSignIn(email: string, password: string): Promise<AuthResult> {
   if (isThrottled(email)) {
     return {
       ok: false,
@@ -184,6 +241,10 @@ export async function signIn(email: string, password: string): Promise<AuthResul
 }
 
 export async function signOutUser(): Promise<void> {
+  if (isSupabaseAuthMode()) {
+    await (await authSupabase()).auth.signOut();
+    return;
+  }
   const jar = await cookies();
   jar.delete(COOKIE_NAME);
 }
@@ -195,6 +256,8 @@ export function landingForRole(role: Role | undefined): string {
       return "/portal/judge";
     case "registrar":
       return "/portal/registrar";
+    case "staff":
+      return "/portal/staff";
     case "admin":
       return "/portal/admin";
     default:
@@ -207,6 +270,88 @@ export function landingForRole(role: Role | undefined): string {
  *  as pending until an administrator verifies the bar enrolment.
  *  Official roles (judge, registrar, admin) are granted only through
  *  administrator invitations — never self-selected. */
+/** Supabase Auth path: creates the auth.users row; the 0009
+ *  provisioning trigger then creates profiles + the pending lawyer
+ *  listing + admin notifications from the signup metadata. */
+async function supabaseSignUp(
+  input: {
+    fullName: string;
+    email: string;
+    phone: string;
+    password: string;
+    role: "party" | "lawyer";
+    photoUrl?: string;
+  },
+  lawyer?: SignUpLawyerInput,
+): Promise<AuthResult> {
+  const supabase = await authSupabase();
+
+  if (input.role === "lawyer" && lawyer) {
+    // Bar numbers are globally unique in the lawyers registry.
+    const { data: dup } = await supabase
+      .from("lawyers")
+      .select("id")
+      .ilike("ghana_bar_number", lawyer.ghanaBarNumber)
+      .limit(1);
+    if (dup && dup.length > 0) {
+      return { ok: false, error: "This Ghana Bar number is already registered." };
+    }
+  }
+
+  const metadata: SignupMetadata = {
+    full_name: input.fullName,
+    phone: input.phone,
+    role: input.role,
+  };
+  if (input.role === "lawyer" && lawyer) {
+    metadata.bar_number = lawyer.ghanaBarNumber;
+    metadata.practice = lawyer.practice;
+    metadata.region = lawyer.region;
+    metadata.town = lawyer.town;
+    metadata.areas = lawyer.areas;
+    metadata.called_year = lawyer.calledYear;
+  }
+  if (input.photoUrl) metadata.photo_url = input.photoUrl;
+
+  const { data, error } = await supabase.auth.signUp({
+    email: input.email,
+    password: input.password,
+    options: { data: metadata },
+  });
+  if (error || !data.user) {
+    const message = error?.message ?? "";
+    if (/already registered|already been registered/i.test(message))
+      return { ok: false, error: "An account with this email already exists." };
+    return { ok: false, error: message || "Could not create the account." };
+  }
+
+  // When email confirmation is enabled the session is null until the
+  // user confirms; profiles are created by the provisioning trigger at
+  // confirm-time in that configuration.
+  const { data: row } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (!row) {
+    return {
+      ok: true,
+      userId: data.user.id,
+      role: input.role,
+      confirmationPending: true,
+    };
+  }
+  const profile = row ? profileFromRow(row as ProfileRow) : null;
+  return {
+    ok: true,
+    userId: data.user.id,
+    role: profile?.role ?? input.role,
+    // Email-confirmation projects leave the session null until the
+    // user clicks the confirm link.
+    confirmationPending: data.session == null,
+  };
+}
+
 export interface SignUpLawyerInput {
   ghanaBarNumber: string;
   practice: string;
@@ -227,6 +372,7 @@ export async function signUp(
   },
   lawyer?: SignUpLawyerInput,
 ): Promise<AuthResult> {
+  if (isSupabaseAuthMode()) return supabaseSignUp(input, lawyer);
   return withDB((db) => {
     if (db.profiles.some((p) => p.email.toLowerCase() === input.email.toLowerCase())) {
       return { ok: false, error: "An account with this email already exists." };
@@ -312,6 +458,30 @@ export async function changeOwnPassword(
   currentPassword: string,
   newPassword: string,
 ): Promise<AuthResult> {
+  if (isSupabaseAuthMode()) {
+    const supabase = await authSupabase();
+    // Verify the current password against Supabase Auth first.
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: (await supabase.auth.getUser()).data.user?.email ?? "",
+      password: currentPassword,
+    });
+    if (error || !data.user) {
+      return { ok: false, error: "Your current password is not correct." };
+    }
+    const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+    if (updateError) {
+      return { ok: false, error: updateError.message };
+    }
+    // Clear the forced first-password-change flag (must be on the row
+    // the user owns; the trigger-or-invitation set it).
+    await supabase.rpc("clear_must_change");
+    void sendNotifyPasswordChanged(
+      data.user.email ?? "",
+      (await getSupabaseSessionUser())?.fullName ?? "",
+    );
+    return { ok: true, userId: data.user.id };
+  }
+
   return withDB((db) => {
     const record = db.profiles.find((p) => p.id === userId);
     if (!record) return { ok: false, error: "Account not found." };

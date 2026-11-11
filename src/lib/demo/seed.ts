@@ -18,6 +18,16 @@ import type {
   Profile,
   PublicResource,
   StoredDocument,
+  ApplicationDocument,
+  ApplicationEvent,
+  AssistanceRequest,
+  CaseApplication,
+  CaseTypeConfig,
+  Conversation,
+  ConversationMessage,
+  Payment,
+  ScheduledHearing,
+  ServiceConfig,
 } from "../types";
 
 export interface DemoDB {
@@ -34,7 +44,25 @@ export interface DemoDB {
   invitations: Invitation[];
   drafts: DraftRecord[];
   judgments: Judgment[];
-  counters: { cases: number; hearings: number; docs: number };
+  /* Services platform (v2 MVP) */
+  caseTypes: CaseTypeConfig[];
+  applications: CaseApplication[];
+  applicationEvents: ApplicationEvent[];
+  applicationDocuments: ApplicationDocument[];
+  payments: Payment[];
+  conversations: Conversation[];
+  messages: ConversationMessage[];
+  scheduledHearings: ScheduledHearing[];
+  assistanceRequests: AssistanceRequest[];
+  serviceConfig: ServiceConfig;
+  counters: {
+    cases: number;
+    hearings: number;
+    docs: number;
+    applications: number;
+    payments: number;
+    assistance: number;
+  };
 }
 
 const iso = (daysAgo: number, hour = 9): string => {
@@ -54,11 +82,13 @@ const isoFuture = (daysAhead: number, hour = 9): string => {
 
 export function buildSeed(): DemoDB {
   const courts: Court[] = [
+    { id: "c-supreme", name: "Supreme Court of Ghana", type: "Supreme Court", region: "Greater Accra", district: "Accra", createdAt: iso(410) },
     { id: "c-acc-hi", name: "High Court, Accra", type: "High Court", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
     { id: "c-acc-ci", name: "Circuit Court, Accra", type: "Circuit Court", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
     { id: "c-acc-di", name: "District Court, Adjabeng", type: "District Court", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
     { id: "c-kum-hi", name: "High Court, Kumasi", type: "High Court", region: "Ashanti", district: "Kumasi Metropolitan", createdAt: iso(400) },
     { id: "c-kum-di", name: "District Court, Asokwa", type: "District Court", region: "Ashanti", district: "Kumasi Metropolitan", createdAt: iso(400) },
+    { id: "c-kofo-di", name: "District Court, Koforidua", type: "District Court", region: "Eastern", district: "New Juaben", createdAt: iso(400) },
     { id: "c-tema-ci", name: "Circuit Court, Tema", type: "Circuit Court", region: "Greater Accra", district: "Tema Metropolitan", createdAt: iso(400) },
     { id: "c-tam-hi", name: "High Court, Tamale", type: "High Court", region: "Northern", district: "Tamale Metropolitan", createdAt: iso(400) },
     { id: "c-cape-di", name: "District Court, Cape Coast", type: "District Court", region: "Central", district: "Cape Coast Metropolitan", createdAt: iso(400) },
@@ -70,10 +100,16 @@ export function buildSeed(): DemoDB {
     { id: "u-admin", email: "admin@ejustice.demo", fullName: "Akosua Mensah", role: "admin", status: "active", createdAt: iso(300), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-reg-acc", email: "registrar.accra@ejustice.demo", fullName: "Yaw Boateng", role: "registrar", courtId: "c-acc-hi", status: "active", createdAt: iso(280), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-reg-kum", email: "registrar.kumasi@ejustice.demo", fullName: "Abena Ofori", role: "registrar", courtId: "c-kum-hi", status: "active", createdAt: iso(280), passwordHash: hash(DEMO_PASSWORD) },
-    { id: "u-judge", email: "judge.tetteh@ejustice.demo", fullName: "Justice D. Tetteh", role: "judge", courtId: "c-acc-hi", status: "active", createdAt: iso(260), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-judge", email: "judge.tetteh@ejustice.demo", fullName: "Justice D. Tetteh", role: "judge", courtId: "c-acc-hi", status: "active", photoUrl: "/images/profiles/judge-male-1.jpg", createdAt: iso(260), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-judge-owusu", email: "judge.owusu@ejustice.demo", fullName: "Justice A. Owusu-Ansah", role: "judge", courtId: "c-kum-hi", status: "active", photoUrl: "/images/profiles/judge-female-1.jpg", createdAt: iso(270), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-judge-torkornoo", email: "judge.torkornoo@ejustice.demo", fullName: "Justice Gertrude Torkornoo", role: "judge", courtId: "c-supreme", status: "active", photoUrl: "/images/profiles/judge-female-2.jpg", createdAt: iso(290), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-judge-tamakloe", email: "judge.tamakloe@ejustice.demo", fullName: "Justice Comfort Tamakloe", role: "judge", courtId: "c-kofo-di", status: "active", photoUrl: "/images/profiles/judge-female-3.jpg", createdAt: iso(265), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-lawyer", email: "counsel.abafo@ejustice.demo", fullName: "Nana A. Abafo (Esq.)", role: "lawyer", status: "active", createdAt: iso(240), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-party-kwame", email: "party.kwame@ejustice.demo", fullName: "Kwame Asare", role: "party", status: "active", createdAt: iso(60), phone: "024 000 0001", passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-party-efua", email: "party.efua@ejustice.demo", fullName: "Efua Darko", role: "party", status: "active", createdAt: iso(45), phone: "055 000 0002", passwordHash: hash(DEMO_PASSWORD) },
+    /* eJustice Ghana service staff (§2) — process client applications. */
+    { id: "u-staff-1", email: "staff.amankwah@ejustice.demo", fullName: "Kofi Amankwah", role: "staff", status: "active", createdAt: iso(120), phone: "030 222 0101", passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-staff-2", email: "staff.owusu@ejustice.demo", fullName: "Adjoa Owusu", role: "staff", status: "active", createdAt: iso(120), phone: "030 222 0102", passwordHash: hash(DEMO_PASSWORD) },
   ];
 
   const cases: CaseRecord[] = [
@@ -171,6 +207,11 @@ export function buildSeed(): DemoDB {
       ghanaBarNumber: "BAR/2009/0112",
       note: "Registered portal user — can file and follow cases online.",
       createdAt: iso(200),
+      bio: "Litigation practice focused on commercial disputes and debt recovery before the High Court. Regular advocate in case-management conferences and arbitration.",
+      qualifications: ["LLB (University of Ghana)", "BL (Ghana School of Law)", "Member, Ghana Bar Association"],
+      experienceYears: 17,
+      contactAddress: "Suite 4, Lodge Blocks, Adabraka, Accra",
+      featuredUntil: isoFuture(21),
     },
     {
       id: "lw-2",
@@ -346,6 +387,295 @@ export function buildSeed(): DemoDB {
     },
   ];
 
+  /* ================================================================ */
+  /* Services platform (v2 MVP) seed.                                  */
+  /*                                                                  */
+  /* IMPORTANT — statutory fees: the values below are placeholders     */
+  /* for exercising the platform. The official court filing fees and   */
+  /* final case categories come from the organisation's approved fee   */
+  /* schedule and are configured by administrators (§4).              */
+  /* ================================================================ */
+
+  const caseTypes: CaseTypeConfig[] = [
+    {
+      id: "civil-debt-recovery",
+      name: "Civil claim — debt recovery",
+      category: "Civil",
+      description: "Recovery of unpaid debts, invoices or loans through a civil action.",
+      applicableCourt: "High Court / District Court (based on value)",
+      statutoryFee: 250,
+      serviceCharge: 350,
+      requiredDocuments: ["Contract or invoice", "Proof of debt (statement of account)", "Demand letter served on the debtor"],
+      requiredInfo: [
+        { key: "debtAmount", label: "Amount owed (GH₵)", type: "number", required: true },
+        { key: "debtOrigin", label: "How did the debt arise?", type: "textarea", required: true },
+        { key: "lastPaymentDate", label: "Date of last payment (if any)", type: "text", required: false },
+      ],
+      active: true,
+      createdAt: iso(300),
+      updatedAt: iso(20),
+    },
+    {
+      id: "landlord-possession",
+      name: "Landlord & tenant — recovery of possession",
+      category: "Land & property",
+      description: "Recovery of possession of premises from a tenant, including rent arrears claims.",
+      applicableCourt: "District Court",
+      statutoryFee: 150,
+      serviceCharge: 350,
+      requiredDocuments: ["Tenancy agreement", "Rent demand notices", "Proof of ownership"],
+      requiredInfo: [
+        { key: "premisesAddress", label: "Address of the premises", type: "textarea", required: true },
+        { key: "arrearsMonths", label: "Months of arrears", type: "number", required: false },
+        { key: "noticeServed", label: "Was a notice to quit served? Give the date and method.", type: "textarea", required: true },
+      ],
+      active: true,
+      createdAt: iso(300),
+      updatedAt: iso(20),
+    },
+    {
+      id: "divorce-petition",
+      name: "Divorce petition",
+      category: "Family",
+      description: "Filing of a divorce petition on the ground that the marriage has broken down beyond reconciliation.",
+      applicableCourt: "High Court",
+      statutoryFee: 400,
+      serviceCharge: 450,
+      requiredDocuments: ["Marriage certificate", "Evidence in support of the petition", "Details of children of the marriage"],
+      requiredInfo: [
+        { key: "marriageDate", label: "Date and place of marriage", type: "text", required: true },
+        { key: "childrenDetails", label: "Children of the marriage (names and ages)", type: "textarea", required: false },
+        { key: "groundSummary", label: "Briefly state how the marriage has broken down.", type: "textarea", required: true },
+      ],
+      active: true,
+      createdAt: iso(300),
+      updatedAt: iso(20),
+    },
+    {
+      id: "probate-letters",
+      name: "Probate / letters of administration",
+      category: "Wills & estates",
+      description: "Application for probate of a will or letters of administration for an intestate estate.",
+      applicableCourt: "High Court",
+      statutoryFee: 500,
+      serviceCharge: 450,
+      requiredDocuments: ["Death certificate", "Original will (for probate)", "List of assets and liabilities", "Consent of next of kin"],
+      requiredInfo: [
+        { key: "deceasedName", label: "Full name of the deceased", type: "text", required: true },
+        { key: "dateOfDeath", label: "Date of death", type: "text", required: true },
+        { key: "estateSummary", label: "Briefly list the main assets of the estate.", type: "textarea", required: true },
+      ],
+      active: true,
+      createdAt: iso(300),
+      updatedAt: iso(20),
+    },
+    {
+      id: "defamation-claim",
+      name: "Defamation claim",
+      category: "Civil",
+      description: "Civil claim for defamation (libel or slander) and general damages.",
+      applicableCourt: "High Court",
+      statutoryFee: 300,
+      serviceCharge: 400,
+      requiredDocuments: ["Copy of the publication or recording", "Witness details"],
+      requiredInfo: [
+        { key: "publicationDetails", label: "Where and when was the statement published?", type: "textarea", required: true },
+        { key: "harmSummary", label: "How has the statement harmed you?", type: "textarea", required: true },
+      ],
+      active: true,
+      createdAt: iso(300),
+      updatedAt: iso(20),
+    },
+  ];
+
+  const applications: CaseApplication[] = [
+    {
+      id: "ap-0001",
+      reference: "EGA-2026-000001",
+      caseTypeId: "civil-debt-recovery",
+      courtId: "c-acc-hi",
+      applicantId: "u-party-kwame",
+      applicantName: "Kwame Asare",
+      applicantEmail: "party.kwame@ejustice.demo",
+      applicantPhone: "024 000 0001",
+      applicantAddress: "12 Ring Road East, Osu, Accra",
+      opposingParty: { fullName: "Brightline Supplies Ltd (demo)", address: "44 Spintex Road, Accra" },
+      title: "Recovery of unpaid invoice — Brightline Supplies (demo)",
+      description:
+        "DEMO DATA — The applicant supplied goods to the respondent under invoice INV-2026-041 and requests eJustice Ghana to file a debt recovery claim for GH₵ 18,500 plus interest.",
+      extraInfo: { debtAmount: "18500", debtOrigin: "Goods supplied in January 2026 under invoice INV-2026-041; payment was due within 30 days.", lastPaymentDate: "" },
+      stage: "under_review",
+      paymentStatus: "unpaid",
+      staffNotes: "Verify the demand letter date before drafting the writ.",
+      createdAt: iso(4, 10),
+      updatedAt: iso(3, 11),
+    },
+    {
+      id: "ap-0002",
+      reference: "EGA-2026-000002",
+      caseTypeId: "landlord-possession",
+      courtId: "c-kum-di",
+      applicantId: "u-party-efua",
+      applicantName: "Efua Darko",
+      applicantEmail: "party.efua@ejustice.demo",
+      applicantPhone: "055 000 0002",
+      applicantAddress: "8 Harper Road, Adum, Kumasi",
+      opposingParty: { fullName: "Yaw Osei (demo)", address: "8 Harper Road, Adum, Kumasi" },
+      title: "Recovery of possession — Adum commercial unit (demo)",
+      description:
+        "DEMO DATA — The applicant seeks recovery of possession of a commercial unit after six months of unpaid rent and the expiry of the notice to quit.",
+      extraInfo: { premisesAddress: "Shop 3, Adum commercial row, Harper Road, Kumasi", arrearsMonths: "6", noticeServed: "Notice to quit served personally on 2 February 2026." },
+      stage: "processing",
+      paymentStatus: "paid",
+      assignedStaffId: "u-staff-1",
+      courtName: "District Court, Asokwa",
+      createdAt: iso(14, 9),
+      updatedAt: iso(2, 15),
+    },
+  ];
+
+  const applicationEvents: ApplicationEvent[] = [
+    { id: "ae-1", applicationId: "ap-0001", type: "submitted", label: "Application submitted", detail: "Application submitted online; awaiting review by eJustice Ghana staff.", actorId: "u-party-kwame", actorLabel: "Kwame Asare", visibleToClient: true, at: iso(4, 10) },
+    { id: "ae-2", applicationId: "ap-0001", type: "status_changed", label: "Under review", detail: "Application is being reviewed by our case processing team.", actorId: "u-staff-1", actorLabel: "Kofi Amankwah (eJustice Staff)", visibleToClient: true, at: iso(3, 11) },
+    { id: "ae-3", applicationId: "ap-0002", type: "submitted", label: "Application submitted", detail: "Application submitted online; awaiting review by eJustice Ghana staff.", actorId: "u-party-efua", actorLabel: "Efua Darko", visibleToClient: true, at: iso(14, 9) },
+    { id: "ae-4", applicationId: "ap-0002", type: "payment", label: "Payment received", detail: "Filing fees paid via PayBay — GH₵ 500.00.", actorLabel: "System", visibleToClient: true, at: iso(13, 12) },
+    { id: "ae-5", applicationId: "ap-0002", type: "status_changed", label: "Processing", detail: "Payment verified; the court filing is being prepared.", actorId: "u-staff-1", actorLabel: "Kofi Amankwah (eJustice Staff)", visibleToClient: true, at: iso(10, 9) },
+  ];
+
+  const payments: Payment[] = [
+    {
+      id: "pay-0001",
+      reference: "EGP-2026-000001",
+      purpose: "case_filing",
+      linkedId: "ap-0002",
+      caseTypeId: "landlord-possession",
+      payerId: "u-party-efua",
+      payerName: "Efua Darko",
+      payerEmail: "party.efua@ejustice.demo",
+      statutoryFee: 150,
+      serviceCharge: 350,
+      total: 500,
+      method: "paybay",
+      status: "paid",
+      paybayReference: "PBY-SBX-000241",
+      receiptNumber: "RCP-2026-000001",
+      paidAt: iso(13, 12),
+      verifiedById: "u-staff-1",
+      verifiedByName: "Kofi Amankwah",
+      verifiedAt: iso(13, 14),
+      createdAt: iso(13, 12),
+      updatedAt: iso(13, 14),
+    },
+  ];
+
+  const conversations: Conversation[] = [
+    {
+      id: "cv-1",
+      context: "application",
+      contextRef: "ap-0002",
+      contextLabel: "EGA-2026-000002 — Recovery of possession (demo)",
+      subject: "Your application EGA-2026-000002",
+      clientId: "u-party-efua",
+      clientName: "Efua Darko",
+      staffId: "u-staff-1",
+      staffName: "Kofi Amankwah",
+      status: "open",
+      lastMessageAt: iso(2, 16),
+      createdAt: iso(13, 15),
+    },
+  ];
+
+  const messages: ConversationMessage[] = [
+    { id: "msg-1", conversationId: "cv-1", senderId: "u-staff-1", senderName: "Kofi Amankwah", senderRole: "staff", body: "Good afternoon. Your filing fee has been received and the writ is being prepared for the District Court, Asokwa. We will update you once it is filed.", reads: { "u-party-efua": iso(2, 16) }, createdAt: iso(2, 15) },
+    { id: "msg-2", conversationId: "cv-1", senderId: "u-party-efua", senderName: "Efua Darko", senderRole: "party", body: "Thank you. Please confirm the certified copy will also be delivered to my address in Adum.", reads: { "u-staff-1": iso(2, 17) }, createdAt: iso(2, 16) },
+  ];
+
+  const scheduledHearings: ScheduledHearing[] = [
+    {
+      id: "sh-1",
+      courtId: "c-acc-hi",
+      courtName: "High Court, Accra",
+      region: "Greater Accra",
+      location: "Court 4, High Court, Accra",
+      caseRef: "Suit No. HC/1234/2026 (demo)",
+      caseTitle: "Mensah v. Adjei Transport (demo)",
+      hearingType: "Case management conference",
+      scheduledAt: isoFuture(5, 9),
+      status: "scheduled",
+      source: "High Court Registry, Accra",
+      note: "DEMO DATA — parties or counsel to appear in person.",
+      published: true,
+      addedById: "u-staff-1",
+      addedByName: "Kofi Amankwah",
+      createdAt: iso(2, 10),
+      updatedAt: iso(2, 10),
+    },
+    {
+      id: "sh-2",
+      courtId: "c-kum-hi",
+      courtName: "High Court, Kumasi",
+      region: "Ashanti",
+      location: "Court 2, High Court, Kumasi",
+      hearingType: "Mentioning of cases",
+      scheduledAt: isoFuture(7, 9),
+      status: "scheduled",
+      source: "High Court Registry, Kumasi",
+      published: true,
+      addedById: "u-staff-2",
+      addedByName: "Adjoa Owusu",
+      createdAt: iso(1, 10),
+      updatedAt: iso(1, 10),
+    },
+    {
+      id: "sh-3",
+      courtId: "c-acc-ci",
+      courtName: "Circuit Court, Accra",
+      region: "Greater Accra",
+      location: "Circuit Court, Accra",
+      caseRef: "Suit No. CC/567/2026 (demo)",
+      caseTitle: "Republic v. Boateng (demo)",
+      hearingType: "Trial",
+      scheduledAt: isoFuture(10, 10),
+      status: "scheduled",
+      source: "Circuit Court Registry, Accra",
+      note: "DEMO DATA — criminal trial proceedings.",
+      published: true,
+      addedById: "u-staff-1",
+      addedByName: "Kofi Amankwah",
+      createdAt: iso(3, 10),
+      updatedAt: iso(3, 10),
+    },
+  ];
+
+  const assistanceRequests: AssistanceRequest[] = [
+    {
+      id: "asr-1",
+      reference: "ASR-2026-000001",
+      clientId: "u-party-kwame",
+      clientName: "Kwame Asare",
+      clientEmail: "party.kwame@ejustice.demo",
+      clientPhone: "024 000 0001",
+      areaOfPractice: "Land & property",
+      region: "Greater Accra",
+      description:
+        "DEMO DATA — I need a lawyer to review a land purchase agreement and advise on the registration process before completion.",
+      urgency: "normal",
+      stage: "under_review",
+      serviceCharge: 300,
+      paymentStatus: "unpaid",
+      createdAt: iso(3, 10),
+      updatedAt: iso(3, 11),
+    },
+  ];
+
+  const serviceConfig: ServiceConfig = {
+    id: "default",
+    assistanceServiceCharge: 300,
+    featuredLawyerPrice: 250,
+    featuredDurationDays: 30,
+    updatedAt: iso(30),
+  };
+
   return {
     profiles,
     courts,
@@ -355,6 +685,7 @@ export function buildSeed(): DemoDB {
     hearings,
     notifications: [
       { id: "n-1", userId: "u-party-efua", title: "Hearing scheduled", body: "A directions hearing has been scheduled for your case EJ-2026-000002.", link: "/portal/cases/cs-0002", readAt: null, createdAt: iso(15) },
+      { id: "n-2", userId: "u-party-efua", title: "Message from eJustice staff", body: "Kofi Amankwah replied about your application EGA-2026-000002.", link: "/portal/messages/cv-1", readAt: null, createdAt: iso(2, 15) },
     ],
     auditEvents,
     lawyers,
@@ -362,7 +693,17 @@ export function buildSeed(): DemoDB {
     invitations,
     drafts: [],
     judgments,
-    counters: { cases: 2, hearings: 2, docs: 0 },
+    caseTypes,
+    applications,
+    applicationEvents,
+    applicationDocuments: [],
+    payments,
+    conversations,
+    messages,
+    scheduledHearings,
+    assistanceRequests,
+    serviceConfig,
+    counters: { cases: 2, hearings: 2, docs: 0, applications: 2, payments: 1, assistance: 1 },
   };
 }
 

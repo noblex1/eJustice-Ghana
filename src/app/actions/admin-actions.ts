@@ -154,7 +154,7 @@ export async function updateAccountAction(formData: FormData): Promise<ActionSta
   const role = String(formData.get("role") ?? "");
   const courtId = String(formData.get("courtId") ?? "") || undefined;
   const status = String(formData.get("status") ?? "");
-  if (!["party", "lawyer", "judge", "registrar", "admin"].includes(role)) {
+  if (!["party", "lawyer", "judge", "registrar", "staff", "admin"].includes(role)) {
     return { error: "Choose a role." };
   }
   if (!["active", "suspended"].includes(status)) {

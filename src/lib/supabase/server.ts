@@ -32,3 +32,43 @@ export function serverSupabase() {
 export function supabaseConfigured(): boolean {
   return !!process.env.NEXT_PUBLIC_SUPABASE_URL;
 }
+
+/**
+ * Service-role client. Bypasses RLS entirely — for trusted server
+ * actions only (signup provisioning, registrar writes, invitation
+ * token lookups, audit inserts). NEVER import from client components:
+ * the key must never reach the browser bundle.
+ */
+export function serviceSupabase() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !serviceKey) {
+    throw new Error(
+      "SUPABASE_SERVICE_ROLE_KEY is not configured. Set it in .env.local from Supabase Dashboard → Settings → API.",
+    );
+  }
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/**
+ * Data-mode switch. When Supabase is the system of record, user data
+ * (auth, profiles, cases, hearings, documents, notifications) is read
+ * and written through Supabase; the JSON demo store remains available
+ * as an offline/dev fallback only.
+ *
+ *   SUPABASE_DATA_MODE=supabase  → Supabase is authoritative
+ *   unset / anything else        → demo store (current behaviour)
+ */
+export type DataMode = "demo" | "supabase";
+
+export function dataMode(): DataMode {
+  return process.env.SUPABASE_DATA_MODE === "supabase"
+    ? "supabase"
+    : "demo";
+}
+
+export function isSupabaseDataMode(): boolean {
+  return dataMode() === "supabase";
+}

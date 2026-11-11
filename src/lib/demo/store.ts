@@ -28,11 +28,40 @@ function load(): DemoDB {
 
 /**
  * Repairs an older persisted store by adding collections introduced by
- * newer feature work (judgments library etc.). Without this the file
- * load succeeds and the page then crashes on the missing array.
+ * newer feature work (judgments library, services platform etc.).
+ * Without this the file load succeeds and the page then crashes on the
+ * missing array.
  */
 function migrate(db: DemoDB): DemoDB {
   if (typeof db.judgments === "undefined") db.judgments = buildSeed().judgments;
+
+  /* Services platform (v2 MVP): backfill collections and seed rows into
+   * pre-existing stores so the new features work without a reset. */
+  const fresh = buildSeed();
+  const seedBackfill: (keyof DemoDB)[] = [
+    "caseTypes",
+    "applications",
+    "applicationEvents",
+    "applicationDocuments",
+    "payments",
+    "conversations",
+    "messages",
+    "scheduledHearings",
+    "assistanceRequests",
+  ];
+  for (const key of seedBackfill) {
+    if (typeof db[key] === "undefined") {
+      (db as unknown as Record<string, unknown>)[key] = fresh[key];
+    }
+  }
+  if (typeof db.serviceConfig === "undefined") db.serviceConfig = fresh.serviceConfig;
+  if (typeof db.counters === "undefined" || typeof (db.counters as { applications?: number }).applications !== "number") {
+    db.counters = { ...fresh.counters };
+  }
+  /* Service staff accounts must exist in older stores. */
+  for (const staff of fresh.profiles.filter((p) => p.role === "staff")) {
+    if (!db.profiles.some((p) => p.id === staff.id)) db.profiles.push(staff);
+  }
   return db;
 }
 
