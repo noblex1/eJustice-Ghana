@@ -356,7 +356,7 @@ export async function requestInfoStateAction(
 const filingSchema = z.object({
   applicationId: z.string().min(1),
   courtId: z.string().trim().optional(),
-  courtName: z.string().trim().min(2, "Enter the court where the matter was filed.").max(160),
+  courtName: z.string().trim().max(160).optional(),
   courtFileRef: z.string().trim().min(2, "Enter the court file reference.").max(80),
   filedAt: z.string().trim().optional(),
   filingNotes: z.string().trim().max(2000).optional(),
@@ -375,7 +375,7 @@ export async function recordCourtFilingAction(payload: {
   if (!parsed.success) {
     return { error: "Enter the court and file reference.", fieldErrors: flattenIssues(parsed.error) };
   }
-  const { applicationId, courtId, courtName, courtFileRef, filedAt, filingNotes } = parsed.data;
+  const { applicationId, courtId, courtFileRef, filedAt, filingNotes } = parsed.data;
   if (filedAt && Number.isNaN(new Date(filedAt).getTime())) {
     return { error: "Enter a valid filing date." };
   }
@@ -387,14 +387,24 @@ export async function recordCourtFilingAction(payload: {
     const now = new Date().toISOString();
 
     let resolvedCourtId: string | undefined;
+    let courtName: string | undefined;
     if (courtId) {
       const court = db.courts.find((c) => c.id === courtId);
       if (!court) return { error: "That court is not in the register." };
       resolvedCourtId = court.id;
+      // A register selection supplies the court name when no manual override was typed.
+      courtName = court.name;
+    }
+    if (!courtName && !parsed.data.courtName) {
+      return { error: "Enter the court and file reference." };
+    }
+    if (!courtName) courtName = parsed.data.courtName as string;
+    if (courtName.trim().length < 2) {
+      return { error: "Enter the court where the matter was filed." };
     }
 
     app.courtId = resolvedCourtId ?? app.courtId;
-    app.courtName = courtName;
+    app.courtName = courtName.trim();
     app.courtFileRef = courtFileRef;
     app.courtFiledAt = parseIsoDate(filedAt) ?? now;
     app.filingNotes = filingNotes || undefined;
