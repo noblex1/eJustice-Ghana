@@ -1,10 +1,26 @@
 "use server";
 
+/**
+ * Legal-assistance request actions (§9). Dual data mode:
+ * `SUPABASE_DATA_MODE=supabase` routes every mutation through
+ * src/lib/supabase/services-db.ts (0010/0011 schema); otherwise the demo
+ * JSON store is used. Permission checks are shared by both.
+ */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireActiveUser, requireRole } from "@/lib/auth";
 import { withDB } from "@/lib/demo/store";
 import { writeAudit, notifyMany } from "@/lib/audit";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getAssistanceRequestSb,
+  getLawyerListingSb,
+  getServiceConfigSb,
+  insertAssistanceRequestSb,
+  listStaffProfilesSb,
+  nextAssistanceReferenceSb,
+  updateAssistanceRequestSb,
+} from "@/lib/supabase/services-db";
 import { REGIONS } from "@/lib/constants";
 import { getServiceConfig } from "@/lib/queries/services";
 import { lawyerPracticeAreas } from "@/lib/queries";
@@ -48,6 +64,26 @@ const optionalRegion = z
   )
   .transform((r) => (r === "" ? undefined : r));
 
+/* Shared helpers ----------------------------------------------------- */
+
+/** All active staff/admin ids — notification recipients. Works in both
+ *  data modes (audit.ts routes the writes). */
+async function activeStaffIds(): Promise<string[]> {
+  if (isSupabaseDataMode()) {
+    return (await listStaffProfilesSb()).map((p) => p.id);
+  }
+  const { getDB } = await import("@/lib/demo/store");
+  return getDB()
+    .profiles.filter((p) => (p.role === "staff" || p.role === "admin") && p.status === "active")
+    .map((p) => p.id);
+}
+
+/** `description` lives in the assistance_requests table but is not part
+ *  of the typed patch surface of updateAssistanceRequestSb (it is spread
+ *  straight into the PostgREST update). The client clarification flow
+ *  appends to it, so it is passed through with a narrow assertion. */
+type AssistancePatchSb = Parameters<typeof updateAssistanceRequestSb>[1];
+
 /* Submit (client) ---------------------------------------------------- */
 
 const submitSchema = z.object({
@@ -68,6 +104,45 @@ export async function submitAssistanceRequestAction(payload: unknown): Promise<A
     return { error: "Check the request details.", fieldErrors: errorsOf(parsed.error) };
   }
 
+  if (isSupabaseDataMode()) {
+    const reference = await nextAssistanceReferenceSb();
+    const serviceCharge = (await getServiceConfigSb()).assistanceServiceCharge;
+    const { id } = await insertAssistanceRequestSb({
+      reference,
+      clientId: user.id,
+      clientName: user.fullName,
+      clientEmail: user.email,
+      clientPhone: user.phone ?? "",
+      areaOfPractice: parsed.data.areaOfPractice,
+      region: parsed.data.region,
+      description: parsed.data.description,
+      urgency: parsed.data.urgency,
+      serviceCharge,
+    });
+
+    notifyMany(
+      await activeStaffIds(),
+      "New legal assistance request",
+      `${user.fullName} submitted request ${reference}.`,
+      `/portal/staff/assistance/${id}`,
+    );
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "assistance.submitted",
+      targetType: "assistance_request",
+      targetId: id,
+      detail: `${reference}${parsed.data.areaOfPractice ? ` — ${parsed.data.areaOfPractice}` : ""}`,
+    });
+    revalidatePath("/portal/assistance");
+    revalidatePath("/portal/staff/assistance");
+    return { ok: true, values: { requestId: id, reference } };
+  }
+
+  /* Demo branch: resolve the (now async) service config before the
+   * synchronous store transaction. */
+  const serviceCharge = (await getServiceConfig()).assistanceServiceCharge;
+
   return withDB((db) => {
     const now = new Date().toISOString();
     const seq = ++db.counters.assistance;
@@ -84,7 +159,7 @@ export async function submitAssistanceRequestAction(payload: unknown): Promise<A
       description: parsed.data.description,
       urgency: parsed.data.urgency,
       stage: "submitted",
-      serviceCharge: getServiceConfig().assistanceServiceCharge,
+      serviceCharge,
       paymentStatus: "unpaid",
       createdAt: now,
       updatedAt: now,
@@ -139,6 +214,40 @@ export async function provideAssistanceInfoAction(payload: unknown): Promise<Act
   const parsed = infoSchema.safeParse(payload);
   if (!parsed.success) {
     return { error: "Check the information.", fieldErrors: errorsOf(parsed.error) };
+  }
+
+  if (isSupabaseDataMode()) {
+    const request = await getAssistanceRequestSb(parsed.data.requestId);
+    if (!request) return { error: "Assistance request not found." };
+    if (request.clientId !== user.id) return { error: "You can only update your own request." };
+    if (!CLIENT_UPDATABLE_STAGES.includes(request.stage)) {
+      return { error: "This request can no longer be updated here — use messages instead." };
+    }
+
+    const stamp = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    await updateAssistanceRequestSb(request.id, {
+      description: `${request.description}\n\n[Client update ${stamp}] ${parsed.data.note}`,
+    } as AssistancePatchSb);
+
+    notifyMany(
+      await activeStaffIds(),
+      "Client added information",
+      `${request.clientName} added clarifying information to ${request.reference}.`,
+      `/portal/staff/assistance/${request.id}`,
+    );
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "assistance.client_update",
+      targetType: "assistance_request",
+      targetId: request.id,
+      detail: request.reference,
+    });
+    revalidatePath("/portal/assistance");
+    revalidatePath(`/portal/assistance/${request.id}`);
+    revalidatePath("/portal/staff/assistance");
+    revalidatePath(`/portal/staff/assistance/${request.id}`);
+    return { ok: true, message: "Information added to your request." };
   }
 
   return withDB((db) => {
@@ -205,6 +314,64 @@ export async function updateAssistanceRequestAction(payload: unknown): Promise<A
   const { requestId, stage, proposalNote, proposedLawyerId, serviceCharge, staffNote } = parsed.data;
   if (stage !== undefined && !ASSISTANCE_STAGES.includes(stage as AssistanceStage)) {
     return { error: "Choose a valid stage." };
+  }
+
+  if (isSupabaseDataMode()) {
+    const request = await getAssistanceRequestSb(requestId);
+    if (!request) return { error: "Assistance request not found." };
+
+    const patch: AssistancePatchSb = {};
+    if (serviceCharge !== undefined) {
+      patch.serviceCharge = serviceCharge;
+    }
+    if (staffNote !== undefined) {
+      patch.staffNotes = staffNote || null;
+    }
+    if (proposedLawyerId !== undefined) {
+      if (proposedLawyerId === "") {
+        patch.proposedLawyerId = null;
+        patch.proposedLawyerName = null;
+      } else {
+        const listing = await getLawyerListingSb(proposedLawyerId);
+        if (!listing) return { error: "Choose a valid lawyer." };
+        if (listing.verification === "pending") {
+          return { error: "Only verified lawyers can be proposed to a client." };
+        }
+        patch.proposedLawyerId = listing.id;
+        patch.proposedLawyerName = listing.fullName;
+      }
+    }
+    if (proposalNote !== undefined) {
+      patch.proposalNote = proposalNote || null;
+    }
+
+    const stageChanged = stage !== undefined && stage !== request.stage;
+    if (stage !== undefined && stageChanged) {
+      patch.stage = stage as AssistanceStage;
+    }
+    await updateAssistanceRequestSb(request.id, patch);
+
+    if (stageChanged) {
+      notifyMany(
+        [request.clientId],
+        "Assistance request update",
+        `Your request ${request.reference} is now at stage: ${stage}.`,
+        `/portal/assistance/${request.id}`,
+      );
+    }
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "assistance.updated",
+      targetType: "assistance_request",
+      targetId: request.id,
+      detail: `${request.reference}${stageChanged ? ` — stage ${stage}` : ""}`,
+    });
+    revalidatePath("/portal/staff/assistance");
+    revalidatePath(`/portal/staff/assistance/${request.id}`);
+    revalidatePath("/portal/assistance");
+    revalidatePath(`/portal/assistance/${request.id}`);
+    return { ok: true, message: "Request updated." };
   }
 
   return withDB((db) => {
@@ -291,6 +458,35 @@ export async function rejectAssistanceRequestAction(payload: unknown): Promise<A
   const parsed = rejectSchema.safeParse(payload);
   if (!parsed.success) {
     return { error: "Check the rejection details.", fieldErrors: errorsOf(parsed.error) };
+  }
+
+  if (isSupabaseDataMode()) {
+    const request = await getAssistanceRequestSb(parsed.data.requestId);
+    if (!request) return { error: "Assistance request not found." };
+    await updateAssistanceRequestSb(request.id, {
+      stage: "rejected",
+      rejectionReason: parsed.data.reason,
+    });
+
+    notifyMany(
+      [request.clientId],
+      "Assistance request rejected",
+      `Your request ${request.reference} was rejected. See the request page for the reason.`,
+      `/portal/assistance/${request.id}`,
+    );
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "assistance.rejected",
+      targetType: "assistance_request",
+      targetId: request.id,
+      detail: request.reference,
+    });
+    revalidatePath("/portal/staff/assistance");
+    revalidatePath(`/portal/staff/assistance/${request.id}`);
+    revalidatePath("/portal/assistance");
+    revalidatePath(`/portal/assistance/${request.id}`);
+    return { ok: true, message: "Request rejected and the client notified." };
   }
 
   return withDB((db) => {

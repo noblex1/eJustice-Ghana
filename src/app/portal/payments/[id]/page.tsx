@@ -51,16 +51,16 @@ export default async function PaymentDetailPage({
 }) {
   const user = await requireActiveUser();
   const { id } = await params;
-  const payment = getPayment(id);
+  const payment = await getPayment(id);
   if (!payment) notFound();
 
   const isStaff = atLeast(user, ["staff", "admin"]);
   if (payment.payerId !== user.id && !isStaff) notFound();
 
-  const caseType = payment.caseTypeId ? getCaseType(payment.caseTypeId) : undefined;
+  const caseType = payment.caseTypeId ? await getCaseType(payment.caseTypeId) : undefined;
   const application =
     payment.purpose === "case_filing" && payment.linkedId
-      ? getApplicationById(payment.linkedId)
+      ? await getApplicationById(payment.linkedId)
       : undefined;
   const sandbox = !isPayBayConfigured() || !payment.checkoutUrl;
   const isPaid = payment.status === "paid";

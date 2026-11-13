@@ -7,8 +7,9 @@ import "server-only";
 import { cache } from "react";
 import { getDB } from "./demo/store";
 import type { DemoDB } from "./demo/seed";
-import type { DraftRecord, Judgment, LawyerListing, PracticeArea, Profile, PublicResource, CaseRecord, Court } from "./types";
+import type { DraftRecord, Judgment, LawyerListing, Notification, PracticeArea, Profile, PublicResource, CaseRecord, Court } from "./types";
 import { canViewCase } from "./permissions";
+import { isSupabaseDataMode, serviceSupabase } from "./supabase/server";
 
 export interface CourtFilters {
   region?: string;
@@ -112,15 +113,43 @@ export const listPublicHearings = cache((): PublicHearingView[] => {
 /* ------------------------------------------------------------------ */
 /* Authenticated views                                                 */
 
-export const listNotifications = cache((userId: string) =>
-  getDB()
+/** Dual-mode notifications read: the `notifications` table when Supabase
+ *  is the system of record, the demo store otherwise. */
+export const listNotifications = cache(async (userId: string): Promise<Notification[]> => {
+  if (isSupabaseDataMode()) {
+    const { data, error } = await serviceSupabase()
+      .from("notifications")
+      .select("id,user_id,title,body,link,read_at,created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(`Supabase notifications read failed: ${error.message}`);
+    return (data ?? []).map((n: Record<string, unknown>) => ({
+      id: String(n.id),
+      userId: String(n.user_id),
+      title: String(n.title),
+      body: String(n.body ?? ""),
+      link: n.link ? String(n.link) : undefined,
+      readAt: n.read_at ? new Date(String(n.read_at)).toISOString() : null,
+      createdAt: new Date(String(n.created_at)).toISOString(),
+    }));
+  }
+  return getDB()
     .notifications.filter((n) => n.userId === userId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-);
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+});
 
-export const unreadNotificationCount = cache((userId: string) =>
-  getDB().notifications.filter((n) => n.userId === userId && !n.readAt).length,
-);
+export const unreadNotificationCount = cache(async (userId: string): Promise<number> => {
+  if (isSupabaseDataMode()) {
+    const { count, error } = await serviceSupabase()
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .is("read_at", null);
+    if (error) throw new Error(`Supabase notifications read failed: ${error.message}`);
+    return count ?? 0;
+  }
+  return getDB().notifications.filter((n) => n.userId === userId && !n.readAt).length;
+});
 
 /** Cases visible to a user. A staff role must NOT expose every case —
  *  officials are scoped to their own court. */

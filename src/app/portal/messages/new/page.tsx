@@ -91,7 +91,7 @@ export default async function NewMessagePage({
   };
 
   if (sp.application) {
-    const application = getApplicationById(sp.application);
+    const application = await getApplicationById(sp.application);
     const mine = application && (application.applicantId === user.id || user.role === "staff" || user.role === "admin");
     if (mine && application) {
       info = {
@@ -103,7 +103,7 @@ export default async function NewMessagePage({
       };
     }
   } else if (sp.assistance) {
-    const request = getAssistanceRequest(user, sp.assistance);
+    const request = await getAssistanceRequest(user, sp.assistance);
     if (request) {
       info = {
         context: "assistance",
@@ -114,7 +114,7 @@ export default async function NewMessagePage({
       };
     }
   } else if (sp.lawyer) {
-    const listing = getLawyerListingById(sp.lawyer);
+    const listing = await getLawyerListingById(sp.lawyer);
     if (listing && listing.userId && listing.userId !== user.id) {
       info = {
         context: "lawyer",

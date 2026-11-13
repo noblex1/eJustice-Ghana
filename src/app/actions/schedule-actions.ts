@@ -4,6 +4,10 @@
  * Hearing schedule management (§6). eJustice Ghana staff obtain hearing
  * lists from court registries, publish them and keep them up to date.
  * The source and last-updated date accompany every published entry.
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes every mutation
+ * through src/lib/supabase/services-db.ts (0010/0011 schema); otherwise
+ * the demo JSON store is used. Permission checks are shared by both.
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -13,6 +17,14 @@ import { withDB } from "@/lib/demo/store";
 import { canManageHearingSchedule, PermissionError } from "@/lib/permissions";
 import { writeAudit } from "@/lib/audit";
 import { flattenIssues } from "@/lib/validation";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  deleteScheduledHearingSb,
+  getCourtByIdSb,
+  insertScheduledHearingSb,
+  listScheduledHearingsSb,
+  updateScheduledHearingSb,
+} from "@/lib/supabase/services-db";
 import type { Profile, ScheduledHearing, ScheduledHearingStatus } from "@/lib/types";
 import type { ActionState } from "@/lib/action-state";
 
@@ -74,6 +86,45 @@ export async function createScheduledHearingAction(payload: unknown): Promise<Ac
   today.setHours(0, 0, 0, 0);
   if (new Date(scheduledAt).getTime() < today.getTime()) {
     return { error: "The hearing date must be today or in the future." };
+  }
+
+  if (isSupabaseDataMode()) {
+    let courtName = data.courtName?.trim() ?? "";
+    let courtId: string | undefined;
+    if (data.courtId) {
+      const court = await getCourtByIdSb(data.courtId);
+      if (!court) return { error: "That court is not in the register." };
+      courtId = court.id;
+      courtName = court.name;
+    }
+    if (!courtName) return { error: "Choose a court or enter the court name." };
+
+    const { id } = await insertScheduledHearingSb({
+      courtId,
+      courtName,
+      region: data.region || undefined,
+      location: data.location,
+      caseRef: data.caseRef || undefined,
+      caseTitle: data.caseTitle || undefined,
+      partiesInfo: data.partiesInfo || undefined,
+      hearingType: data.hearingType,
+      scheduledAt,
+      source: data.source,
+      note: data.note || undefined,
+      published: data.published ?? true,
+      addedById: user.id,
+      addedByName: user.fullName,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "schedule.created",
+      targetType: "scheduled_hearing",
+      targetId: id,
+      detail: `${courtName} — ${scheduledAt}`,
+    });
+    revalidateSchedule();
+    return { ok: true, message: "Hearing added to the schedule." };
   }
 
   const result = withDB((db): { error: string } | { hearing: ScheduledHearing } => {
@@ -168,6 +219,65 @@ export async function updateScheduledHearingAction(payload: {
   }
   const { id, ...patch } = parsed.data;
 
+  if (isSupabaseDataMode()) {
+    const hearings = await listScheduledHearingsSb({});
+    const hearing = hearings.find((h) => h.id === id);
+    if (!hearing) return { error: "That schedule entry no longer exists." };
+
+    const sbPatch: Parameters<typeof updateScheduledHearingSb>[1] = {};
+    let courtName = hearing.courtName;
+    let status = hearing.status;
+
+    if (patch.courtId !== undefined) {
+      if (patch.courtId) {
+        const court = await getCourtByIdSb(patch.courtId);
+        if (!court) return { error: "That court is not in the register." };
+        sbPatch.courtId = court.id;
+        sbPatch.courtName = court.name;
+        courtName = court.name;
+      } else {
+        sbPatch.courtId = null;
+      }
+    }
+    if (patch.courtName !== undefined && patch.courtName.trim()) {
+      sbPatch.courtName = patch.courtName.trim();
+      courtName = patch.courtName.trim();
+    }
+    if (patch.region !== undefined) sbPatch.region = patch.region || null;
+    if (patch.location !== undefined) sbPatch.location = patch.location;
+    if (patch.scheduledAt !== undefined && patch.scheduledAt.trim()) {
+      const scheduledAt = parseScheduleDate(patch.scheduledAt);
+      if (!scheduledAt) return { error: "Enter a valid date and time." };
+      sbPatch.scheduledAt = scheduledAt;
+    }
+    if (patch.hearingType !== undefined) sbPatch.hearingType = patch.hearingType;
+    if (patch.caseRef !== undefined) sbPatch.caseRef = patch.caseRef || null;
+    if (patch.caseTitle !== undefined) sbPatch.caseTitle = patch.caseTitle || null;
+    if (patch.partiesInfo !== undefined) sbPatch.partiesInfo = patch.partiesInfo || null;
+    if (patch.source !== undefined) sbPatch.source = patch.source;
+    if (patch.note !== undefined) sbPatch.note = patch.note || null;
+    if (patch.status !== undefined) {
+      sbPatch.status = patch.status;
+      status = patch.status;
+    }
+    if (patch.published !== undefined) sbPatch.published = patch.published;
+
+    if (Object.keys(sbPatch).length > 0) {
+      await updateScheduledHearingSb(id, sbPatch);
+    }
+
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "schedule.updated",
+      targetType: "scheduled_hearing",
+      targetId: id,
+      detail: `${courtName} — ${status}${patch.published === undefined ? "" : `, ${patch.published ? "published" : "unpublished"}`}`,
+    });
+    revalidateSchedule();
+    return { ok: true, message: "Schedule entry updated." };
+  }
+
   const result = withDB((db): { error: string } | { hearing: ScheduledHearing } => {
     const hearing = db.scheduledHearings.find((h) => h.id === id);
     if (!hearing) return { error: "That schedule entry no longer exists." };
@@ -224,6 +334,23 @@ export async function removeScheduledHearingAction(payload: { id: string }): Pro
   const id = String(payload.id ?? "");
   if (!id) return { error: "Schedule entry not found." };
 
+  if (isSupabaseDataMode()) {
+    const hearings = await listScheduledHearingsSb({});
+    const hearing = hearings.find((h) => h.id === id);
+    if (!hearing) return { error: "That schedule entry no longer exists." };
+    await deleteScheduledHearingSb(id);
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "schedule.removed",
+      targetType: "scheduled_hearing",
+      targetId: id,
+      detail: `${hearing.courtName} — ${hearing.scheduledAt}`,
+    });
+    revalidateSchedule();
+    return { ok: true, message: "Schedule entry removed." };
+  }
+
   const result = withDB((db): { error: string } | { courtName: string } => {
     const index = db.scheduledHearings.findIndex((h) => h.id === id);
     if (index === -1) return { error: "That schedule entry no longer exists." };
@@ -272,6 +399,76 @@ export async function bulkUploadScheduledHearingsAction(formData: FormData): Pro
 
   let created = 0;
   const skipped: string[] = [];
+
+  if (isSupabaseDataMode()) {
+    const lines = csv.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      const raw = lines[i].trim();
+      if (!raw || raw.startsWith("#")) continue;
+      const cells = raw.split(/\s*[|,]\s*/).map((c) => c.trim());
+      const [courtName, location, scheduledAtRaw, hearingType, caseRef, caseTitle, region, source, note] = cells;
+      const fail = (reason: string) => {
+        skipped.push(`Line ${i + 1}: ${reason}`);
+      };
+
+      if (!courtName || !location || !scheduledAtRaw || !hearingType) {
+        fail("Each line needs at least court name, location, date and hearing type.");
+        continue;
+      }
+      const scheduledAt = parseScheduleDate(scheduledAtRaw);
+      if (!scheduledAt) {
+        fail(`could not read the date “${scheduledAtRaw}”.`);
+        continue;
+      }
+      if (new Date(scheduledAt).getTime() < today.getTime()) {
+        fail("the hearing date is in the past.");
+        continue;
+      }
+      if (!source || source.length < 3) {
+        fail("enter the source of the entry (at least 3 characters).");
+        continue;
+      }
+
+      try {
+        await insertScheduledHearingSb({
+          courtName,
+          region: region || undefined,
+          location,
+          caseRef: caseRef || undefined,
+          caseTitle: caseTitle || undefined,
+          hearingType,
+          scheduledAt,
+          source,
+          note: note || undefined,
+          published: true,
+          addedById: user.id,
+          addedByName: user.fullName,
+        });
+      } catch (err) {
+        fail(err instanceof Error ? err.message : "the entry could not be saved.");
+        continue;
+      }
+      created += 1;
+    }
+
+    if (created > 0) {
+      writeAudit({
+        actorId: user.id,
+        actorLabel: staffLabel(user),
+        action: "schedule.bulk_import",
+        targetType: "scheduled_hearing",
+        targetId: "bulk",
+        detail: `${created} entries imported`,
+      });
+    }
+
+    revalidateSchedule();
+    return {
+      ok: created > 0,
+      message: `Imported ${created} hearing${created === 1 ? "" : "s"} (${skipped.length} skipped).`,
+      errors: skipped.length > 0 ? skipped : undefined,
+    };
+  }
 
   withDB((db) => {
     const now = new Date().toISOString();

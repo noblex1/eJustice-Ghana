@@ -67,7 +67,7 @@ export default async function ApplicationDetailPage({
   const user = await requireActiveUser();
   const { id } = await params;
   const { submitted } = await searchParams;
-  const view = getApplicationView(user, id);
+  const view = await getApplicationView(user, id);
   if (!view) notFound();
 
   const { application, caseType, court, events, documents, payments, assignedStaff } = view;

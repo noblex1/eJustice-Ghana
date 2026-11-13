@@ -39,12 +39,12 @@ export default async function StaffApplicationsPage({
 }) {
   await requireRole("staff", "admin");
   const filters = await searchParams;
-  const rows = listAllApplications({
+  const rows = await listAllApplications({
     stage: filters.stage || undefined,
     paymentStatus: filters.paymentStatus || undefined,
     q: filters.q?.trim() || undefined,
   });
-  const metrics = applicationMetrics();
+  const metrics = await applicationMetrics();
 
   const METRICS: Array<[string, number]> = [
     ["Submitted", metrics.submitted],

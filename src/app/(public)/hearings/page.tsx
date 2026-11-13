@@ -22,8 +22,8 @@ export default async function PublicHearingsPage({
 }) {
   const { q } = await searchParams;
   const hearings = listPublicHearings();
-  const schedules = listPublishedScheduledHearings({ q: q?.trim() || undefined });
-  const lastUpdated = scheduleLastUpdated();
+  const schedules = await listPublishedScheduledHearings({ q: q?.trim() || undefined });
+  const lastUpdated = await scheduleLastUpdated();
 
   return (
     <>

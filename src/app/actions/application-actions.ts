@@ -5,6 +5,10 @@
  * service. An application is the organisation's own pipeline record; it
  * becomes a court case only after staff file it at the court and the
  * court accepts the filing.
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes every mutation
+ * through src/lib/supabase/services-db.ts (0010/0011 schema); otherwise
+ * the demo JSON store is used. Permission checks are shared by both.
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -23,11 +27,23 @@ import {
   canProcessApplications,
 } from "@/lib/permissions";
 import { writeAudit, notifyMany } from "@/lib/audit";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getApplicationByIdSb,
+  getCaseTypeSb,
+  getCourtByIdSb,
+  insertApplicationEventSb,
+  insertApplicationSb,
+  insertApplicationDocumentSb,
+  listStaffProfilesSb,
+  nextApplicationReferenceSb,
+  updateApplicationSb,
+  type ApplicationEventType,
+  type AppDocCategory,
+} from "@/lib/supabase/services-db";
+import { applicationObjectPath, uploadToCaseFilesSb } from "@/lib/supabase/storage";
 import type { ActionState } from "@/lib/action-state";
-import type { ApplicationDocument, ApplicationEvent } from "@/lib/types";
-
-type ApplicationEventType = ApplicationEvent["type"];
-type AppDocCategory = ApplicationDocument["category"];
+import type { ApplicationEvent } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
 /* Validation                                                          */
@@ -87,6 +103,20 @@ const provideInfoSchema = z.object({
   extraAnswers: z.record(z.string(), z.string()).optional(),
 });
 
+/* Shared helpers ----------------------------------------------------- */
+
+/** All active staff/admin ids — notification recipients. Works in both
+ *  data modes (audit.ts routes the writes). */
+async function activeStaffIds(): Promise<string[]> {
+  if (isSupabaseDataMode()) {
+    return (await listStaffProfilesSb()).map((p) => p.id);
+  }
+  const { getDB } = await import("@/lib/demo/store");
+  return getDB()
+    .profiles.filter((p) => (p.role === "staff" || p.role === "admin") && p.status === "active")
+    .map((p) => p.id);
+}
+
 /* ------------------------------------------------------------------ */
 /* Submit an application (client side of the service)                  */
 
@@ -106,6 +136,68 @@ export async function submitApplicationAction(payload: unknown): Promise<ActionS
     };
   }
   const data = parsed.data;
+
+  if (isSupabaseDataMode()) {
+    const caseType = await getCaseTypeSb(data.caseTypeId);
+    if (!caseType || !caseType.active) {
+      return { error: "That case type is not currently available." };
+    }
+    if (data.courtId && !(await getCourtByIdSb(data.courtId))) {
+      return { error: "Choose a valid court." };
+    }
+
+    const reference = await nextApplicationReferenceSb();
+    const { id } = await insertApplicationSb({
+      reference,
+      caseTypeId: caseType.id,
+      courtId: data.courtId || undefined,
+      applicantId: user.id,
+      applicantName: data.applicant.fullName,
+      applicantEmail: data.applicant.email,
+      applicantPhone: data.applicant.phone,
+      applicantAddress: data.applicant.address,
+      opposingParty:
+        data.opposingParty && data.opposingParty.fullName
+          ? {
+              fullName: data.opposingParty.fullName,
+              address: data.opposingParty.address,
+              phone: data.opposingParty.phone || undefined,
+              email: data.opposingParty.email || undefined,
+            }
+          : undefined,
+      title: data.title,
+      description: data.description,
+      extraInfo: { ...data.extraInfo },
+    });
+
+    await insertApplicationEventSb({
+      applicationId: id,
+      type: "submitted",
+      label: "Application submitted",
+      detail: "Application submitted online; awaiting review by eJustice Ghana staff.",
+      actorId: user.id,
+      actorLabel: user.fullName,
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "application.submitted",
+      targetType: "application",
+      targetId: id,
+      detail: `${caseType.name} — ${reference}`,
+    });
+    notifyMany(
+      await activeStaffIds(),
+      "New case application",
+      `${reference} — ${caseType.name} submitted by ${user.fullName}.`,
+      `/portal/staff/applications/${id}`,
+    );
+
+    revalidatePath("/portal/applications");
+    revalidatePath("/portal/staff");
+    return { ok: true, values: { applicationId: id, reference } };
+  }
 
   const result = withDB((db) => {
     const caseType = db.caseTypes.find((t) => t.id === data.caseTypeId);
@@ -200,8 +292,9 @@ export interface UploadResult extends ActionState {
 
 const DOC_CATEGORIES: AppDocCategory[] = ["client", "filing", "receipt", "acknowledgement", "other"];
 
-/** Client/staff upload for an application document. Bytes are stored
- *  under `.data/uploads/<applicationId>/` in demo mode. */
+/** Client/staff upload for an application document. Bytes live under
+ *  .data/uploads/<applicationId>/ in demo mode and in the private
+ *  `case-files` bucket in Supabase mode. */
 export async function uploadApplicationDocumentAction(
   formData: FormData,
 ): Promise<UploadResult> {
@@ -231,6 +324,77 @@ export async function uploadApplicationDocumentAction(
     ? (categoryRaw as AppDocCategory)
     : "client";
   const bytes = Buffer.from(await file.arrayBuffer());
+
+  if (isSupabaseDataMode()) {
+    const application = await getApplicationByIdSb(applicationId);
+    if (!application) {
+      return { error: "Application not found." };
+    }
+    const isClient = canClientUpdateApplication(user, application);
+    const isStaff = canProcessApplications(user);
+    if (!isClient && !isStaff) throw new PermissionError();
+
+    let requirement: string | undefined;
+    if (requirementRaw) {
+      const caseType = await getCaseTypeSb(application.caseTypeId);
+      if (!caseType || !caseType.requiredDocuments.includes(requirementRaw)) {
+        return { error: "Choose a required document from this case type's list." };
+      }
+      requirement = requirementRaw;
+    }
+
+    const safeName = file.name.replace(/[^\w.-]+/g, "-");
+    const storagePath = applicationObjectPath(application.id, safeName);
+    await uploadToCaseFilesSb(storagePath, bytes, file.type);
+
+    const docId = `ad-${crypto.randomUUID().slice(0, 10)}`;
+    await insertApplicationDocumentSb({
+      id: docId,
+      applicationId: application.id,
+      name,
+      mime: file.type,
+      size: file.size,
+      requirement,
+      category,
+      uploadedById: user.id,
+      uploadedByName: user.fullName,
+      uploadedByRole: user.role,
+      storagePath,
+      uploadedAt: new Date().toISOString(),
+    });
+
+    await insertApplicationEventSb({
+      applicationId: application.id,
+      type: "document_added",
+      label: "Document added",
+      detail: `${name}${requirement ? ` (${requirement})` : ""} uploaded by ${user.fullName}.`,
+      actorId: user.id,
+      actorLabel: user.fullName,
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "application.document_added",
+      targetType: "application",
+      targetId: application.id,
+      detail: name,
+    });
+
+    if (isClient) {
+      notifyMany(
+        await activeStaffIds(),
+        "Document added to application",
+        `${application.reference}: ${name} uploaded by the client.`,
+        `/portal/staff/applications/${application.id}`,
+      );
+    }
+
+    revalidatePath(`/portal/applications/${application.id}`);
+    revalidatePath("/portal/applications");
+    revalidatePath("/portal/staff");
+    return { ok: true, documentId: docId };
+  }
 
   const result = withDB((db) => {
     const application = db.applications.find((a) => a.id === applicationId);
@@ -350,6 +514,60 @@ export async function provideInfoAction(payload: {
   }
   if (trimmedNote && trimmedNote.length < 10) {
     return { error: "Write at least 10 characters.", fieldErrors: { note: "Write at least 10 characters." } };
+  }
+
+  if (isSupabaseDataMode()) {
+    const application = await getApplicationByIdSb(applicationId);
+    if (!application || !canClientUpdateApplication(user, application)) {
+      throw new PermissionError();
+    }
+    if (application.stage !== "awaiting_info") {
+      return { error: "This application is not currently awaiting information." };
+    }
+
+    const description = trimmedNote
+      ? `${application.description}\n\nAdditional information (${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}): ${trimmedNote}`
+      : application.description;
+    const extraInfo = { ...application.extraInfo };
+    for (const [key, value] of Object.entries(extraAnswers ?? {})) {
+      if (value.trim()) extraInfo[key] = value.trim();
+    }
+
+    await updateApplicationSb(application.id, {
+      description,
+      extraInfo,
+      stage: "under_review",
+    });
+    await insertApplicationEventSb({
+      applicationId: application.id,
+      type: "info_provided",
+      label: "Information provided",
+      detail: trimmedNote || "The client answered the requested questions.",
+      actorId: user.id,
+      actorLabel: user.fullName,
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "application.info_provided",
+      targetType: "application",
+      targetId: application.id,
+    });
+
+    const staffIds = application.assignedStaffId
+      ? [application.assignedStaffId]
+      : await activeStaffIds();
+    notifyMany(
+      staffIds,
+      "Information provided",
+      `${application.reference}: the client responded to your information request.`,
+      `/portal/staff/applications/${application.id}`,
+    );
+
+    revalidatePath(`/portal/applications/${application.id}`);
+    revalidatePath("/portal/staff");
+    return { ok: true };
   }
 
   return withDB((db) => {

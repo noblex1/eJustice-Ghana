@@ -53,12 +53,44 @@ export default async function PaymentsPage({
   const { purpose = "", status = "" } = await searchParams;
   const isStaff = atLeast(user, ["staff", "admin"]);
 
-  const rows = listPayments({
+  const rows = await listPayments({
     ...(isStaff ? {} : { payerId: user.id }),
     ...(purpose ? { purpose } : {}),
     ...(status ? { status } : {}),
   });
-  const metrics = isStaff ? paymentMetrics() : null;
+  const metrics = isStaff ? await paymentMetrics() : null;
+
+  /* Linked-record lookups are async in both data modes, so they are
+   * resolved per row before rendering. */
+  const linkedInfo: Array<{ href?: string; label: string }> = await Promise.all(
+    rows.map(async (payment) => {
+      let linked: { href?: string; label: string } = { label: "—" };
+      if (payment.purpose === "case_filing" && payment.linkedId) {
+        const application = await getApplicationById(payment.linkedId);
+        if (
+          application &&
+          (isStaff || application.applicantId === user.id)
+        ) {
+          linked = {
+            href: `/portal/applications/${application.id}`,
+            label: application.reference,
+          };
+        } else {
+          linked = { label: "Case application" };
+        }
+      } else if (payment.purpose === "featured_lawyer" && payment.linkedId) {
+        const listing = await getLawyerListingById(payment.linkedId);
+        linked = {
+          href: "/portal/lawyer/featured",
+          label: listing ? `${listing.fullName} — featured` : "Featured listing",
+        };
+      } else if (payment.purpose === "assistance" && payment.linkedId) {
+        const request = await getAssistanceRequest(user, payment.linkedId);
+        linked = { label: request ? request.reference : "Legal assistance" };
+      }
+      return linked;
+    }),
+  );
 
   return (
     <>
@@ -164,31 +196,8 @@ export default async function PaymentsPage({
               </tr>
             </thead>
             <tbody>
-              {rows.map((payment) => {
-                let linked: { href?: string; label: string } = { label: "—" };
-                if (payment.purpose === "case_filing" && payment.linkedId) {
-                  const application = getApplicationById(payment.linkedId);
-                  if (
-                    application &&
-                    (isStaff || application.applicantId === user.id)
-                  ) {
-                    linked = {
-                      href: `/portal/applications/${application.id}`,
-                      label: application.reference,
-                    };
-                  } else {
-                    linked = { label: "Case application" };
-                  }
-                } else if (payment.purpose === "featured_lawyer" && payment.linkedId) {
-                  const listing = getLawyerListingById(payment.linkedId);
-                  linked = {
-                    href: "/portal/lawyer/featured",
-                    label: listing ? `${listing.fullName} — featured` : "Featured listing",
-                  };
-                } else if (payment.purpose === "assistance" && payment.linkedId) {
-                  const request = getAssistanceRequest(user, payment.linkedId);
-                  linked = { label: request ? request.reference : "Legal assistance" };
-                }
+              {rows.map((payment, index) => {
+                const linked = linkedInfo[index] ?? { label: "—" };
 
                 return (
                   <tr

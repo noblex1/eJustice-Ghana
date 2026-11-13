@@ -38,7 +38,7 @@ const PAYMENT_LABELS: Record<ApplicationPaymentStatus, string> = {
 
 export default async function ApplicationsPage() {
   const user = await requireActiveUser();
-  const rows = listApplicationsForUser(user.id);
+  const rows = await listApplicationsForUser(user.id);
 
   return (
     <>

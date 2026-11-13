@@ -73,12 +73,12 @@ export default async function ApplicationWorkspacePage({
 }) {
   await requireRole("staff", "admin");
   const { id } = await params;
-  const view = getApplicationStaffView(id);
+  const view = await getApplicationStaffView(id);
   if (!view) notFound();
 
   const { application: app, caseType, court, events, documents, payments, assignedStaff } = view;
-  const staff = listStaffProfiles();
-  const courts = listCourts();
+  const staff = await listStaffProfiles();
+  const courts = await listCourts();
   const delivery = getDelivery(app);
   const internalNotes = events.filter((e) => !e.visibleToClient);
   const docCategories: DocCategoryOption[] = APPLICATION_DOC_CATEGORIES.filter(

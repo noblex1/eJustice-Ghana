@@ -12,8 +12,8 @@ export const metadata = { title: "Featured listing" };
 
 export default async function LawyerFeaturedPage() {
   const user = await requireRole("lawyer");
-  const listing = getLawyerListingForUser(user.id);
-  const config = getServiceConfig();
+  const listing = await getLawyerListingForUser(user.id);
+  const config = await getServiceConfig();
   const active = !!listing?.featuredUntil && listing.featuredUntil > new Date().toISOString();
 
   return (

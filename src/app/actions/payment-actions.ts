@@ -9,6 +9,11 @@
  * open a PayBay checkout, then confirm/verify — which stamps the receipt
  * number and applies the linked record's effects (application timeline,
  * featured window, assistance request).
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes every store
+ * mutation through src/lib/supabase/services-db.ts (0010/0011 schema);
+ * otherwise the demo JSON store is used. Permission checks, Zod
+ * validation and the PayBay gateway interaction are shared by both.
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -17,6 +22,23 @@ import { withDB } from "@/lib/demo/store";
 import type { DemoDB } from "@/lib/demo/seed";
 import { canProcessApplications, PermissionError } from "@/lib/permissions";
 import { notifyMany, writeAudit } from "@/lib/audit";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getApplicationByIdSb,
+  getAssistanceRequestSb,
+  getCaseTypeSb,
+  getLawyerListingSb,
+  getPaymentSb,
+  getServiceConfigSb,
+  insertApplicationEventSb,
+  insertPaymentSb,
+  listStaffProfilesSb,
+  nextPaymentReferenceSb,
+  setLawyerFeaturedSb,
+  updateApplicationSb,
+  updateAssistanceRequestSb,
+  updatePaymentSb,
+} from "@/lib/supabase/services-db";
 import {
   createCheckout,
   isPayBayConfigured,
@@ -81,25 +103,40 @@ async function runCheckout(
   if (!result.ok) {
     // The checkout could not be opened — park the payment as failed so
     // the linked record does not sit on "pending" forever.
-    withDB((db) => {
-      const payment = db.payments.find((p) => p.id === seed.paymentId);
+    if (isSupabaseDataMode()) {
+      const payment = await getPaymentSb(seed.paymentId);
       if (payment && payment.status === "pending") {
-        payment.status = "failed";
-        payment.updatedAt = new Date().toISOString();
+        await updatePaymentSb(payment.id, { status: "failed" });
       }
-    });
+    } else {
+      withDB((db) => {
+        const payment = db.payments.find((p) => p.id === seed.paymentId);
+        if (payment && payment.status === "pending") {
+          payment.status = "failed";
+          payment.updatedAt = new Date().toISOString();
+        }
+      });
+    }
     return { ok: false, checkoutUrl: "", sandbox: false, error: result.error ?? "PayBay could not start the checkout. Please try again." };
   }
 
-  withDB((db) => {
-    const payment = db.payments.find((p) => p.id === seed.paymentId);
-    if (payment) {
-      payment.paybayReference = result.paybayReference;
+  if (isSupabaseDataMode()) {
+    await updatePaymentSb(seed.paymentId, {
+      paybayReference: result.paybayReference,
       // Sandbox mode: the local checkout page on this payment handles it.
-      if (!result.sandbox) payment.checkoutUrl = result.checkoutUrl;
-      payment.updatedAt = new Date().toISOString();
-    }
-  });
+      ...(result.sandbox ? {} : { checkoutUrl: result.checkoutUrl }),
+    });
+  } else {
+    withDB((db) => {
+      const payment = db.payments.find((p) => p.id === seed.paymentId);
+      if (payment) {
+        payment.paybayReference = result.paybayReference;
+        // Sandbox mode: the local checkout page on this payment handles it.
+        if (!result.sandbox) payment.checkoutUrl = result.checkoutUrl;
+        payment.updatedAt = new Date().toISOString();
+      }
+    });
+  }
   return { ok: true, checkoutUrl: result.checkoutUrl, sandbox: result.sandbox };
 }
 
@@ -194,6 +231,84 @@ function applyPaymentEffects(db: DemoDB, payment: Payment, actor: Profile): void
   }
 }
 
+/**
+ * Supabase counterpart of {@link applyPaymentEffects} — same effects,
+ * same events, same notifications, via the services-db data layer.
+ */
+async function applyPaymentEffectsSb(payment: Payment, actor: Profile): Promise<void> {
+  const now = payment.paidAt ?? new Date().toISOString();
+  switch (payment.purpose) {
+    case "case_filing": {
+      const application = payment.linkedId
+        ? await getApplicationByIdSb(payment.linkedId)
+        : undefined;
+      if (!application) break;
+      await updateApplicationSb(application.id, { paymentStatus: "paid" });
+      await insertApplicationEventSb({
+        applicationId: application.id,
+        type: "payment",
+        label: "Payment received",
+        detail: `Filing fees paid via PayBay — ${formatGhs(payment.total)}.`,
+        actorId: actor.id,
+        actorLabel: actor.fullName,
+        visibleToClient: true,
+      });
+      notifyMany(
+        (await listStaffProfilesSb()).map((p) => p.id),
+        "Payment received",
+        `${application.reference}: filing fees (${formatGhs(payment.total)}) received via PayBay.`,
+        `/portal/applications/${application.id}`,
+      );
+      break;
+    }
+    case "featured_lawyer": {
+      const listing = payment.linkedId
+        ? await getLawyerListingSb(payment.linkedId)
+        : undefined;
+      if (!listing) break;
+      const config = await getServiceConfigSb();
+      const days =
+        Number(payment.metadata?.days ?? "") || config.featuredDurationDays;
+      // An already-active featured window is extended from its end.
+      const base =
+        listing.featuredUntil && listing.featuredUntil > now
+          ? new Date(listing.featuredUntil)
+          : new Date(now);
+      base.setDate(base.getDate() + days);
+      await setLawyerFeaturedSb(listing.id, {
+        featuredUntil: base.toISOString(),
+        featuredPaymentId: payment.id,
+      });
+      notifyMany(
+        (await listStaffProfilesSb())
+          .filter((p) => p.role === "admin")
+          .map((p) => p.id),
+        "Featured listing paid",
+        `${listing.fullName} paid ${formatGhs(payment.total)} for a ${days}-day featured listing via PayBay.`,
+        "/portal/admin/directory",
+      );
+      break;
+    }
+    case "assistance": {
+      const request = payment.linkedId
+        ? await getAssistanceRequestSb(payment.linkedId)
+        : undefined;
+      if (!request) break;
+      await updateAssistanceRequestSb(request.id, {
+        paymentStatus: "paid",
+        paymentId: payment.id,
+      });
+      notifyMany(
+        (await listStaffProfilesSb()).map((p) => p.id),
+        "Assistance payment received",
+        `${request.reference}: the service charge (${formatGhs(payment.total)}) was received via PayBay.`,
+        "/portal/assistance",
+      );
+      break;
+    }
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Checkout creation                                                    */
 
@@ -204,6 +319,76 @@ export async function createCaseFilingPaymentAction(
   const user = await requireUser();
   const parsed = applicationSchema.safeParse(payload);
   if (!parsed.success) return { error: "A valid application reference is required." };
+
+  if (isSupabaseDataMode()) {
+    const application = await getApplicationByIdSb(parsed.data.applicationId);
+    if (!application) return { error: "Application not found." };
+    if (application.applicantId !== user.id && !canProcessApplications(user)) {
+      throw new PermissionError();
+    }
+    if (application.paymentStatus === "paid") {
+      return { error: "This payment is already completed." };
+    }
+    const caseType = await getCaseTypeSb(application.caseTypeId);
+    if (!caseType) {
+      return { error: "The fee schedule for this case type is not configured yet." };
+    }
+
+    const statutoryFee = caseType.statutoryFee;
+    const serviceCharge = caseType.serviceCharge;
+    const total = statutoryFee + serviceCharge;
+    const reference = await nextPaymentReferenceSb();
+    const { id: paymentId } = await insertPaymentSb({
+      reference,
+      purpose: "case_filing",
+      linkedId: application.id,
+      caseTypeId: caseType.id,
+      payerId: user.id,
+      payerName: user.fullName,
+      payerEmail: user.email,
+      statutoryFee,
+      serviceCharge,
+    });
+    await updateApplicationSb(application.id, { paymentStatus: "pending" });
+    await insertApplicationEventSb({
+      applicationId: application.id,
+      type: "payment",
+      label: "Payment initiated",
+      detail: `PayBay checkout opened for ${formatGhs(total)} (ref ${reference}).`,
+      actorId: user.id,
+      actorLabel: user.fullName,
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "payment.initiated",
+      targetType: "payment",
+      targetId: paymentId,
+      detail: `Case filing checkout for ${application.reference} (${reference}).`,
+    });
+
+    const checkout = await runCheckout({
+      ok: true,
+      paymentId,
+      reference,
+      total,
+      description: `Case filing — ${caseType.name} (${application.reference})`,
+      payer: { name: user.fullName, email: user.email },
+      linkedId: application.id,
+    });
+    if (!checkout.ok) return { error: checkout.error ?? "PayBay could not start the checkout." };
+
+    revalidateForPayment({ id: paymentId, purpose: "case_filing", linkedId: application.id });
+    return {
+      ok: true,
+      values: {
+        paymentId,
+        checkoutUrl: checkout.checkoutUrl,
+        sandbox: String(checkout.sandbox),
+      },
+    };
+  }
 
   const seed = withDB((db): SeedResult => {
     const application = db.applications.find((a) => a.id === parsed.data.applicationId);
@@ -299,6 +484,60 @@ export async function createFeaturedPaymentAction(
   const parsed = lawyerSchema.safeParse(payload);
   if (!parsed.success) return { error: "A valid listing reference is required." };
 
+  if (isSupabaseDataMode()) {
+    const listing = await getLawyerListingSb(parsed.data.lawyerId);
+    if (!listing) return { error: "Lawyer listing not found." };
+    const isOwner = user.role === "lawyer" && listing.userId === user.id;
+    if (!isOwner && user.role !== "admin") throw new PermissionError();
+
+    const config = await getServiceConfigSb();
+    const serviceCharge = config.featuredLawyerPrice;
+    const days = config.featuredDurationDays;
+    const total = serviceCharge; // statutory fee does not apply
+
+    const reference = await nextPaymentReferenceSb();
+    const { id: paymentId } = await insertPaymentSb({
+      reference,
+      purpose: "featured_lawyer",
+      linkedId: listing.id,
+      payerId: user.id,
+      payerName: user.fullName,
+      payerEmail: user.email,
+      statutoryFee: 0,
+      serviceCharge,
+      metadata: { days: String(days) },
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "payment.initiated",
+      targetType: "payment",
+      targetId: paymentId,
+      detail: `Featured listing checkout for ${listing.fullName} (${reference}).`,
+    });
+
+    const checkout = await runCheckout({
+      ok: true,
+      paymentId,
+      reference,
+      total,
+      description: `Featured lawyer listing — ${listing.fullName} (${days} days)`,
+      payer: { name: user.fullName, email: user.email },
+      linkedId: listing.id,
+    });
+    if (!checkout.ok) return { error: checkout.error ?? "PayBay could not start the checkout." };
+
+    revalidateForPayment({ id: paymentId, purpose: "featured_lawyer" });
+    return {
+      ok: true,
+      values: {
+        paymentId,
+        checkoutUrl: checkout.checkoutUrl,
+        sandbox: String(checkout.sandbox),
+      },
+    };
+  }
+
   const seed = withDB((db): SeedResult => {
     const listing = db.lawyers.find((l) => l.id === parsed.data.lawyerId);
     if (!listing) return { ok: false, error: "Lawyer listing not found." };
@@ -372,6 +611,58 @@ export async function createAssistancePaymentAction(
   const user = await requireUser();
   const parsed = requestSchema.safeParse(payload);
   if (!parsed.success) return { error: "A valid request reference is required." };
+
+  if (isSupabaseDataMode()) {
+    const request = await getAssistanceRequestSb(parsed.data.requestId);
+    if (!request) return { error: "Assistance request not found." };
+    if (request.clientId !== user.id && user.role !== "admin") throw new PermissionError();
+    if (request.paymentStatus === "paid") {
+      return { error: "This payment is already completed." };
+    }
+
+    const total = request.serviceCharge; // statutory fee does not apply
+    const reference = await nextPaymentReferenceSb();
+    const { id: paymentId } = await insertPaymentSb({
+      reference,
+      purpose: "assistance",
+      linkedId: request.id,
+      payerId: user.id,
+      payerName: user.fullName,
+      payerEmail: user.email,
+      statutoryFee: 0,
+      serviceCharge: request.serviceCharge,
+    });
+    await updateAssistanceRequestSb(request.id, { paymentStatus: "pending" });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "payment.initiated",
+      targetType: "payment",
+      targetId: paymentId,
+      detail: `Assistance checkout for ${request.reference} (${reference}).`,
+    });
+
+    const checkout = await runCheckout({
+      ok: true,
+      paymentId,
+      reference,
+      total,
+      description: `Legal assistance service — ${request.reference}`,
+      payer: { name: user.fullName, email: user.email },
+      linkedId: request.id,
+    });
+    if (!checkout.ok) return { error: checkout.error ?? "PayBay could not start the checkout." };
+
+    revalidateForPayment({ id: paymentId, purpose: "assistance", linkedId: request.id });
+    return {
+      ok: true,
+      values: {
+        paymentId,
+        checkoutUrl: checkout.checkoutUrl,
+        sandbox: String(checkout.sandbox),
+      },
+    };
+  }
 
   const seed = withDB((db): SeedResult => {
     const request = db.assistanceRequests.find((r) => r.id === parsed.data.requestId);
@@ -454,6 +745,49 @@ export async function confirmPayBayPaymentAction(
   const parsed = confirmSchema.safeParse(payload);
   if (!parsed.success) return { error: "A valid payment reference is required." };
 
+  if (isSupabaseDataMode()) {
+    const payment = await getPaymentSb(parsed.data.paymentId);
+    if (!payment) return { error: "Payment not found." };
+    if (payment.payerId !== user.id && !canProcessApplications(user)) {
+      throw new PermissionError();
+    }
+    if (payment.status === "paid") {
+      return { error: "This payment is already completed." };
+    }
+
+    const now = new Date().toISOString();
+    const paybayRef =
+      payment.paybayReference ??
+      `${SANDBOX_PREFIX}${Date.now().toString(36).toUpperCase()}`;
+    const receipt = receiptFor(payment, 0);
+    await updatePaymentSb(payment.id, {
+      status: "paid",
+      ...(payment.paybayReference ? {} : { paybayReference: paybayRef }),
+      paidAt: now,
+      receiptNumber: receipt,
+    });
+    await applyPaymentEffectsSb(
+      {
+        ...payment,
+        status: "paid",
+        paidAt: now,
+        receiptNumber: receipt,
+        paybayReference: paybayRef,
+      },
+      user,
+    );
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "payment.completed",
+      targetType: "payment",
+      targetId: payment.id,
+      detail: `${payment.reference} paid via PayBay — ${formatGhs(payment.total)}.`,
+    });
+    revalidateForPayment({ id: payment.id, purpose: payment.purpose, linkedId: payment.linkedId });
+    return { ok: true, message: "Payment completed. Your receipt is ready below." };
+  }
+
   const result = withDB((db) => {
     const payment = db.payments.find((p) => p.id === parsed.data.paymentId);
     if (!payment) return { ok: false as const, error: "Payment not found." };
@@ -515,7 +849,9 @@ export async function verifyPaymentAction(
   if (!parsed.success) return { error: "A valid payment reference is required." };
   const { paymentId, confirm } = parsed.data;
 
-  const existing = getPaymentRow(paymentId);
+  const existing = isSupabaseDataMode()
+    ? await getPaymentSb(paymentId)
+    : getPaymentRow(paymentId);
   if (!existing) return { error: "Payment not found." };
   const isStaff = canProcessApplications(user);
   if (existing.payerId !== user.id && !isStaff) throw new PermissionError();
@@ -545,6 +881,60 @@ export async function verifyPaymentAction(
           "Sandbox transaction — confirm it through the local checkout, or ask staff to verify it manually.",
       };
     }
+  }
+
+  if (isSupabaseDataMode()) {
+    const now = new Date().toISOString();
+    if (existing.status !== "paid") {
+      const paybayRef =
+        existing.paybayReference ??
+        `${SANDBOX_PREFIX}${Date.now().toString(36).toUpperCase()}`;
+      const receipt = receiptFor(existing, 0);
+      await updatePaymentSb(existing.id, {
+        status: "paid",
+        ...(existing.paybayReference ? {} : { paybayReference: paybayRef }),
+        paidAt: now,
+        receiptNumber: receipt,
+      });
+      await applyPaymentEffectsSb(
+        {
+          ...existing,
+          status: "paid",
+          paidAt: now,
+          receiptNumber: receipt,
+          paybayReference: paybayRef,
+        },
+        user,
+      );
+      writeAudit({
+        actorId: user.id,
+        actorLabel: user.fullName,
+        action: "payment.completed",
+        targetType: "payment",
+        targetId: existing.id,
+        detail: `${existing.reference} paid via PayBay — ${formatGhs(existing.total)}.`,
+      });
+    }
+    await updatePaymentSb(existing.id, {
+      verifiedById: user.id,
+      verifiedByName: user.fullName,
+      verifiedAt: now,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "payment.verified",
+      targetType: "payment",
+      targetId: existing.id,
+      detail: `${existing.reference} verified by ${user.fullName}.`,
+    });
+    revalidateForPayment({ id: existing.id, purpose: existing.purpose, linkedId: existing.linkedId });
+    return {
+      ok: true,
+      message: existing.status === "paid"
+        ? "Verification recorded."
+        : "Payment verified. The receipt and effects have been applied.",
+    };
   }
 
   const result = withDB((db) => {

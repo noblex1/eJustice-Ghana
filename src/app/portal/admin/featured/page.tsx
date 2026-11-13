@@ -13,7 +13,7 @@ export const metadata = { title: "Featured listings" };
 export default async function AdminFeaturedPage() {
   await requireRole("admin");
   const listings = listLawyers(); // all listings, sorted by region/name
-  const config = getServiceConfig();
+  const config = await getServiceConfig();
   const now = new Date().toISOString();
 
   return (

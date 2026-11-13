@@ -21,7 +21,6 @@ export default async function PortalLayout({
   const metrics = await adminMetrics();
   const apps = await applicationMetrics();
   const messagesUnread = await unreadMessageCount(user.id);
-
   const items: NavItem[] = [{ href: "/portal", label: "Dashboard" }];
 
   if (user.role === "party" || user.role === "lawyer") {

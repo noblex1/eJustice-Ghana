@@ -14,8 +14,8 @@ export const metadata = { title: "Case types & fees" };
 
 export default async function AdminCaseTypesPage() {
   await requireRole("admin");
-  const config = getServiceConfig();
-  const caseTypes = listCaseTypes(false);
+  const config = await getServiceConfig();
+  const caseTypes = await listCaseTypes(false);
 
   return (
     <>

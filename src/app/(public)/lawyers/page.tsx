@@ -23,7 +23,7 @@ export default async function LawyersPage({
   const params = await searchParams;
   const { search, specialization, location, type } = params;
   const user = await getSessionUser();
-  const featured = listFeaturedLawyers(6);
+  const featured = await listFeaturedLawyers(6);
   
   const filters: any = {};
   if (search) filters.search = search;

@@ -13,7 +13,7 @@ export const metadata = { title: "Hearing schedule" };
 
 export default async function StaffHearingsPage() {
   await requireRole("staff", "admin");
-  const hearings = listAllScheduledHearings();
+  const hearings = await listAllScheduledHearings();
   const courts = listCourts().map((c) => ({ id: c.id, name: `${c.name} (${c.type})` }));
 
   return (

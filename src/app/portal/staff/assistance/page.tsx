@@ -28,8 +28,8 @@ function stageTone(stage: AssistanceStage): BadgeTone {
 
 export default async function StaffAssistancePage() {
   await requireRole("staff", "admin");
-  const requests = listAllAssistanceRequests(); // oldest first — the queue order
-  const metrics = servicesMetrics();
+  const requests = await listAllAssistanceRequests(); // oldest first — the queue order
+  const metrics = await servicesMetrics();
 
   return (
     <>

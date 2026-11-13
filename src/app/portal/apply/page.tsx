@@ -17,7 +17,7 @@ export default async function ApplyPage({
     redirect("/portal?denied=1");
   }
   const { caseType } = await searchParams;
-  const caseTypes = listCaseTypes(true);
+  const caseTypes = await listCaseTypes(true);
 
   return (
     <>

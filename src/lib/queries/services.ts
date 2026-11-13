@@ -1,9 +1,16 @@
 /**
  * Server-side queries for the services platform (v2 MVP) — case
  * applications, payments, messaging, hearing schedules, assistance
- * requests and case-type/fee configuration. All reads go through the
- * demo store today and map 1:1 to the Supabase tables in migration
- * `0010_services.sql` at cutover.
+ * requests and case-type/fee configuration.
+ *
+ * Dual data mode: when `SUPABASE_DATA_MODE=supabase` every read is
+ * served from the Supabase tables in migration `0010_services.sql`
+ * (+ `0011_services_cutover.sql`) through src/lib/supabase/services-db.ts
+ * — the demo JSON store is never touched. Otherwise the demo store is
+ * used exactly as before. The composed shapes (ApplicationRow,
+ * ApplicationView, ConversationRow, …) are identical in both modes, and
+ * permission checks (canViewApplication / canViewAssistanceRequest)
+ * stay in this layer for both modes.
  */
 import "server-only";
 import { cache } from "react";
@@ -29,22 +36,60 @@ import {
   canViewApplication,
   canViewAssistanceRequest,
 } from "../permissions";
+import { isSupabaseDataMode } from "../supabase/server";
+import {
+  getAssistanceRequestSb,
+  getCaseTypeSb,
+  getCourtByIdSb,
+  getConversationSb,
+  getLawyerListingForUserSb,
+  getLawyerListingSb,
+  getPaymentSb,
+  getProfileByIdSb,
+  getServiceConfigSb,
+  getApplicationByIdSb,
+  listAllApplicationsSb,
+  listAllAssistanceRequestsSb,
+  listApplicationDocumentsSb,
+  listApplicationEventsSb,
+  listApplicationsForUserSb,
+  listAssistanceRequestsForUserSb,
+  listCaseTypesSb,
+  listConversationMessagesSb,
+  listConversationsSb,
+  listDeliveriesSb,
+  listFeaturedLawyersSb,
+  listPaymentsSb,
+  listScheduledHearingsSb,
+  listStaffProfilesSb,
+  paymentMetricsSb,
+  scheduleLastUpdatedSb,
+} from "../supabase/services-db";
 
 /* ------------------------------------------------------------------ */
 /* Case types & fees (§4)                                              */
 
-export const listCaseTypes = cache((activeOnly = true): CaseTypeConfig[] => {
+export const listCaseTypes = cache(async (activeOnly = true): Promise<CaseTypeConfig[]> => {
+  if (isSupabaseDataMode()) {
+    return listCaseTypesSb(activeOnly);
+  }
   const rows = [...getDB().caseTypes];
   return rows
     .filter((t) => (activeOnly ? t.active : true))
     .sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
 });
 
-export const getCaseType = cache((id: string): CaseTypeConfig | undefined =>
-  getDB().caseTypes.find((t) => t.id === id),
-);
+export const getCaseType = cache(async (id: string): Promise<CaseTypeConfig | undefined> => {
+  if (isSupabaseDataMode()) {
+    return getCaseTypeSb(id);
+  }
+  return getDB().caseTypes.find((t) => t.id === id);
+});
 
-export const getServiceConfig = cache((): ServiceConfig => {
+export const getServiceConfig = cache(async (): Promise<ServiceConfig> => {
+  if (isSupabaseDataMode()) {
+    return getServiceConfigSb();
+  }
   const db = getDB();
   return (
     db.serviceConfig ?? {
@@ -68,7 +113,20 @@ export interface ApplicationRow {
 }
 
 export const listApplicationsForUser = cache(
-  (userId: string): ApplicationRow[] => {
+  async (userId: string): Promise<ApplicationRow[]> => {
+    if (isSupabaseDataMode()) {
+      const applications = await listApplicationsForUserSb(userId);
+      return Promise.all(
+        applications.map(async (application) => ({
+          application,
+          caseType: await getCaseTypeSb(application.caseTypeId),
+          court: application.courtId ? await getCourtByIdSb(application.courtId) : undefined,
+          assignedStaffName: application.assignedStaffId
+            ? (await getProfileByIdSb(application.assignedStaffId))?.fullName
+            : undefined,
+        })),
+      );
+    }
     const db = getDB();
     return db.applications
       .filter((a) => a.applicantId === userId)
@@ -92,7 +150,20 @@ export interface ApplicationFilters {
 
 /** Staff/admin processing queue. */
 export const listAllApplications = cache(
-  (f: ApplicationFilters = {}): ApplicationRow[] => {
+  async (f: ApplicationFilters = {}): Promise<ApplicationRow[]> => {
+    if (isSupabaseDataMode()) {
+      const applications = await listAllApplicationsSb(f);
+      return Promise.all(
+        applications.map(async (application) => ({
+          application,
+          caseType: await getCaseTypeSb(application.caseTypeId),
+          court: application.courtId ? await getCourtByIdSb(application.courtId) : undefined,
+          assignedStaffName: application.assignedStaffId
+            ? (await getProfileByIdSb(application.assignedStaffId))?.fullName
+            : undefined,
+        })),
+      );
+    }
     const db = getDB();
     let rows = [...db.applications];
     if (f.stage) rows = rows.filter((a) => a.stage === f.stage);
@@ -119,7 +190,10 @@ export const listAllApplications = cache(
   },
 );
 
-export const getApplicationById = cache((idOrRef: string): CaseApplication | undefined => {
+export const getApplicationById = cache(async (idOrRef: string): Promise<CaseApplication | undefined> => {
+  if (isSupabaseDataMode()) {
+    return getApplicationByIdSb(idOrRef);
+  }
   const db = getDB();
   return (
     db.applications.find((a) => a.id === idOrRef) ??
@@ -140,10 +214,31 @@ export interface ApplicationView {
 
 /** Permission-checked full application view. */
 export const getApplicationView = cache(
-  (user: Profile, idOrRef: string): ApplicationView | null => {
-    const db = getDB();
-    const application = getApplicationById(idOrRef);
+  async (user: Profile, idOrRef: string): Promise<ApplicationView | null> => {
+    const application = await getApplicationById(idOrRef);
+    // Permission checks stay in the query layer for both data modes.
     if (!application || !canViewApplication(user, application)) return null;
+
+    if (isSupabaseDataMode()) {
+      const [caseType, court, events, documents, payments, deliveries, assignedStaff] =
+        await Promise.all([
+          getCaseTypeSb(application.caseTypeId),
+          application.courtId ? getCourtByIdSb(application.courtId) : Promise.resolve(undefined),
+          listApplicationEventsSb(application.id, true),
+          listApplicationDocumentsSb(application.id),
+          // Client view sees only filing-fee payments.
+          listPaymentsSb({ linkedId: application.id }).then((rows) =>
+            rows.filter((p) => p.purpose === "case_filing"),
+          ),
+          listDeliveriesSb(application.id),
+          application.assignedStaffId
+            ? getProfileByIdSb(application.assignedStaffId)
+            : Promise.resolve(undefined),
+        ]);
+      return { application, caseType, court, events, documents, payments, deliveries, assignedStaff };
+    }
+
+    const db = getDB();
     return {
       application,
       caseType: db.caseTypes.find((t) => t.id === application.caseTypeId),
@@ -169,10 +264,28 @@ export const getApplicationView = cache(
 
 /** Staff workspace view — includes internal (non-client) events. */
 export const getApplicationStaffView = cache(
-  (idOrRef: string): ApplicationView | null => {
-    const db = getDB();
-    const application = getApplicationById(idOrRef);
+  async (idOrRef: string): Promise<ApplicationView | null> => {
+    const application = await getApplicationById(idOrRef);
     if (!application) return null;
+
+    if (isSupabaseDataMode()) {
+      const [caseType, court, events, documents, payments, deliveries, assignedStaff] =
+        await Promise.all([
+          getCaseTypeSb(application.caseTypeId),
+          application.courtId ? getCourtByIdSb(application.courtId) : Promise.resolve(undefined),
+          listApplicationEventsSb(application.id),
+          listApplicationDocumentsSb(application.id),
+          // Staff view sees every payment purpose linked to the application.
+          listPaymentsSb({ linkedId: application.id }),
+          listDeliveriesSb(application.id),
+          application.assignedStaffId
+            ? getProfileByIdSb(application.assignedStaffId)
+            : Promise.resolve(undefined),
+        ]);
+      return { application, caseType, court, events, documents, payments, deliveries, assignedStaff };
+    }
+
+    const db = getDB();
     return {
       application,
       caseType: db.caseTypes.find((t) => t.id === application.caseTypeId),
@@ -196,13 +309,32 @@ export const getApplicationStaffView = cache(
   },
 );
 
-export const listStaffProfiles = cache((): Profile[] =>
-  getDB()
+export const listStaffProfiles = cache(async (): Promise<Profile[]> => {
+  if (isSupabaseDataMode()) {
+    return listStaffProfilesSb();
+  }
+  return getDB()
     .profiles.filter((p) => (p.role === "staff" || p.role === "admin") && p.status === "active")
-    .sort((a, b) => a.fullName.localeCompare(b.fullName)),
-);
+    .sort((a, b) => a.fullName.localeCompare(b.fullName));
+});
 
-export const applicationMetrics = cache(() => {
+export const applicationMetrics = cache(async () => {
+  if (isSupabaseDataMode()) {
+    const applications = await listAllApplicationsSb();
+    const byStage = (stage: string) => applications.filter((a) => a.stage === stage).length;
+    return {
+      total: applications.length,
+      submitted: byStage("submitted"),
+      underReview: byStage("under_review"),
+      awaitingInfo: byStage("awaiting_info"),
+      processing: byStage("processing"),
+      submittedToCourt: byStage("submitted_to_court"),
+      completed: byStage("completed"),
+      rejected: byStage("rejected"),
+      unpaid: applications.filter((a) => a.paymentStatus === "unpaid" && a.stage !== "rejected" && a.stage !== "completed").length,
+      pendingVerification: applications.filter((a) => a.paymentStatus === "pending").length,
+    };
+  }
   const db = getDB();
   const byStage = (stage: string) => db.applications.filter((a) => a.stage === stage).length;
   return {
@@ -223,7 +355,10 @@ export const applicationMetrics = cache(() => {
 /* Payments (§5)                                                       */
 
 export const listPayments = cache(
-  (f: { payerId?: string; purpose?: string; status?: string; linkedId?: string } = {}): Payment[] => {
+  async (f: { payerId?: string; purpose?: string; status?: string; linkedId?: string } = {}): Promise<Payment[]> => {
+    if (isSupabaseDataMode()) {
+      return listPaymentsSb(f);
+    }
     let rows = [...getDB().payments];
     if (f.payerId) rows = rows.filter((p) => p.payerId === f.payerId);
     if (f.purpose) rows = rows.filter((p) => p.purpose === f.purpose);
@@ -233,11 +368,17 @@ export const listPayments = cache(
   },
 );
 
-export const getPayment = cache((id: string): Payment | undefined =>
-  getDB().payments.find((p) => p.id === id || p.reference === id),
-);
+export const getPayment = cache(async (id: string): Promise<Payment | undefined> => {
+  if (isSupabaseDataMode()) {
+    return getPaymentSb(id);
+  }
+  return getDB().payments.find((p) => p.id === id || p.reference === id);
+});
 
-export const paymentMetrics = cache(() => {
+export const paymentMetrics = cache(async () => {
+  if (isSupabaseDataMode()) {
+    return paymentMetricsSb();
+  }
   const db = getDB();
   const paid = db.payments.filter((p) => p.status === "paid");
   return {
@@ -260,7 +401,33 @@ export interface ConversationRow {
 }
 
 /** Conversations visible to a user, newest activity first. */
-export const listConversationsForUser = cache((user: Profile): ConversationRow[] => {
+export const listConversationsForUser = cache(async (user: Profile): Promise<ConversationRow[]> => {
+  if (isSupabaseDataMode()) {
+    const conversations = (await listConversationsSb()).filter((c) => {
+      if (user.role === "staff" || user.role === "admin") {
+        // Support inbox: staff/admin conversations — assigned to the user,
+        // or unassigned and waiting for pickup. Lawyer contexts stay with
+        // the lawyer and their client.
+        if (c.lawyerId) return c.lawyerId === user.id;
+        return user.role === "admin" || c.staffId === user.id || !c.staffId;
+      }
+      return c.clientId === user.id || c.lawyerId === user.id;
+    });
+    // listConversationsSb already orders by last_message_at desc.
+    return Promise.all(
+      conversations.map(async (conversation) => {
+        const msgs = await listConversationMessagesSb(conversation.id);
+        const lastMessage = msgs
+          .slice()
+          .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+          .at(-1);
+        const unread = msgs.filter(
+          (m) => m.senderId !== user.id && !(user.id in (m.reads ?? {})),
+        ).length;
+        return { conversation, lastMessage, unread };
+      }),
+    );
+  }
   const db = getDB();
   return db.conversations
     .filter((c) => {
@@ -285,7 +452,23 @@ export const listConversationsForUser = cache((user: Profile): ConversationRow[]
 });
 
 export const getConversation = cache(
-  (user: Profile, id: string): { conversation: Conversation; messages: ConversationMessage[] } | null => {
+  async (
+    user: Profile,
+    id: string,
+  ): Promise<{ conversation: Conversation; messages: ConversationMessage[] } | null> => {
+    if (isSupabaseDataMode()) {
+      const conversation = await getConversationSb(id);
+      if (!conversation) return null;
+      const isParticipant =
+        conversation.clientId === user.id ||
+        conversation.lawyerId === user.id ||
+        conversation.staffId === user.id ||
+        user.role === "admin" ||
+        (user.role === "staff" && !conversation.lawyerId);
+      if (!isParticipant) return null;
+      // listConversationMessagesSb already orders by created_at asc.
+      return { conversation, messages: await listConversationMessagesSb(id) };
+    }
     const db = getDB();
     const conversation = db.conversations.find((c) => c.id === id);
     if (!conversation) return null;
@@ -305,7 +488,28 @@ export const getConversation = cache(
   },
 );
 
-export const unreadMessageCount = cache((userId: string): number => {
+export const unreadMessageCount = cache(async (userId: string): Promise<number> => {
+  if (isSupabaseDataMode()) {
+    const [asClient, asLawyer, asStaff] = await Promise.all([
+      listConversationsSb({ clientId: userId }),
+      listConversationsSb({ lawyerId: userId }),
+      listConversationsSb({ staffId: userId }),
+    ]);
+    const seen = new Set<string>();
+    const mine = [...asClient, ...asLawyer, ...asStaff].filter((c) => {
+      if (seen.has(c.id)) return false;
+      seen.add(c.id);
+      return true;
+    });
+    const messageLists = await Promise.all(mine.map((c) => listConversationMessagesSb(c.id)));
+    let count = 0;
+    for (const msgs of messageLists) {
+      count += msgs.filter(
+        (m) => m.senderId !== userId && !(userId in (m.reads ?? {})),
+      ).length;
+    }
+    return count;
+  }
   const db = getDB();
   const mine = db.conversations.filter(
     (c) => c.clientId === userId || c.lawyerId === userId || c.staffId === userId,
@@ -323,7 +527,33 @@ export const unreadMessageCount = cache((userId: string): number => {
 /* Hearing schedules (§6)                                              */
 
 export const listPublishedScheduledHearings = cache(
-  (f: { courtId?: string; region?: string; q?: string } = {}): (ScheduledHearing & { court?: Court })[] => {
+  async (
+    f: { courtId?: string; region?: string; q?: string } = {},
+  ): Promise<(ScheduledHearing & { court?: Court })[]> => {
+    if (isSupabaseDataMode()) {
+      // upcomingOnly = published && status "scheduled" && scheduledAt >= now,
+      // ordered ascending — identical to the demo filter below.
+      const rows = await listScheduledHearingsSb({ upcomingOnly: true });
+      let filtered = rows;
+      if (f.courtId) filtered = filtered.filter((h) => h.courtId === f.courtId);
+      if (f.region) filtered = filtered.filter((h) => h.region === f.region);
+      if (f.q) {
+        const q = f.q.toLowerCase();
+        filtered = filtered.filter(
+          (h) =>
+            (h.caseRef ?? "").toLowerCase().includes(q) ||
+            (h.caseTitle ?? "").toLowerCase().includes(q) ||
+            h.courtName.toLowerCase().includes(q) ||
+            (h.partiesInfo ?? "").toLowerCase().includes(q),
+        );
+      }
+      return Promise.all(
+        filtered.map(async (h) => ({
+          ...h,
+          court: h.courtId ? await getCourtByIdSb(h.courtId) : undefined,
+        })),
+      );
+    }
     const db = getDB();
     const now = new Date().toISOString();
     let rows = db.scheduledHearings.filter(
@@ -348,7 +578,18 @@ export const listPublishedScheduledHearings = cache(
 );
 
 export const listAllScheduledHearings = cache(
-  (f: { status?: string; published?: boolean } = {}): (ScheduledHearing & { court?: Court })[] => {
+  async (
+    f: { status?: string; published?: boolean } = {},
+  ): Promise<(ScheduledHearing & { court?: Court })[]> => {
+    if (isSupabaseDataMode()) {
+      const rows = await listScheduledHearingsSb({ status: f.status, published: f.published });
+      return Promise.all(
+        rows.map(async (h) => ({
+          ...h,
+          court: h.courtId ? await getCourtByIdSb(h.courtId) : undefined,
+        })),
+      );
+    }
     const db = getDB();
     let rows = [...db.scheduledHearings];
     if (f.status) rows = rows.filter((h) => h.status === f.status);
@@ -360,7 +601,10 @@ export const listAllScheduledHearings = cache(
 );
 
 /** The date shown as "schedule last updated" on public pages. */
-export const scheduleLastUpdated = cache((): string | undefined => {
+export const scheduleLastUpdated = cache(async (): Promise<string | undefined> => {
+  if (isSupabaseDataMode()) {
+    return scheduleLastUpdatedSb();
+  }
   const rows = [...getDB().scheduledHearings].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return rows[0]?.updatedAt;
 });
@@ -368,14 +612,20 @@ export const scheduleLastUpdated = cache((): string | undefined => {
 /* ------------------------------------------------------------------ */
 /* Legal assistance requests (§9)                                      */
 
-export const listAssistanceRequestsForUser = cache((userId: string): AssistanceRequest[] =>
-  getDB()
+export const listAssistanceRequestsForUser = cache(async (userId: string): Promise<AssistanceRequest[]> => {
+  if (isSupabaseDataMode()) {
+    return listAssistanceRequestsForUserSb(userId);
+  }
+  return getDB()
     .assistanceRequests.filter((r) => r.clientId === userId)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-);
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+});
 
 export const listAllAssistanceRequests = cache(
-  (stage?: string): AssistanceRequest[] => {
+  async (stage?: string): Promise<AssistanceRequest[]> => {
+    if (isSupabaseDataMode()) {
+      return listAllAssistanceRequestsSb(stage);
+    }
     const rows = [...getDB().assistanceRequests];
     return rows
       .filter((r) => (stage ? r.stage === stage : true))
@@ -384,8 +634,11 @@ export const listAllAssistanceRequests = cache(
 );
 
 export const getAssistanceRequest = cache(
-  (user: Profile, id: string): AssistanceRequest | null => {
-    const request = getDB().assistanceRequests.find((r) => r.id === id || r.reference === id);
+  async (user: Profile, id: string): Promise<AssistanceRequest | null> => {
+    // Permission checks stay in the query layer for both data modes.
+    const request = isSupabaseDataMode()
+      ? await getAssistanceRequestSb(id)
+      : getDB().assistanceRequests.find((r) => r.id === id || r.reference === id);
     if (!request || !canViewAssistanceRequest(user, request)) return null;
     return request;
   },
@@ -395,7 +648,10 @@ export const getAssistanceRequest = cache(
 /* Lawyers — profiles & featured listings (§7, §8)                     */
 
 /** Lawyers whose featured window is currently active. */
-export const listFeaturedLawyers = cache((limit?: number): LawyerListing[] => {
+export const listFeaturedLawyers = cache(async (limit?: number): Promise<LawyerListing[]> => {
+  if (isSupabaseDataMode()) {
+    return listFeaturedLawyersSb(limit);
+  }
   const now = new Date().toISOString();
   const db = getDB();
   const featured = db.lawyers
@@ -404,20 +660,45 @@ export const listFeaturedLawyers = cache((limit?: number): LawyerListing[] => {
   return limit ? featured.slice(0, limit) : featured;
 });
 
-export const getLawyerListingById = cache((id: string): LawyerListing | undefined =>
-  getDB().lawyers.find((l) => l.id === id),
-);
+export const getLawyerListingById = cache(async (id: string): Promise<LawyerListing | undefined> => {
+  if (isSupabaseDataMode()) {
+    return getLawyerListingSb(id);
+  }
+  return getDB().lawyers.find((l) => l.id === id);
+});
 
-export const getLawyerListingForUser = cache((userId: string): LawyerListing | undefined =>
-  getDB().lawyers.find((l) => l.userId === userId),
-);
+export const getLawyerListingForUser = cache(async (userId: string): Promise<LawyerListing | undefined> => {
+  if (isSupabaseDataMode()) {
+    return getLawyerListingForUserSb(userId);
+  }
+  return getDB().lawyers.find((l) => l.userId === userId);
+});
 
 /* ------------------------------------------------------------------ */
 /* Admin overview (§12)                                                */
 
-export const servicesMetrics = cache(() => {
-  const apps = applicationMetrics();
-  const pay = paymentMetrics();
+export const servicesMetrics = cache(async () => {
+  if (isSupabaseDataMode()) {
+    const [apps, pay, requests, featured, scheduleEntries] = await Promise.all([
+      applicationMetrics(),
+      paymentMetricsSb(),
+      listAllAssistanceRequestsSb(),
+      listFeaturedLawyersSb(),
+      listScheduledHearingsSb({ status: "scheduled", published: true }),
+    ]);
+    return {
+      applications: apps,
+      payments: pay,
+      assistance: {
+        open: requests.filter((r) => !["completed", "rejected", "matched"].includes(r.stage)).length,
+        total: requests.length,
+      },
+      featuredActive: featured.length,
+      scheduleEntries: scheduleEntries.length,
+    };
+  }
+  const apps = await applicationMetrics();
+  const pay = await paymentMetrics();
   const db = getDB();
   return {
     applications: apps,
@@ -426,7 +707,7 @@ export const servicesMetrics = cache(() => {
       open: db.assistanceRequests.filter((r) => !["completed", "rejected", "matched"].includes(r.stage)).length,
       total: db.assistanceRequests.length,
     },
-    featuredActive: listFeaturedLawyers().length,
+    featuredActive: (await listFeaturedLawyers()).length,
     scheduleEntries: db.scheduledHearings.filter((h) => h.published && h.status === "scheduled").length,
   };
 });

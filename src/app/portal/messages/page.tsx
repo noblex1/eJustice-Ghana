@@ -21,7 +21,7 @@ function counterpart(user: Profile, conversation: Conversation): string {
 
 export default async function MessagesPage() {
   const user = await requireActiveUser();
-  const rows = listConversationsForUser(user);
+  const rows = await listConversationsForUser(user);
 
   return (
     <>

@@ -197,10 +197,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-12 md:py-14">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4 sm:mb-10 md:mb-14 md:gap-6">
             <div className="max-w-xl">
-              <p className="font-label text-[10px] font-medium uppercase tracking-[0.2em] text-gold-bright sm:text-[11px]">
-                Live Court Activity
-              </p>
-              <h2 className="mt-3 font-display text-3xl font-medium leading-tight text-white sm:text-4xl md:text-5xl">
+              <h2 className="font-display text-3xl font-medium leading-tight text-white sm:text-4xl md:text-5xl">
                 Upcoming Hearings
               </h2>
               <p className="mt-3 text-[15px] leading-relaxed text-white/70 sm:mt-4 sm:text-base">
@@ -291,10 +288,7 @@ export default async function HomePage() {
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 md:px-12 md:py-14">
           <div className="mb-8 text-center sm:mb-10 md:mb-14">
-            <p className="font-label text-[10px] font-medium uppercase tracking-[0.2em] text-bronze sm:text-[11px]">
-              Verified Professionals
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-medium leading-tight text-ink sm:text-4xl md:text-5xl">
+            <h2 className="font-display text-3xl font-medium leading-tight text-ink sm:text-4xl md:text-5xl">
               Featured Legal Professionals
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted/90 sm:text-lg">

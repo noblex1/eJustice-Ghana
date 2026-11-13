@@ -10,7 +10,7 @@ export const metadata = { title: "Request legal assistance" };
 
 export default async function NewAssistancePage() {
   await requireRole("party", "lawyer");
-  const config = getServiceConfig();
+  const config = await getServiceConfig();
 
   return (
     <>

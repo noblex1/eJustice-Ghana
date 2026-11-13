@@ -57,15 +57,15 @@ export default async function AssistanceRequestPage({
   const user = await requireActiveUser();
   const { id } = await params;
   const { submitted } = await searchParams;
-  const request = getAssistanceRequest(user, id);
+  const request = await getAssistanceRequest(user, id);
   if (!request) notFound();
 
   const isClient = request.clientId === user.id;
   const isStaffSide = user.role === "staff" || user.role === "admin";
   const proposedListing = request.proposedLawyerId
-    ? getLawyerListingById(request.proposedLawyerId)
+    ? await getLawyerListingById(request.proposedLawyerId)
     : undefined;
-  const config = getServiceConfig();
+  const config = await getServiceConfig();
 
   const canPay =
     isClient &&

@@ -11,7 +11,7 @@ export const metadata = { title: "Lawyer profile" };
 
 export default async function LawyerProfilePage() {
   const user = await requireRole("lawyer");
-  const listing = getLawyerListingForUser(user.id) ?? null;
+  const listing = (await getLawyerListingForUser(user.id)) ?? null;
   const verified = listing?.verification === "verified";
 
   return (

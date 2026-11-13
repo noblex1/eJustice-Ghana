@@ -1,5 +1,14 @@
 "use server";
 
+/**
+ * Lawyer directory self-service actions (§7) — profile maintenance for
+ * signed-in lawyers.
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes the mutation
+ * through src/lib/supabase/services-db.ts (directories `lawyers` row
+ * keyed by user_id); otherwise the demo JSON store is used. The profile
+ * validation is shared by both modes.
+ */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
@@ -7,6 +16,11 @@ import { withDB } from "@/lib/demo/store";
 import { writeAudit } from "@/lib/audit";
 import { REGIONS } from "@/lib/constants";
 import { lawyerPracticeAreas } from "@/lib/queries";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getLawyerListingForUserSb,
+  updateLawyerProfileSb,
+} from "@/lib/supabase/services-db";
 import type { ActionState } from "@/lib/action-state";
 import type { LawyerListing, PracticeArea, Profile, Region } from "@/lib/types";
 
@@ -93,6 +107,34 @@ export async function updateLawyerProfileAction(payload: unknown): Promise<Actio
   }
   const data = parsed.data;
   const qualifications = normalizeQualifications(data.qualifications);
+
+  if (isSupabaseDataMode()) {
+    /* Supabase keeps the directories `lawyers` row keyed by user_id —
+     * same field meanings as the demo LawyerListing. Only the profile
+     * fields the form exposes are ever written (directory fields such
+     * as practice/region/town/areas belong to the registration and
+     * verification flow). Empty strings clear the column, matching the
+     * demo store's `|| undefined` assignments. */
+    const listing = await getLawyerListingForUserSb(user.id);
+    await updateLawyerProfileSb(user.id, {
+      bio: data.bio || null,
+      qualifications: qualifications ?? [],
+      experienceYears: data.experienceYears ?? null,
+      contactAddress: data.contactAddress || null,
+      phone: data.phone || null,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "lawyer.profile_updated",
+      targetType: "lawyer_listing",
+      targetId: listing?.id ?? user.id,
+      detail: `${listing?.fullName ?? user.fullName} — ${data.practice}, ${data.town}`,
+    });
+    revalidatePath("/portal/lawyer/profile");
+    revalidatePath("/lawyers");
+    return { ok: true, message: "Professional profile saved." };
+  }
 
   return withDB((db) => {
     const listing = findOrCreateListing(db, user);

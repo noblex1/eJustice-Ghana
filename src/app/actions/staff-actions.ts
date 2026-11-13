@@ -6,10 +6,13 @@
  * of filing documents to the client.
  *
  * Every mutation is gated on the staff/admin role and (where relevant)
- * `canActOnApplication`, runs through the demo store transaction, records
- * an application event (with the correct client visibility), notifies the
- * applicant for client-visible changes, writes an audit entry and
- * revalidates the affected routes.
+ * `canActOnApplication`, records an application event (with the correct
+ * client visibility), notifies the applicant for client-visible changes,
+ * writes an audit entry and revalidates the affected routes.
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes every mutation
+ * through src/lib/supabase/services-db.ts (0010/0011 schema); otherwise
+ * the demo JSON store is used. Permission checks are shared by both.
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -20,6 +23,19 @@ import { requireRole } from "@/lib/auth";
 import { withDB, uploadsDir } from "@/lib/demo/store";
 import { canActOnApplication, PermissionError } from "@/lib/permissions";
 import { notify, writeAudit } from "@/lib/audit";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getApplicationByIdSb,
+  getCourtByIdSb,
+  getDeliverySb,
+  insertApplicationDocumentSb,
+  insertApplicationEventSb,
+  insertDeliverySb,
+  listStaffProfilesSb,
+  updateApplicationSb,
+  updateDeliverySb,
+} from "@/lib/supabase/services-db";
+import { applicationObjectPath, uploadToCaseFilesSb } from "@/lib/supabase/storage";
 import {
   acceptedMimeTypes,
   MAX_UPLOAD_BYTES,
@@ -128,6 +144,18 @@ function parseIsoDate(value: string | undefined): string | undefined {
   return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
 }
 
+/** Supabase counterpart of loadChecked: loads the application from the
+ *  services tables and enforces the same staff gate. */
+async function loadCheckedSb(
+  user: Profile,
+  applicationId: string,
+): Promise<{ app: CaseApplication } | { error: string }> {
+  const app = await getApplicationByIdSb(applicationId);
+  if (!app) return { error: "Application not found." };
+  if (!canActOnApplication(user, app)) throw new PermissionError();
+  return { app };
+}
+
 /* ------------------------------------------------------------------ */
 /* Stage workflow                                                      */
 
@@ -162,6 +190,51 @@ export async function updateApplicationStageAction(payload: {
 
   if (stage === "rejected" && trimmed.length < 10) {
     return { error: "Give a rejection reason of at least 10 characters." };
+  }
+
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    if (stage === "rejected") {
+      await updateApplicationSb(app.id, { stage: "rejected", rejectionReason: trimmed });
+    } else if (stage === "awaiting_info" && trimmed) {
+      await updateApplicationSb(app.id, { stage, infoRequestNote: trimmed });
+    } else {
+      await updateApplicationSb(app.id, { stage });
+    }
+
+    const label = APPLICATION_STAGE_LABELS[stage];
+    const detail =
+      trimmed ||
+      `Application marked as “${label}”.`;
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: stage === "rejected" ? "rejected" : "status_changed",
+      label: stage === "rejected" ? "Application rejected" : label,
+      detail,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.stage_changed",
+      targetType: "application",
+      targetId: app.id,
+      detail: `${app.reference} → ${label}${trimmed ? `: ${trimmed}` : ""}`,
+    });
+    notify(
+      app.applicantId,
+      stage === "rejected" ? "Application rejected" : "Application update",
+      `${app.reference}: ${detail}`,
+      `/portal/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    return { ok: true, message: `Status updated to “${APPLICATION_STAGE_LABELS[stage]}”.` };
   }
 
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
@@ -238,6 +311,43 @@ export async function assignApplicationAction(payload: {
   const staffId = String(payload.staffId ?? "");
   if (!applicationId || !staffId) return { error: "Choose a staff member to assign." };
 
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+    const staff = (await listStaffProfilesSb()).find((p) => p.id === staffId);
+    if (!staff) return { error: "That staff member is not available." };
+    if (app.assignedStaffId === staff.id) return { error: "This application is already assigned to them." };
+
+    await updateApplicationSb(app.id, { assignedStaffId: staff.id });
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "note",
+      label: "Application assigned",
+      detail: `Assigned to ${staff.fullName} for processing.`,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: false,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.assigned",
+      targetType: "application",
+      targetId: app.id,
+      detail: `${app.reference} → ${staff.fullName}`,
+    });
+    notify(
+      staff.id,
+      "Application assigned to you",
+      `${app.reference} — “${app.title}” has been assigned to you for processing.`,
+      `/portal/staff/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    return { ok: true, message: "Application assigned." };
+  }
+
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
     const found = loadChecked(db, user, applicationId);
     if ("error" in found) return found;
@@ -309,6 +419,40 @@ export async function requestInfoAction(payload: {
   }
   const { applicationId, note } = parsed.data;
 
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    await updateApplicationSb(app.id, { stage: "awaiting_info", infoRequestNote: note });
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "info_requested",
+      label: "Additional information requested",
+      detail: note,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.info_requested",
+      targetType: "application",
+      targetId: app.id,
+      detail: note,
+    });
+    notify(
+      app.applicantId,
+      "We need more information",
+      `${app.reference}: we have requested additional information from you. ${note}`,
+      `/portal/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    return { ok: true, message: "Information request sent to the applicant." };
+  }
+
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
     const found = loadChecked(db, user, applicationId);
     if ("error" in found) return found;
@@ -378,6 +522,67 @@ export async function recordCourtFilingAction(payload: {
   const { applicationId, courtId, courtFileRef, filedAt, filingNotes } = parsed.data;
   if (filedAt && Number.isNaN(new Date(filedAt).getTime())) {
     return { error: "Enter a valid filing date." };
+  }
+
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    let resolvedCourtId: string | undefined;
+    let courtName: string | undefined;
+    if (courtId) {
+      const court = await getCourtByIdSb(courtId);
+      if (!court) return { error: "That court is not in the register." };
+      resolvedCourtId = court.id;
+      // A register selection supplies the court name when no manual override was typed.
+      courtName = court.name;
+    }
+    if (!courtName && !parsed.data.courtName) {
+      return { error: "Enter the court and file reference." };
+    }
+    if (!courtName) courtName = parsed.data.courtName as string;
+    if (courtName.trim().length < 2) {
+      return { error: "Enter the court where the matter was filed." };
+    }
+
+    const now = new Date().toISOString();
+    await updateApplicationSb(app.id, {
+      courtId: resolvedCourtId ?? app.courtId ?? null,
+      courtName: courtName.trim(),
+      courtFileRef,
+      courtFiledAt: parseIsoDate(filedAt) ?? now,
+      filingNotes: filingNotes || null,
+      stage: "submitted_to_court",
+    });
+
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "court_filing",
+      label: "Filed at court",
+      detail: `Filed at ${courtName} — court reference ${courtFileRef}.`,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.court_filing",
+      targetType: "application",
+      targetId: app.id,
+      detail: `${app.reference} → ${courtName} (${courtFileRef})`,
+    });
+    notify(
+      app.applicantId,
+      "Your application has been filed at court",
+      `${app.reference}: filed at ${courtName} — court reference ${courtFileRef}.`,
+      `/portal/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    revalidatePath("/hearings");
+    return { ok: true, message: "Court filing recorded." };
   }
 
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
@@ -468,6 +673,40 @@ export async function completeApplicationAction(payload: {
   const note = String(payload.note ?? "").trim();
   if (!applicationId) return { error: "Application not found." };
 
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    await updateApplicationSb(app.id, { stage: "completed" });
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "status_changed",
+      label: "Application completed",
+      detail: note || "This application has been completed. Thank you for using eJustice Ghana.",
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.completed",
+      targetType: "application",
+      targetId: app.id,
+      detail: app.reference,
+    });
+    notify(
+      app.applicantId,
+      "Application completed",
+      `${app.reference} has been marked as completed.${note ? ` ${note}` : ""}`,
+      `/portal/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    return { ok: true, message: "Application marked as completed." };
+  }
+
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
     const found = loadChecked(db, user, applicationId);
     if ("error" in found) return found;
@@ -536,6 +775,41 @@ export async function addStaffNoteAction(payload: {
     return { error: parsed.error.issues[0]?.message ?? "Write the note first." };
   }
   const { applicationId, note, visibleToClient } = parsed.data;
+
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "note",
+      label: "Note added",
+      detail: note,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.note",
+      targetType: "application",
+      targetId: app.id,
+      detail: visibleToClient ? note : "(internal note)",
+    });
+    if (visibleToClient) {
+      notify(
+        app.applicantId,
+        "Note added to your application",
+        `${app.reference}: ${note}`,
+        `/portal/applications/${app.id}`,
+      );
+    }
+
+    revalidateApplication(app.id);
+    return { ok: true, message: visibleToClient ? "Note added and shared with the client." : "Internal note added." };
+  }
 
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
     const found = loadChecked(db, user, applicationId);
@@ -610,6 +884,64 @@ export async function uploadStaffDocumentAction(formData: FormData): Promise<Sta
     return { error: "Allowed file types: PDF, JPG, PNG, DOC, DOCX." };
   }
   const bytes = Buffer.from(await file.arrayBuffer());
+
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, meta.data.applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    const safeName = file.name.replace(/[^\w.-]+/g, "-");
+    const storagePath = applicationObjectPath(app.id, safeName);
+    await uploadToCaseFilesSb(storagePath, bytes, file.type);
+
+    const now = new Date().toISOString();
+    const docId = `ad-${crypto.randomUUID().slice(0, 10)}`;
+    await insertApplicationDocumentSb({
+      id: docId,
+      applicationId: app.id,
+      name: meta.data.name,
+      mime: file.type,
+      size: file.size,
+      requirement: meta.data.requirement || undefined,
+      category: meta.data.category,
+      uploadedById: user.id,
+      uploadedByName: user.fullName,
+      uploadedByRole: user.role,
+      storagePath,
+      uploadedAt: now,
+    });
+
+    const eventLabel = DOC_CATEGORY_EVENT_LABELS[meta.data.category];
+    const visible = meta.data.category !== "other";
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "document_added",
+      label: eventLabel,
+      detail: `${meta.data.name} uploaded by ${user.fullName}.`,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: visible,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.document_added",
+      targetType: "application",
+      targetId: app.id,
+      detail: `${meta.data.name} (${meta.data.category})`,
+    });
+    if (visible) {
+      notify(
+        app.applicantId,
+        "New document on your application",
+        `${app.reference}: “${meta.data.name}” was added by our team.`,
+        `/portal/applications/${app.id}`,
+      );
+    }
+
+    revalidateApplication(app.id);
+    return { ok: true, documentId: docId, message: "Document uploaded." };
+  }
 
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery; documentId: string } => {
     const found = loadChecked(db, user, meta.data.applicationId);
@@ -704,6 +1036,54 @@ export async function recordDeliveryAction(payload: {
   }
   const { applicationId, items, method, courier, trackingRef, recipientName, address, note } = parsed.data;
 
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+
+    // Supabase keeps deliveries in the application_deliveries table
+    // (the demo embeds them inside the application object).
+    await insertDeliverySb({
+      applicationId: app.id,
+      items,
+      method,
+      courier: courier || undefined,
+      trackingRef: trackingRef || undefined,
+      recipientName,
+      address,
+      recordedById: user.id,
+      recordedByName: user.fullName,
+      note: note || undefined,
+    });
+
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "delivery",
+      label: "Delivery recorded",
+      detail: `${items} — ${DELIVERY_METHOD_LABELS[method]} to ${recipientName}.`,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.delivery_recorded",
+      targetType: "application",
+      targetId: app.id,
+      detail: `${app.reference} — ${items} via ${method}`,
+    });
+    notify(
+      app.applicantId,
+      "Delivery of your documents recorded",
+      `${app.reference}: ${items} will reach you by ${DELIVERY_METHOD_LABELS[method].toLowerCase()}.`,
+      `/portal/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    return { ok: true, message: "Delivery recorded." };
+  }
+
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery } => {
     const found = loadChecked(db, user, applicationId);
     if ("error" in found) return found;
@@ -796,6 +1176,51 @@ export async function updateDeliveryStatusAction(payload: {
     return { error: "Choose a valid delivery status." };
   }
   const { applicationId, deliveryId, status, note } = parsed.data;
+
+  if (isSupabaseDataMode()) {
+    const found = await loadCheckedSb(user, applicationId);
+    if ("error" in found) return { error: found.error };
+    const { app } = found;
+    const record = await getDeliverySb(deliveryId);
+    if (!record || record.applicationId !== app.id) return { error: "Delivery record not found." };
+    const now = new Date().toISOString();
+
+    // Same timestamp semantics as the demo: dispatch/delivery stamp
+    // dispatchedAt (once) and delivery stamps deliveredAt.
+    const patch: Parameters<typeof updateDeliverySb>[1] = { status };
+    if (note) patch.note = note;
+    if (status === "dispatched" || status === "delivered") patch.dispatchedAt = record.dispatchedAt ?? now;
+    if (status === "delivered") patch.deliveredAt = now;
+    await updateDeliverySb(record.id, patch);
+
+    const summary = `${record.items} — ${DELIVERY_STATUS_LABELS[status]}${note ? `: ${note}` : "."}`;
+    await insertApplicationEventSb({
+      applicationId: app.id,
+      type: "delivery",
+      label: `Delivery ${DELIVERY_STATUS_LABELS[status].toLowerCase()}`,
+      detail: summary,
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      visibleToClient: true,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "application.delivery_status",
+      targetType: "application",
+      targetId: app.id,
+      detail: `${app.reference} — ${record.id} → ${status}`,
+    });
+    notify(
+      app.applicantId,
+      "Delivery update",
+      `${app.reference}: your document delivery is now “${DELIVERY_STATUS_LABELS[status]}”.${note ? ` ${note}` : ""}`,
+      `/portal/applications/${app.id}`,
+    );
+
+    revalidateApplication(app.id);
+    return { ok: true, message: `Delivery marked as ${DELIVERY_STATUS_LABELS[status].toLowerCase()}.` };
+  }
 
   const result = withDB((db): { error: string } | { app: ApplicationWithDelivery; record: DeliveryRecord } => {
     const found = loadChecked(db, user, applicationId);

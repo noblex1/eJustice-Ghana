@@ -28,7 +28,7 @@ function stageTone(stage: AssistanceStage): BadgeTone {
 
 export default async function AssistancePage() {
   const user = await requireRole("party", "lawyer", "admin");
-  const requests = listAssistanceRequestsForUser(user.id);
+  const requests = await listAssistanceRequestsForUser(user.id);
 
   return (
     <>

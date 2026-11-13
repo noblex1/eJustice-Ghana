@@ -282,7 +282,7 @@ BEGIN
         OR public.is_admin()
         OR EXISTS (
           SELECT 1 FROM profiles p
-          WHERE p.id = auth.uid() AND p.role IN ('staff','admin') AND p.status = 'active'
+          WHERE p.id = auth.uid() AND p.role::text IN ('staff','admin') AND p.status = 'active'
         )
       );
     CREATE POLICY "applications_insert" ON case_applications FOR INSERT
@@ -304,7 +304,7 @@ BEGIN
       USING (payer_id = auth.uid() OR public.is_admin()
         OR EXISTS (
           SELECT 1 FROM profiles p
-          WHERE p.id = auth.uid() AND p.role IN ('staff','admin') AND p.status = 'active'
+          WHERE p.id = auth.uid() AND p.role::text IN ('staff','admin') AND p.status = 'active'
         ));
     CREATE POLICY "payments_insert" ON payments FOR INSERT WITH CHECK (payer_id = auth.uid());
   END IF;
@@ -316,7 +316,7 @@ BEGIN
         OR public.is_admin()
         OR EXISTS (
           SELECT 1 FROM profiles p
-          WHERE p.id = auth.uid() AND p.role IN ('staff','admin') AND p.status = 'active'
+          WHERE p.id = auth.uid() AND p.role::text IN ('staff','admin') AND p.status = 'active'
         )
       );
     CREATE POLICY "conversations_insert" ON conversations FOR INSERT WITH CHECK (client_id = auth.uid());
@@ -332,7 +332,7 @@ BEGIN
         )
         OR EXISTS (
           SELECT 1 FROM profiles p
-          WHERE p.id = auth.uid() AND p.role IN ('staff','admin') AND p.status = 'active'
+          WHERE p.id = auth.uid() AND p.role::text IN ('staff','admin') AND p.status = 'active'
         )
       );
     CREATE POLICY "messages_insert" ON conversation_messages FOR INSERT
@@ -350,7 +350,7 @@ BEGIN
       USING (published = true
         OR EXISTS (
           SELECT 1 FROM profiles p
-          WHERE p.id = auth.uid() AND p.role IN ('staff','admin') AND p.status = 'active'
+          WHERE p.id = auth.uid() AND p.role::text IN ('staff','admin') AND p.status = 'active'
         ));
   END IF;
 
@@ -361,7 +361,7 @@ BEGIN
         OR public.is_admin()
         OR EXISTS (
           SELECT 1 FROM profiles p
-          WHERE p.id = auth.uid() AND p.role IN ('staff','admin') AND p.status = 'active'
+          WHERE p.id = auth.uid() AND p.role::text IN ('staff','admin') AND p.status = 'active'
         )
       );
     CREATE POLICY "assistance_insert" ON assistance_requests FOR INSERT WITH CHECK (client_id = auth.uid());

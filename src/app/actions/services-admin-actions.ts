@@ -1,11 +1,29 @@
 "use server";
 
+/**
+ * Service administration actions (§4, §8, §12) — case types, statutory
+ * fees, featured listings and the service-charge configuration.
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes every mutation
+ * through src/lib/supabase/services-db.ts (0010/0011 schema); otherwise
+ * the demo JSON store is used. Permission checks (admin role) are
+ * shared by both modes.
+ */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth";
 import { withDB } from "@/lib/demo/store";
 import { writeAudit, notifyMany } from "@/lib/audit";
 import { getServiceConfig } from "@/lib/queries/services";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getCaseTypeSb,
+  upsertCaseTypeSb,
+  setCaseTypeActiveSb,
+  saveServiceConfigSb,
+  getLawyerListingSb,
+  setLawyerFeaturedSb,
+} from "@/lib/supabase/services-db";
 import type { ActionState } from "@/lib/action-state";
 import type { CaseTypeInfoField, CaseTypeConfig, LawyerListing, ServiceConfig } from "@/lib/types";
 
@@ -98,6 +116,50 @@ export async function saveCaseTypeAction(payload: unknown): Promise<ActionState>
   }
   const data = parsed.data;
 
+  if (isSupabaseDataMode()) {
+    let caseTypeId: string;
+    let existing: CaseTypeConfig | undefined;
+
+    if (data.id) {
+      existing = await getCaseTypeSb(data.id);
+      if (!existing) return { error: "Case type not found." };
+      caseTypeId = existing.id;
+    } else {
+      const slug = slugify(data.name) || `case-type-${Date.now()}`;
+      if (await getCaseTypeSb(slug)) {
+        return { error: `A case type with the id "${slug}" already exists.` };
+      }
+      caseTypeId = slug;
+    }
+
+    // Fee configuration is never deleted — only updated (audit keeps the trail).
+    await upsertCaseTypeSb({
+      id: caseTypeId,
+      name: data.name,
+      category: data.category,
+      description: data.description,
+      applicableCourt: data.applicableCourt,
+      statutoryFee: data.statutoryFee,
+      serviceCharge: data.serviceCharge,
+      requiredDocuments: parseDocuments(data.requiredDocuments),
+      requiredInfo: parseRequiredInfo(data.requiredInfo),
+      // A new case type starts active; an existing one keeps its flag.
+      active: existing ? existing.active : true,
+    });
+
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "case_type.saved",
+      targetType: "case_type",
+      targetId: caseTypeId,
+      detail: `${data.name} — statutory ${data.statutoryFee}, service ${data.serviceCharge}`,
+    });
+    revalidatePath("/portal/admin/case-types");
+    revalidatePath("/case-filing");
+    return { ok: true, message: `Case type "${data.name}" saved.` };
+  }
+
   return withDB((db) => {
     const now = new Date().toISOString();
     let caseType: CaseTypeConfig | undefined;
@@ -182,6 +244,23 @@ export async function toggleCaseTypeAction(payload: unknown): Promise<ActionStat
   const parsed = toggleSchema.safeParse(payload);
   if (!parsed.success) return { error: "Invalid request." };
 
+  if (isSupabaseDataMode()) {
+    const caseType = await getCaseTypeSb(parsed.data.id);
+    if (!caseType) return { error: "Case type not found." };
+    await setCaseTypeActiveSb(caseType.id, parsed.data.active);
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: parsed.data.active ? "case_type.activated" : "case_type.deactivated",
+      targetType: "case_type",
+      targetId: caseType.id,
+      detail: caseType.name,
+    });
+    revalidatePath("/portal/admin/case-types");
+    revalidatePath("/case-filing");
+    return { ok: true, message: parsed.data.active ? "Case type activated." : "Case type deactivated." };
+  }
+
   return withDB((db) => {
     const caseType = db.caseTypes.find((t) => t.id === parsed.data.id);
     if (!caseType) return { error: "Case type not found." };
@@ -224,6 +303,22 @@ export async function saveServiceConfigAction(payload: unknown): Promise<ActionS
   const parsed = serviceConfigSchema.safeParse(payload);
   if (!parsed.success) {
     return { error: "Check the service charges.", fieldErrors: errorsOf(parsed.error) };
+  }
+
+  if (isSupabaseDataMode()) {
+    await saveServiceConfigSb(parsed.data, user.id);
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "service_config.saved",
+      targetType: "service_config",
+      targetId: "default",
+      detail: `assistance ${parsed.data.assistanceServiceCharge}, featured ${parsed.data.featuredLawyerPrice}/${parsed.data.featuredDurationDays}d`,
+    });
+    revalidatePath("/portal/admin/case-types");
+    revalidatePath("/portal/assistance/new");
+    revalidatePath("/portal/lawyer/featured");
+    return { ok: true, message: "Service charges updated." };
   }
 
   return withDB((db) => {
@@ -280,13 +375,79 @@ export async function manageFeaturedListingAction(payload: unknown): Promise<Act
   if (!parsed.success) {
     return { error: "Check the featured listing request.", fieldErrors: errorsOf(parsed.error) };
   }
+  // Duration default comes from the dual-mode service configuration
+  // (Supabase mode routes this through getServiceConfigSb). Hoisted so
+  // the synchronous demo `withDB` callback can use it too.
+  const defaultFeaturedDays = (await getServiceConfig()).featuredDurationDays;
+
+  if (isSupabaseDataMode()) {
+    const listing = await getLawyerListingSb(parsed.data.listingId);
+    if (!listing) return { error: "Lawyer listing not found." };
+
+    if (parsed.data.action === "activate") {
+      const days = parsed.data.days ?? defaultFeaturedDays;
+      const until = new Date();
+      until.setDate(until.getDate() + days);
+      // Manual comp — no payment record is created; an existing payment
+      // link is left untouched, exactly as the demo store does.
+      await setLawyerFeaturedSb(listing.id, {
+        featuredUntil: until.toISOString(),
+        featuredPaymentId: listing.featuredPaymentId ?? null,
+      });
+      writeAudit({
+        actorId: user.id,
+        actorLabel: user.fullName,
+        action: "featured.activated",
+        targetType: "lawyer_listing",
+        targetId: listing.id,
+        detail: `${listing.fullName} — featured until ${until.toISOString()} (${days} days, manual)`,
+      });
+      if (listing.userId) {
+        notifyMany(
+          [listing.userId],
+          "Listing featured",
+          "Your listing is now featured in the public directory.",
+          "/portal/lawyer/featured",
+        );
+      }
+      revalidatePath("/portal/admin/featured");
+      revalidatePath("/portal/lawyer/featured");
+      revalidatePath("/lawyers");
+      return { ok: true, message: `${listing.fullName} is featured until ${until.toLocaleDateString("en-GB")}.` };
+    }
+
+    await setLawyerFeaturedSb(listing.id, {
+      featuredUntil: null,
+      featuredPaymentId: null,
+    });
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "featured.removed",
+      targetType: "lawyer_listing",
+      targetId: listing.id,
+      detail: listing.fullName,
+    });
+    if (listing.userId) {
+      notifyMany(
+        [listing.userId],
+        "Featured listing removed",
+        "Your listing is no longer featured in the public directory.",
+        "/portal/lawyer/featured",
+      );
+    }
+    revalidatePath("/portal/admin/featured");
+    revalidatePath("/portal/lawyer/featured");
+    revalidatePath("/lawyers");
+    return { ok: true, message: `${listing.fullName} removed from featured listings.` };
+  }
 
   return withDB((db) => {
     const listing: LawyerListing | undefined = db.lawyers.find((l) => l.id === parsed.data.listingId);
     if (!listing) return { error: "Lawyer listing not found." };
 
     if (parsed.data.action === "activate") {
-      const days = parsed.data.days ?? getServiceConfig().featuredDurationDays;
+      const days = parsed.data.days ?? defaultFeaturedDays;
       const until = new Date();
       until.setDate(until.getDate() + days);
       listing.featuredUntil = until.toISOString();

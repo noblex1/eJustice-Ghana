@@ -5,6 +5,10 @@
  * messages, mark read and close. Every action re-checks the session and
  * participant permissions server-side — UI affordances are never the
  * security boundary.
+ *
+ * Dual data mode: `SUPABASE_DATA_MODE=supabase` routes every mutation
+ * through src/lib/supabase/services-db.ts (0010/0011 schema); otherwise
+ * the demo JSON store is used. Permission checks are shared by both.
  */
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
@@ -13,6 +17,19 @@ import { withDB } from "@/lib/demo/store";
 import { writeAudit, notify, notifyMany } from "@/lib/audit";
 import { canJoinConversation } from "@/lib/permissions";
 import { getLawyerListingById, listStaffProfiles } from "@/lib/queries/services";
+import { isSupabaseDataMode } from "@/lib/supabase/server";
+import {
+  getApplicationByIdSb,
+  getConversationSb,
+  getLawyerListingSb,
+  insertApplicationEventSb,
+  insertConversationMessageSb,
+  insertConversationSb,
+  listConversationsSb,
+  listStaffProfilesSb,
+  markConversationMessagesReadSb,
+  updateConversationSb,
+} from "@/lib/supabase/services-db";
 import type { ActionState } from "@/lib/action-state";
 import type { ConversationMessage, Profile } from "@/lib/types";
 
@@ -70,7 +87,7 @@ export async function startConversationAction(payload: unknown): Promise<ActionS
   let lawyerName: string | undefined;
   if (context === "lawyer") {
     if (!lawyerIdInput) return { error: "This enquiry is not linked to a lawyer listing." };
-    const listing = getLawyerListingById(lawyerIdInput);
+    const listing = await getLawyerListingById(lawyerIdInput);
     if (!listing) return { error: "That lawyer listing could not be found." };
     if (!listing.userId) {
       return { error: "This lawyer has not registered on the platform yet." };
@@ -80,6 +97,125 @@ export async function startConversationAction(payload: unknown): Promise<ActionS
     lawyerName = listing.fullName;
   }
 
+  if (isSupabaseDataMode()) {
+    // Lawyer-context conversations are routed to the lawyer's platform
+    // account — the listing must be linked to a registered user.
+    if (context === "lawyer") {
+      if (!lawyerIdInput) return { error: "This enquiry is not linked to a lawyer listing." };
+      const listing = await getLawyerListingSb(lawyerIdInput);
+      if (!listing) return { error: "That lawyer listing could not be found." };
+      if (!listing.userId) {
+        return { error: "This lawyer has not registered on the platform yet." };
+      }
+      if (listing.userId === user.id) return { error: "You cannot start an enquiry with your own listing." };
+      lawyerId = listing.userId;
+      lawyerName = listing.fullName;
+    }
+
+    const now = new Date().toISOString();
+
+    // Reuse an open conversation with the same scope instead of spawning
+    // a duplicate thread per message.
+    const existing = (await listConversationsSb({ clientId: user.id })).find(
+      (c) =>
+        c.context === context &&
+        c.clientId === user.id &&
+        c.status === "open" &&
+        (c.lawyerId ?? undefined) === lawyerId &&
+        (c.contextRef ?? undefined) === contextRef,
+    );
+
+    let conversationId: string;
+    if (existing) {
+      conversationId = existing.id;
+      await insertConversationMessageSb({
+        conversationId,
+        senderId: user.id,
+        senderName: user.fullName,
+        senderRole: user.role,
+        body: firstMessage,
+      });
+      await updateConversationSb(conversationId, { lastMessageAt: now });
+      writeAudit({
+        actorId: user.id,
+        actorLabel: user.fullName,
+        action: "message.sent",
+        targetType: "conversation",
+        targetId: conversationId,
+        detail: `Context: ${context}`,
+      });
+    } else {
+      const { id } = await insertConversationSb({
+        context,
+        contextRef,
+        contextLabel: lawyerName ? `${lawyerName} — enquiry` : undefined,
+        subject,
+        clientId: user.id,
+        clientName: user.fullName,
+        lawyerId,
+        lawyerName,
+      });
+      conversationId = id;
+      await insertConversationMessageSb({
+        conversationId,
+        senderId: user.id,
+        senderName: user.fullName,
+        senderRole: user.role,
+        body: firstMessage,
+      });
+      await updateConversationSb(conversationId, { lastMessageAt: now });
+
+      // Notify the counterpart: lawyer enquiries go to the lawyer;
+      // application/assistance/general enquiries go to the service desk.
+      if (lawyerId) {
+        notify(
+          lawyerId,
+          "New enquiry from a client",
+          `${user.fullName}: "${subject}"`,
+          `/portal/messages/${conversationId}`,
+        );
+      } else {
+        notifyMany(
+          (await listStaffProfilesSb()).map((p) => p.id),
+          "New client enquiry",
+          `${user.fullName}: "${subject}"`,
+          `/portal/messages/${conversationId}`,
+        );
+      }
+
+      // Message event on the linked application timeline.
+      if (context === "application" && contextRef) {
+        const application = await getApplicationByIdSb(contextRef);
+        if (application) {
+          await insertApplicationEventSb({
+            applicationId: application.id,
+            type: "message",
+            label: "New client enquiry",
+            detail: `${user.fullName}: "${subject}"`,
+            actorId: user.id,
+            actorLabel: user.fullName,
+            visibleToClient: true,
+          });
+        }
+      }
+
+      writeAudit({
+        actorId: user.id,
+        actorLabel: user.fullName,
+        action: "message.sent",
+        targetType: "conversation",
+        targetId: conversationId,
+        detail: `Context: ${context}`,
+      });
+    }
+
+    revalidatePath("/portal/messages");
+    return { ok: true, id: conversationId, values: { conversationId } };
+  }
+
+  /* Demo mode: staff ids are read before the store mutation (pure read,
+   * same recipients as before). */
+  const demoStaffIds = (await listStaffProfiles()).map((p) => p.id);
   const conversationId = withDB((db) => {
     const now = new Date().toISOString();
 
@@ -135,7 +271,7 @@ export async function startConversationAction(payload: unknown): Promise<ActionS
       );
     } else {
       notifyMany(
-        listStaffProfiles().map((p) => p.id),
+        demoStaffIds,
         "New client enquiry",
         `${user.fullName}: "${subject}"`,
         `/portal/messages/${id}`,
@@ -170,6 +306,79 @@ export async function sendConversationMessageAction(
   }
   const { conversationId, body } = parsed.data;
 
+  if (isSupabaseDataMode()) {
+    const conversation = await getConversationSb(conversationId);
+    if (!conversation || !canJoinConversation(user, conversation) || conversation.status === "closed") {
+      return { error: "You cannot send a message in this conversation." };
+    }
+
+    const now = new Date().toISOString();
+    await insertConversationMessageSb({
+      conversationId,
+      senderId: user.id,
+      senderName: user.fullName,
+      senderRole: user.role,
+      body,
+    });
+    await updateConversationSb(conversationId, { lastMessageAt: now });
+    // The sender has read the thread up to and including their message.
+    await markConversationMessagesReadSb(conversationId, user.id);
+
+    const preview = `${user.fullName}: ${body.slice(0, 120)}${body.length > 120 ? "…" : ""}`;
+
+    // Notify the other participants (client ↔ staff, or client ↔ lawyer).
+    const others = [conversation.clientId, conversation.staffId, conversation.lawyerId].filter(
+      (id): id is string => !!id && id !== user.id,
+    );
+    if (others.length > 0) {
+      notifyMany(
+        others,
+        `New message — ${conversation.subject}`,
+        preview,
+        `/portal/messages/${conversationId}`,
+      );
+    } else if (conversation.clientId === user.id && !conversation.lawyerId) {
+      // Unassigned support enquiry — the service desk must hear it.
+      notifyMany(
+        (await listStaffProfilesSb()).map((p) => p.id),
+        `New message — ${conversation.subject}`,
+        preview,
+        `/portal/messages/${conversationId}`,
+      );
+    }
+
+    // Message event on the linked application timeline.
+    if (conversation.context === "application" && conversation.contextRef) {
+      const application = await getApplicationByIdSb(conversation.contextRef);
+      if (application) {
+        await insertApplicationEventSb({
+          applicationId: application.id,
+          type: "message",
+          label: `New message — ${conversation.subject}`,
+          detail: preview,
+          actorId: user.id,
+          actorLabel: user.fullName,
+          visibleToClient: true,
+        });
+      }
+    }
+
+    writeAudit({
+      actorId: user.id,
+      actorLabel: user.fullName,
+      action: "message.sent",
+      targetType: "conversation",
+      targetId: conversationId,
+    });
+
+    revalidatePath(`/portal/messages/${conversationId}`);
+    revalidatePath("/portal/messages");
+    return { ok: true, values: { conversationId } };
+  }
+
+  /* Demo mode: staff ids are read before the store mutation (pure read,
+   * same recipients as before). */
+  const demoStaffIds = (await listStaffProfiles()).map((p) => p.id);
   const allowed = withDB((db) => {
     const conversation = db.conversations.find((c) => c.id === conversationId);
     if (!conversation) return null;
@@ -194,7 +403,7 @@ export async function sendConversationMessageAction(
     } else if (conversation.clientId === user.id && !conversation.lawyerId) {
       // Unassigned support enquiry — the service desk must hear it.
       notifyMany(
-        listStaffProfiles().map((p) => p.id),
+        demoStaffIds,
         `New message — ${conversation.subject}`,
         `${user.fullName}: ${body.slice(0, 120)}${body.length > 120 ? "…" : ""}`,
         `/portal/messages/${conversationId}`,
@@ -227,6 +436,16 @@ export async function markConversationReadAction(
   const parsed = readSchema.safeParse(payload);
   if (!parsed.success) return { error: "Invalid request." };
 
+  if (isSupabaseDataMode()) {
+    const conversation = await getConversationSb(parsed.data.conversationId);
+    if (conversation && canJoinConversation(user, conversation)) {
+      // Skips the user's own messages and already-read ones, exactly
+      // like the demo loop below.
+      await markConversationMessagesReadSb(conversation.id, user.id);
+    }
+    return { ok: true };
+  }
+
   withDB((db) => {
     const conversation = db.conversations.find((c) => c.id === parsed.data.conversationId);
     if (!conversation || !canJoinConversation(user, conversation)) return;
@@ -248,6 +467,40 @@ export async function closeConversationAction(payload: { conversationId: string 
   const user = await requireActiveUser();
   const parsed = closeSchema.safeParse(payload);
   if (!parsed.success) return { error: "Invalid request." };
+
+  if (isSupabaseDataMode()) {
+    const conversation = await getConversationSb(parsed.data.conversationId);
+    if (!conversation) {
+      return { error: "You do not have permission to close this conversation." };
+    }
+    const mayClose =
+      user.role === "admin" ||
+      user.role === "staff" ||
+      conversation.lawyerId === user.id ||
+      conversation.staffId === user.id;
+    if (!mayClose) {
+      return { error: "You do not have permission to close this conversation." };
+    }
+    if (conversation.status !== "closed") {
+      await updateConversationSb(conversation.id, { status: "closed" });
+      notify(
+        conversation.clientId,
+        "Conversation closed",
+        `"${conversation.subject}" was closed by ${user.fullName}. You may start a new enquiry at any time.`,
+        `/portal/messages/${conversation.id}`,
+      );
+      writeAudit({
+        actorId: user.id,
+        actorLabel: user.fullName,
+        action: "conversation.closed",
+        targetType: "conversation",
+        targetId: conversation.id,
+      });
+    }
+    revalidatePath(`/portal/messages/${conversation.id}`);
+    revalidatePath("/portal/messages");
+    return { ok: true, id: conversation.id };
+  }
 
   const closed = withDB((db) => {
     const conversation = db.conversations.find((c) => c.id === parsed.data.conversationId);

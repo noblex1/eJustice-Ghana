@@ -54,9 +54,9 @@ LIVE SERVICE CONTEXT (use these real figures):
 /* ------------------------------------------------------------------ */
 /* Provider calls                                                      */
 
-function serviceContext(): string {
-  const types = listCaseTypes(true);
-  const config = getServiceConfig();
+async function serviceContext(): Promise<string> {
+  const types = await listCaseTypes(true);
+  const config = await getServiceConfig();
   const lines: string[] = [];
   for (const t of types) {
     lines.push(
@@ -89,7 +89,7 @@ async function callOpenAI(
       model: "gpt-4o-mini",
       max_completion_tokens: 900,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT.replace("{CONTEXT}", serviceContext()) },
+        { role: "system", content: SYSTEM_PROMPT.replace("{CONTEXT}", await serviceContext()) },
         ...history.slice(-10).map((h) => ({ role: h.role, content: h.content })),
         { role: "user", content: question },
       ],
@@ -119,7 +119,7 @@ async function callAnthropic(
     body: JSON.stringify({
       model: "claude-3-5-haiku-latest",
       max_tokens: 900,
-      system: SYSTEM_PROMPT.replace("{CONTEXT}", serviceContext()),
+      system: SYSTEM_PROMPT.replace("{CONTEXT}", await serviceContext()),
       messages: [
         ...history.slice(-10).map((h) => ({ role: h.role, content: h.content })),
         { role: "user", content: question },
@@ -161,9 +161,9 @@ function fill(value: string | undefined, label: string): string {
   return v && v.length > 0 ? v : `[TO COMPLETE: ${label}]`;
 }
 
-function feeTable(): string {
-  const types = listCaseTypes(true);
-  const config = getServiceConfig();
+async function feeTable(): Promise<string> {
+  const types = await listCaseTypes(true);
+  const config = await getServiceConfig();
   const rows = types
     .map(
       (t) =>
@@ -173,9 +173,9 @@ function feeTable(): string {
   return `${rows}\n• Legal assistance facilitation — service charge ${formatGhs(config.assistanceServiceCharge)}\n• Featured lawyer listing — ${formatGhs(config.featuredLawyerPrice)} for ${config.featuredDurationDays} days`;
 }
 
-function costReply(): AssistantReply {
+async function costReply(): Promise<AssistantReply> {
   return {
-    reply: `Here is the current eJustice Ghana fee structure — every filing fee is the statutory court fee set from the official schedule, plus a separate service charge for the work our staff do for you:\n\n${feeTable()}\n\nYou always see the full breakdown before you pay, and the statutory fee goes to the court while the service charge covers preparation, filing at the court registry and updates. To see the live amounts, start a case application and the fees are shown before confirmation.${DISCLAIMER_LINE}`,
+    reply: `Here is the current eJustice Ghana fee structure — every filing fee is the statutory court fee set from the official schedule, plus a separate service charge for the work our staff do for you:\n\n${await feeTable()}\n\nYou always see the full breakdown before you pay, and the statutory fee goes to the court while the service charge covers preparation, filing at the court registry and updates. To see the live amounts, start a case application and the fees are shown before confirmation.${DISCLAIMER_LINE}`,
     kind: "info",
     suggestions: ["How do I file a case online?", "Draft a statement of claim", "Find a lawyer"],
   };
@@ -205,8 +205,8 @@ function lawyerReply(): AssistantReply {
   };
 }
 
-function assistanceReply(): AssistantReply {
-  const config = getServiceConfig();
+async function assistanceReply(): Promise<AssistantReply> {
+  const config = await getServiceConfig();
   return {
     reply: `The legal assistance service works like this:\n\n1. Submit a request in the portal describing your matter, the area of practice and your region.\n2. Staff review it and may propose a lawyer from the directory — you see the proposal before anything is confirmed.\n3. Pay the facilitation service charge (currently ${formatGhs(config.assistanceServiceCharge)}) and the engagement proceeds with the proposed lawyer.\n4. You can message staff about the request at any time.\n\nFor anything urgent, mark the request as urgent when submitting.${DISCLAIMER_LINE}`,
     kind: "info",
@@ -452,7 +452,7 @@ function draftReply(question: string): AssistantReply {
 /* ------------------------------------------------------------------ */
 /* Dispatcher                                                          */
 
-function localAnswer(question: string): AssistantReply {
+async function localAnswer(question: string): Promise<AssistantReply> {
   const q = question.toLowerCase();
   if (RE.draft.test(q)) return draftReply(question);
   if (RE.cost.test(q)) return costReply();
@@ -483,7 +483,7 @@ export async function answerAssistant(
 }
 
 /** Live case types, for the widget's server-rendered bits if needed. */
-export function assistantFeeSummary(): string {
-  const first = getCaseType("civil-debt-recovery");
+export async function assistantFeeSummary(): Promise<string> {
+  const first = await getCaseType("civil-debt-recovery");
   return first ? `${first.name}: ${formatGhs(first.statutoryFee)} + ${formatGhs(first.serviceCharge)}` : "";
 }

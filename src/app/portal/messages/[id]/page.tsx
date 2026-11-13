@@ -21,7 +21,7 @@ function ownMessage(user: Profile, m: ConversationMessage): boolean {
 export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
   const user = await requireActiveUser();
   const { id } = await params;
-  const view = getConversation(user, id);
+  const view = await getConversation(user, id);
   if (!view) notFound();
   const { conversation, messages } = view;
 
