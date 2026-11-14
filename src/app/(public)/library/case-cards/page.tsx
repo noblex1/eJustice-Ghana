@@ -166,71 +166,85 @@ export default function CaseCardsPage() {
                 </button>
               </div>
 
-              <div className="space-y-6">
+              <div className="grid gap-6 md:grid-cols-2">
                 {category.cards.map((card, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-line bg-paper/50 p-6 md:p-8"
+                    className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
                   >
-                    <div className="mb-4 flex items-start justify-between gap-4">
-                      <div>
-                        <h3 className="font-display text-xl font-medium text-ink">
-                          {card.title}
-                        </h3>
-                        <p className="mt-1 font-serif text-[13px] italic text-muted">
-                          {card.citation}
-                        </p>
-                      </div>
-                      <BookmarkIcon className="size-5 shrink-0 text-muted" />
-                    </div>
-
-                    <div className="space-y-4">
-                      <div>
-                        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
-                          Legal Principle
-                        </p>
-                        <p className="mt-1 text-[15px] font-medium leading-relaxed text-ink">
-                          {card.principle}
-                        </p>
+                    {/* Left colored accent bar */}
+                    <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                    
+                    <div className="pl-7 pr-6 py-6">
+                      <div className="mb-4 flex items-start justify-between gap-4">
+                        <div className="flex-1">
+                          <h3 className="font-display text-lg font-semibold leading-snug text-ink group-hover:text-bronze">
+                            {card.title}
+                          </h3>
+                          <p className="mt-1.5 font-label text-[12px] font-medium tracking-wide text-gold">
+                            {card.citation}
+                          </p>
+                        </div>
+                        <button className="mt-1 shrink-0 transition-colors hover:text-gold">
+                          <BookmarkIcon className="size-5 text-muted" />
+                        </button>
                       </div>
 
-                      <div>
-                        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-                          Facts
-                        </p>
-                        <p className="mt-1 text-[14px] leading-relaxed text-muted">
-                          {card.facts}
-                        </p>
+                      {/* Divider */}
+                      <div className="my-4 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                      <div className="space-y-4">
+                        <div>
+                          <p className="flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.12em] text-gold">
+                            <span className="size-1.5 rounded-full bg-gold" aria-hidden />
+                            Legal Principle
+                          </p>
+                          <p className="mt-2 text-[14.5px] font-medium leading-relaxed text-ink">
+                            {card.principle}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-label text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+                            Facts
+                          </p>
+                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+                            {card.facts}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-label text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+                            Holding
+                          </p>
+                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+                            {card.holding}
+                          </p>
+                        </div>
+
+                        <div>
+                          <p className="font-label text-[10px] font-medium uppercase tracking-[0.12em] text-muted">
+                            Application
+                          </p>
+                          <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted">
+                            {card.application}
+                          </p>
+                        </div>
                       </div>
 
-                      <div>
-                        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-                          Holding
-                        </p>
-                        <p className="mt-1 text-[14px] leading-relaxed text-muted">
-                          {card.holding}
-                        </p>
-                      </div>
+                      {/* Divider */}
+                      <div className="my-5 h-px bg-gradient-to-r from-line via-bronze/20 to-line" aria-hidden />
 
-                      <div>
-                        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
-                          Application
-                        </p>
-                        <p className="mt-1 text-[14px] leading-relaxed text-muted">
-                          {card.application}
-                        </p>
+                      <div className="flex items-center gap-4">
+                        <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:text-gold">
+                          View Full Case
+                          <ArrowRight className="size-3" />
+                        </button>
+                        <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:text-gold">
+                          Save Card
+                          <BookmarkIcon className="size-3" />
+                        </button>
                       </div>
-                    </div>
-
-                    <div className="mt-6 flex items-center gap-4 border-t border-line pt-4">
-                      <button className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:text-gold">
-                        View Full Case
-                        <ArrowRight className="size-3" />
-                      </button>
-                      <button className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:text-gold">
-                        Save Card
-                        <BookmarkIcon className="size-3" />
-                      </button>
                     </div>
                   </div>
                 ))}

@@ -164,31 +164,41 @@ export default function PracticeDirectionPage() {
                 {courtGroup.directions.map((direction, idx) => (
                   <div
                     key={idx}
-                    className="group rounded-xl border border-line bg-paper/50 p-6 transition-all hover:border-gold/30 hover:shadow-md"
+                    className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-label text-[10px] uppercase tracking-[0.12em] text-gold">
-                          {direction.ref} · {direction.date}
-                        </p>
-                        <h3 className="mt-2 font-display text-lg font-medium leading-snug text-ink">
-                          {direction.title}
-                        </h3>
+                    {/* Left colored accent bar */}
+                    <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                    
+                    <div className="pl-7 pr-6 py-6">
+                      {/* Reference and date */}
+                      <p className="font-label text-[10px] font-medium uppercase tracking-[0.12em] text-gold">
+                        {direction.ref} · {direction.date}
+                      </p>
+
+                      {/* Title */}
+                      <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-ink group-hover:text-bronze">
+                        {direction.title}
+                      </h3>
+
+                      {/* Summary */}
+                      <p className="mt-3 text-[14px] leading-relaxed text-muted">
+                        {direction.summary}
+                      </p>
+
+                      {/* Divider */}
+                      <div className="my-5 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                      {/* Actions */}
+                      <div className="flex items-center gap-4">
+                        <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:text-gold">
+                          View Full Text
+                          <ArrowRight className="size-3" />
+                        </button>
+                        <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:text-gold">
+                          <Download className="size-3" />
+                          PDF
+                        </button>
                       </div>
-                      <Download className="size-5 shrink-0 text-muted transition-colors group-hover:text-gold" />
-                    </div>
-                    <p className="mt-3 text-[14px] leading-relaxed text-muted">
-                      {direction.summary}
-                    </p>
-                    <div className="mt-4 flex items-center gap-3">
-                      <button className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-ink transition-colors hover:text-gold">
-                        View Full Text
-                        <ArrowRight className="size-3" />
-                      </button>
-                      <button className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-muted transition-colors hover:text-gold">
-                        Download PDF
-                        <Download className="size-3" />
-                      </button>
                     </div>
                   </div>
                 ))}

@@ -171,28 +171,39 @@ export default function LawsOfGhanaPage() {
                   </div>
                 </div>
 
-                <div className="space-y-6 p-8 md:p-12">
+                <div className="grid gap-6 p-8 md:grid-cols-2 md:p-12">
                   {category.items.map((item, idx) => (
                     <div
                       key={idx}
-                      className="group/item overflow-hidden rounded-2xl border border-line/30 bg-gradient-to-br from-white via-paper/20 to-white p-8 transition-all hover:border-gold/40 hover:shadow-xl hover:shadow-gold/5"
+                      className="group/item relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
                     >
-                      <div className="flex items-start justify-between gap-6">
-                        <div className="flex-1">
-                          <h3 className="font-display text-xl font-normal leading-snug text-ink md:text-2xl">
-                            {item.title}
-                          </h3>
-                          <p className="mt-3 font-sans text-[15px] leading-relaxed text-muted">
-                            {item.description}
-                          </p>
-                          <button className="mt-6 inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold transition-colors hover:text-ink">
-                            Read Full Text
-                            <ArrowRight className="size-3.5 transition-transform group-hover/item:translate-x-1" strokeWidth={2} />
-                          </button>
-                        </div>
-                        <span className="shrink-0 rounded-xl border border-line/50 bg-paper px-4 py-2 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-muted">
+                      {/* Left colored accent bar */}
+                      <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                      
+                      <div className="pl-7 pr-6 py-6">
+                        {/* Badge */}
+                        <span className="inline-flex items-center rounded-full bg-bronze/10 px-3 py-1 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-bronze ring-1 ring-bronze/20">
                           {item.chapters}
                         </span>
+
+                        {/* Title */}
+                        <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ink group-hover/item:text-bronze">
+                          {item.title}
+                        </h3>
+
+                        {/* Description */}
+                        <p className="mt-3 text-[14px] leading-relaxed text-muted">
+                          {item.description}
+                        </p>
+
+                        {/* Divider */}
+                        <div className="my-5 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                        {/* Action */}
+                        <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:text-gold">
+                          Read Full Text
+                          <ArrowRight className="size-3 transition-transform group-hover/item:translate-x-1" strokeWidth={2} />
+                        </button>
                       </div>
                     </div>
                   ))}

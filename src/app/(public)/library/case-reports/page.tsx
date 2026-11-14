@@ -141,42 +141,50 @@ export default function CaseReportsPage() {
               </div>
 
               <div className="p-8 md:p-12">
-                <div className="grid gap-8 lg:grid-cols-2">
+                <div className="grid gap-6 md:grid-cols-2">
                   {category.cases.map((caseItem, idx) => (
                     <div
                       key={idx}
-                      className="group/card relative overflow-hidden rounded-2xl border border-line/30 bg-gradient-to-br from-white via-paper/20 to-white p-8 transition-all duration-300 hover:border-gold/40 hover:shadow-xl hover:shadow-gold/5"
+                      className="group/card relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
                     >
-                      <div className="absolute right-4 top-4 opacity-0 transition-opacity duration-300 group-hover/card:opacity-100">
-                        <div className="flex size-10 items-center justify-center rounded-lg bg-gold/10">
-                          <ExternalLink className="size-5 text-gold" strokeWidth={1.5} />
-                        </div>
-                      </div>
+                      {/* Left colored accent bar */}
+                      <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
                       
-                      <div className="pr-12">
-                        <p className="font-label text-[10px] font-medium uppercase tracking-[0.14em] text-gold">
+                      <div className="pl-7 pr-6 py-6">
+                        {/* Year badge */}
+                        <span className="inline-flex items-center rounded-full bg-gold/10 px-3 py-1 font-label text-[10px] font-medium uppercase tracking-[0.12em] text-gold ring-1 ring-gold/20">
                           {caseItem.year}
-                        </p>
-                        <h3 className="mt-3 font-display text-xl font-normal leading-snug text-ink md:text-2xl">
+                        </span>
+
+                        {/* Title */}
+                        <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ink group-hover/card:text-bronze">
                           {caseItem.title}
                         </h3>
-                        <p className="mt-2 font-serif text-[14px] italic leading-relaxed text-muted">
+
+                        {/* Citation */}
+                        <p className="mt-2 font-label text-[12px] font-medium tracking-wide text-gold">
                           {caseItem.citation}
                         </p>
-                        <p className="mt-4 font-sans text-[15px] leading-relaxed text-muted">
+
+                        {/* Summary */}
+                        <p className="mt-4 text-[14px] leading-relaxed text-muted">
                           {caseItem.summary}
                         </p>
-                      </div>
 
-                      <div className="mt-6 flex items-center gap-4 border-t border-line/20 pt-6">
-                        <button className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:text-gold">
-                          Read Full Case
-                          <ArrowRight className="size-3.5" strokeWidth={2} />
-                        </button>
-                        <button className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-muted transition-colors hover:text-gold">
-                          <Download className="size-3.5" strokeWidth={2} />
-                          PDF
-                        </button>
+                        {/* Divider */}
+                        <div className="my-5 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                        {/* Actions */}
+                        <div className="flex items-center gap-4">
+                          <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:text-gold">
+                            Read Full Case
+                            <ArrowRight className="size-3" strokeWidth={2} />
+                          </button>
+                          <button className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-muted transition-colors hover:text-gold">
+                            <Download className="size-3" strokeWidth={2} />
+                            PDF
+                          </button>
+                        </div>
                       </div>
                     </div>
                   ))}

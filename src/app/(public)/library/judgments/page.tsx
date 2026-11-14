@@ -88,41 +88,63 @@ export default async function JudgmentsLibraryPage({
             }
           />
         ) : (
-          <div className="flex flex-col gap-6">
+          <div className="grid gap-6 md:grid-cols-1">
             {results.map((j) => (
               <article
                 key={j.id}
-                className="rounded-xl border border-line bg-white p-6 shadow-sm transition-shadow hover:shadow-md md:p-8"
+                className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
               >
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-muted">
-                  {j.court && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Gavel className="h-3.5 w-3.5 text-bronze" />
-                      {j.court.name}
+                {/* Left colored accent bar */}
+                <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                
+                <div className="pl-7 pr-6 py-6">
+                  {/* Meta info */}
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[12.5px] text-muted">
+                    {j.court && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-bronze/10 px-2.5 py-1 font-label text-[10px] uppercase tracking-wide text-bronze ring-1 ring-bronze/20">
+                        <Gavel className="size-3 text-bronze" />
+                        {j.court.name}
+                      </span>
+                    )}
+                    <span className="font-medium text-ink">
+                      Decided{" "}
+                      {new Date(`${j.decidedOn}T09:00:00`).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
                     </span>
-                  )}
-                  <span>
-                    Decided{" "}
-                    {new Date(`${j.decidedOn}T09:00:00`).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })}
-                  </span>
-                  {j.caseRef && <span className="font-serif text-gold">{j.caseRef}</span>}
-                </div>
-                <h2 className="mt-2 font-display text-[22px] font-medium leading-snug text-ink md:text-2xl">
-                  {j.title}
-                </h2>
-                <p className="mt-3 text-[15px] leading-relaxed text-ink/85">{j.summary}</p>
-                <details className="group mt-4">
-                  <summary className="inline-flex cursor-pointer select-none items-center gap-1.5 font-label text-[11.5px] font-medium uppercase tracking-[0.1em] text-bronze hover:text-bronze-deep">
-                    Read the full decision
-                  </summary>
-                  <div className="mt-4 whitespace-pre-line border-l-2 border-line pl-4 font-serif text-[14.5px] leading-relaxed text-ink/90">
-                    {j.body}
+                    {j.caseRef && (
+                      <span className="font-label text-[11px] font-semibold tracking-wide text-gold">
+                        {j.caseRef}
+                      </span>
+                    )}
                   </div>
-                </details>
+
+                  {/* Title */}
+                  <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink group-hover:text-bronze">
+                    {j.title}
+                  </h2>
+
+                  {/* Summary */}
+                  <p className="mt-3 text-[14.5px] leading-relaxed text-muted">{j.summary}</p>
+
+                  {/* Divider */}
+                  <div className="my-4 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                  {/* Expandable full text */}
+                  <details className="group/details">
+                    <summary className="inline-flex cursor-pointer select-none items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:text-gold">
+                      <span className="flex size-5 items-center justify-center rounded bg-gold/10 text-gold ring-1 ring-gold/20 transition-transform group-open/details:rotate-90">
+                        →
+                      </span>
+                      Read the full decision
+                    </summary>
+                    <div className="mt-5 whitespace-pre-line rounded-lg border-l-2 border-gold bg-paper-shade p-4 text-[14px] leading-relaxed text-ink">
+                      {j.body}
+                    </div>
+                  </details>
+                </div>
               </article>
             ))}
           </div>
