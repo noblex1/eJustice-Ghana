@@ -76,51 +76,94 @@ export default async function PublicHearingsPage({
             }
           />
         ) : (
-          <ul className="flex flex-col gap-4">
+          <ul className="grid gap-5 md:grid-cols-2">
             {schedules.map((h) => (
               <li
                 key={h.id}
-                className="overflow-hidden rounded-xl border border-line bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5"
+                className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
               >
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone="gold">{h.hearingType}</Badge>
-                  <Badge tone="neutral">Source: {h.source}</Badge>
-                </div>
-                <h3 className="mt-3 font-display text-lg font-medium leading-snug text-ink">
-                  {h.caseTitle || h.courtName}
-                </h3>
-                {(h.caseRef || h.partiesInfo) && (
-                  <p className="mt-1 text-[13.5px] text-muted">
-                    {h.caseRef}
-                    {h.caseRef && h.partiesInfo ? " — " : ""}
-                    {h.partiesInfo}
-                  </p>
-                )}
-                <dl className="mt-4 grid gap-x-8 gap-y-2.5 text-[14.5px] text-muted sm:grid-cols-2">
-                  <div className="flex items-center gap-2.5">
-                    <CalendarDays className="size-4 text-gold" aria-hidden />
-                    <dt className="sr-only">Date</dt>
-                    <dd>{fmtDateTime(h.scheduledAt)}</dd>
+                {/* Left colored accent bar */}
+                <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-gold-bright to-bronze" aria-hidden />
+                
+                <div className="pl-8 pr-6 py-6">
+                  {/* Header with badges */}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Badge tone="gold">{h.hearingType}</Badge>
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-bronze/10 px-3 py-1 ring-1 ring-bronze/20">
+                      <span className="size-1.5 rounded-full bg-bronze" aria-hidden />
+                      <span className="font-label text-[10px] font-medium uppercase tracking-[0.08em] text-bronze">
+                        {h.source}
+                      </span>
+                    </span>
                   </div>
-                  <div className="flex items-center gap-2.5">
-                    <MapPin className="size-4 text-gold" aria-hidden />
-                    <dt className="sr-only">Location</dt>
-                    <dd>{h.location}</dd>
-                  </div>
-                  <div className="flex items-center gap-2.5">
-                    <dt className="font-medium text-ink">Court:</dt>
-                    <dd>{h.courtName}</dd>
-                  </div>
-                  {h.region && (
-                    <div className="flex items-center gap-2.5">
-                      <dt className="font-medium text-ink">Region:</dt>
-                      <dd>{h.region}</dd>
+
+                  {/* Case reference - prominent */}
+                  {h.caseRef && (
+                    <p className="mt-3 font-label text-[13px] font-semibold tracking-wide text-gold">
+                      {h.caseRef}
+                    </p>
+                  )}
+
+                  {/* Title */}
+                  <h3 className="mt-2 font-display text-xl font-semibold leading-snug text-ink group-hover:text-bronze">
+                    {h.caseTitle || h.courtName}
+                  </h3>
+
+                  {/* Parties info */}
+                  {h.partiesInfo && (
+                    <p className="mt-2 text-[14px] leading-relaxed text-muted">
+                      {h.partiesInfo}
+                    </p>
+                  )}
+
+                  {/* Divider */}
+                  <div className="my-5 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                  {/* Details grid */}
+                  <dl className="grid gap-x-8 gap-y-3.5 text-[14.5px] sm:grid-cols-2">
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-gold/10 ring-1 ring-gold/20">
+                        <CalendarDays className="size-4 text-gold" aria-hidden />
+                      </div>
+                      <div>
+                        <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Date & Time</dt>
+                        <dd className="mt-0.5 font-medium text-ink">{fmtDateTime(h.scheduledAt)}</dd>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-bronze/10 ring-1 ring-bronze/20">
+                        <MapPin className="size-4 text-bronze" aria-hidden />
+                      </div>
+                      <div>
+                        <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Location</dt>
+                        <dd className="mt-0.5 font-medium text-ink">{h.location}</dd>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 sm:col-span-2">
+                      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink/5 ring-1 ring-ink/10">
+                        <svg className="size-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                        </svg>
+                      </div>
+                      <div className="flex-1">
+                        <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Court</dt>
+                        <dd className="mt-0.5 font-medium text-ink">{h.courtName}</dd>
+                        {h.region && (
+                          <dd className="mt-1 text-[13px] text-muted">{h.region}</dd>
+                        )}
+                      </div>
+                    </div>
+                  </dl>
+
+                  {/* Note */}
+                  {h.note && (
+                    <div className="mt-5 rounded-lg bg-paper-shade p-4">
+                      <p className="text-[13.5px] leading-relaxed text-muted">{h.note}</p>
                     </div>
                   )}
-                </dl>
-                {h.note && (
-                  <p className="mt-4 text-[14px] leading-relaxed text-muted">{h.note}</p>
-                )}
+                </div>
               </li>
             ))}
           </ul>
@@ -142,41 +185,84 @@ export default async function PublicHearingsPage({
           description="When hearings are approved for publication, they will appear here with their court, date and time."
         />
       ) : (
-        <ul className="flex flex-col gap-5">
+        <ul className="grid gap-5 md:grid-cols-2">
           {hearings.map(({ hearing, court, caseTitle, caseReference }) => (
             <li
               key={hearing.id}
-              className="group overflow-hidden rounded-xl border border-line bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5"
+              className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-bronze hover:shadow-xl hover:shadow-bronze/10"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <Badge tone="ink">{HEARING_TYPE_LABELS[hearing.type]}</Badge>
-                <p className="font-serif text-[13px] text-muted">{caseReference}</p>
+              {/* Left colored accent bar - different color for filed cases */}
+              <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-bronze via-bronze-deep to-ink" aria-hidden />
+              
+              <div className="pl-8 pr-6 py-6">
+                {/* Header with badge and case reference */}
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <Badge tone="ink">{HEARING_TYPE_LABELS[hearing.type]}</Badge>
+                  <span className="font-label text-[12px] font-semibold tracking-wide text-gold">
+                    {caseReference}
+                  </span>
+                </div>
+
+                {/* Case title */}
+                <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink group-hover:text-bronze-deep">
+                  {caseTitle}
+                </h2>
+
+                {/* Divider */}
+                <div className="my-5 h-px bg-gradient-to-r from-line via-bronze/20 to-line" aria-hidden />
+
+                {/* Details grid */}
+                <dl className="grid gap-x-8 gap-y-3.5 text-[14.5px] sm:grid-cols-2">
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-gold/10 ring-1 ring-gold/20">
+                      <CalendarDays className="size-4 text-gold" aria-hidden />
+                    </div>
+                    <div>
+                      <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Date & Time</dt>
+                      <dd className="mt-0.5 font-medium text-ink">{fmtDateTime(hearing.startsAt)}</dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-bronze/10 ring-1 ring-bronze/20">
+                      <MapPin className="size-4 text-bronze" aria-hidden />
+                    </div>
+                    <div>
+                      <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Location</dt>
+                      <dd className="mt-0.5 font-medium text-ink">{hearing.location}</dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink/5 ring-1 ring-ink/10">
+                      <Clock className="size-4 text-ink" aria-hidden />
+                    </div>
+                    <div>
+                      <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Duration</dt>
+                      <dd className="mt-0.5 font-medium text-ink">{hearing.durationMinutes} minutes</dd>
+                    </div>
+                  </div>
+
+                  <div className="flex items-start gap-3">
+                    <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-ink/5 ring-1 ring-ink/10">
+                      <svg className="size-4 text-ink" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                      </svg>
+                    </div>
+                    <div>
+                      <dt className="text-[12px] font-medium uppercase tracking-wide text-muted">Court</dt>
+                      <dd className="mt-0.5 font-medium text-ink">{court?.name ?? "—"}</dd>
+                    </div>
+                  </div>
+                </dl>
+
+                {/* Note */}
+                {hearing.note && (
+                  <div className="mt-5 rounded-lg bg-paper-shade p-4">
+                    <p className="text-[13.5px] leading-relaxed text-muted">{hearing.note}</p>
+                  </div>
+                )}
               </div>
-              <h2 className="mt-4 font-display text-xl font-medium leading-snug text-ink">{caseTitle}</h2>
-              <dl className="mt-5 grid gap-x-8 gap-y-2.5 text-[14.5px] text-muted sm:grid-cols-2">
-                <div className="flex items-center gap-2.5">
-                  <CalendarDays className="size-4 text-gold" aria-hidden />
-                  <dt className="sr-only">Date</dt>
-                  <dd>{fmtDateTime(hearing.startsAt)}</dd>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <MapPin className="size-4 text-gold" aria-hidden />
-                  <dt className="sr-only">Location</dt>
-                  <dd>{hearing.location}</dd>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <Clock className="size-4 text-gold" aria-hidden />
-                  <dt className="sr-only">Duration</dt>
-                  <dd>{hearing.durationMinutes} minutes — scheduled</dd>
-                </div>
-                <div className="flex items-center gap-2.5">
-                  <dt className="font-medium text-ink">Court:</dt>
-                  <dd>{court?.name ?? "—"}</dd>
-                </div>
-              </dl>
-              <p className="mt-5 text-[14px] leading-relaxed text-muted">
-                {hearing.note}
-              </p>
             </li>
           ))}
         </ul>

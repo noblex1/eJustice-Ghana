@@ -166,43 +166,66 @@ export default async function CourtsPage({
                 {r.courts.map((c, idx) => (
                   <li
                     key={`${r.region}-${c.type}-${c.registry}-${idx}`}
-                    className="group overflow-hidden rounded-xl border border-line bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5"
+                    className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-bronze hover:shadow-xl hover:shadow-bronze/10"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-lg font-medium leading-snug text-ink">{c.type}</h3>
-                      {c.division && (
-                        <span className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
-                          {c.division}
-                        </span>
-                      )}
-                    </div>
-                    <dl className="mt-4 space-y-2 text-[14.5px] text-muted">
-                      {c.registry && (
-                        <div className="flex gap-2">
-                          <dt className="sr-only">Registry</dt>
-                          <dd className="font-medium text-text">{c.registry}</dd>
-                        </div>
-                      )}
-                      {c.location && (
-                        <div className="flex items-center gap-2">
-                          <MapPin className="size-4 shrink-0 text-gold" aria-hidden />
-                          <dt className="sr-only">Location</dt>
-                          <dd>{c.location}</dd>
-                        </div>
-                      )}
-                      <div className="flex items-center gap-2">
-                        <Mail className="size-4 shrink-0 text-gold" aria-hidden />
-                        <dt className="sr-only">Official email</dt>
-                        <dd>
-                          <a
-                            href={`mailto:${c.email.split(" ; ")[0]}`}
-                            className="font-baskerville text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold"
-                          >
-                            {c.email}
-                          </a>
-                        </dd>
+                    {/* Left colored accent bar */}
+                    <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                    
+                    <div className="pl-7 pr-6 py-6">
+                      {/* Header with court type and division badge */}
+                      <div className="flex items-start justify-between gap-3">
+                        <h3 className="flex-1 font-display text-lg font-semibold leading-snug text-ink group-hover:text-bronze">
+                          {c.type}
+                        </h3>
+                        {c.division && (
+                          <span className="inline-flex items-center whitespace-nowrap rounded-full bg-bronze/10 px-3 py-1.5 font-label text-[10.5px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
+                            {c.division}
+                          </span>
+                        )}
                       </div>
-                    </dl>
+
+                      {/* Registry name - prominent */}
+                      {c.registry && (
+                        <p className="mt-3 font-display text-[15px] font-medium text-bronze-deep">
+                          {c.registry}
+                        </p>
+                      )}
+
+                      {/* Divider */}
+                      <div className="my-4 h-px bg-gradient-to-r from-line via-bronze/20 to-line" aria-hidden />
+
+                      {/* Details */}
+                      <dl className="space-y-3 text-[14.5px]">
+                        {c.location && (
+                          <div className="flex items-start gap-3">
+                            <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-gold/10 ring-1 ring-gold/20">
+                              <MapPin className="size-4 text-gold" aria-hidden />
+                            </div>
+                            <div className="flex-1">
+                              <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">Location</dt>
+                              <dd className="mt-0.5 text-ink">{c.location}</dd>
+                            </div>
+                          </div>
+                        )}
+
+                        <div className="flex items-start gap-3">
+                          <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-bronze/10 ring-1 ring-bronze/20">
+                            <Mail className="size-4 text-bronze" aria-hidden />
+                          </div>
+                          <div className="flex-1">
+                            <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">Official Email</dt>
+                            <dd className="mt-0.5">
+                              <a
+                                href={`mailto:${c.email.split(" ; ")[0]}`}
+                                className="break-all font-mono text-[13px] text-ink underline decoration-gold/60 underline-offset-2 transition-colors hover:text-gold hover:decoration-gold"
+                              >
+                                {c.email}
+                              </a>
+                            </dd>
+                          </div>
+                        </div>
+                      </dl>
+                    </div>
                   </li>
                 ))}
               </ul>
