@@ -52,9 +52,12 @@ export default async function PortalLayout({
       { href: "/portal/lawyer/featured", label: "Get featured" },
     );
   }
-  items.push(
-    { href: "/portal/messages", label: "Messages", badge: messagesUnread || undefined },
-  );
+  // Messages for staff and clients only (admin excluded - operational communication is staff's responsibility)
+  if (user.role !== "admin") {
+    items.push(
+      { href: "/portal/messages", label: "Messages", badge: messagesUnread || undefined },
+    );
+  }
 
   if (user.role === "judge") {
     items.push({ href: "/portal/judge", label: "Judge dashboard" });

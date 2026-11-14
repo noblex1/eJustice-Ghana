@@ -314,7 +314,7 @@ export const listStaffProfiles = cache(async (): Promise<Profile[]> => {
     return listStaffProfilesSb();
   }
   return getDB()
-    .profiles.filter((p) => (p.role === "staff" || p.role === "admin") && p.status === "active")
+    .profiles.filter((p) => p.role === "staff" && p.status === "active")
     .sort((a, b) => a.fullName.localeCompare(b.fullName));
 });
 
@@ -404,12 +404,16 @@ export interface ConversationRow {
 export const listConversationsForUser = cache(async (user: Profile): Promise<ConversationRow[]> => {
   if (isSupabaseDataMode()) {
     const conversations = (await listConversationsSb()).filter((c) => {
-      if (user.role === "staff" || user.role === "admin") {
-        // Support inbox: staff/admin conversations — assigned to the user,
-        // or unassigned and waiting for pickup. Lawyer contexts stay with
-        // the lawyer and their client.
+      if (user.role === "staff") {
+        // Staff inbox: all non-lawyer enquiries (support, assistance, general)
+        // Lawyer contexts stay with the lawyer and their client.
         if (c.lawyerId) return c.lawyerId === user.id;
-        return user.role === "admin" || c.staffId === user.id || !c.staffId;
+        // Staff see all operational conversations (not filtered by assignment)
+        return true;
+      }
+      if (user.role === "admin") {
+        // Admin does NOT see messages - operational communication is staff's responsibility
+        return false;
       }
       return c.clientId === user.id || c.lawyerId === user.id;
     });
@@ -431,12 +435,16 @@ export const listConversationsForUser = cache(async (user: Profile): Promise<Con
   const db = getDB();
   return db.conversations
     .filter((c) => {
-      if (user.role === "staff" || user.role === "admin") {
-        // Support inbox: staff/admin conversations — assigned to the user,
-        // or unassigned and waiting for pickup. Lawyer contexts stay with
-        // the lawyer and their client.
+      if (user.role === "staff") {
+        // Staff inbox: all non-lawyer enquiries (support, assistance, general)
+        // Lawyer contexts stay with the lawyer and their client.
         if (c.lawyerId) return c.lawyerId === user.id;
-        return user.role === "admin" || c.staffId === user.id || !c.staffId;
+        // Staff see all operational conversations
+        return true;
+      }
+      if (user.role === "admin") {
+        // Admin does NOT see messages - operational communication is staff's responsibility
+        return false;
       }
       return c.clientId === user.id || c.lawyerId === user.id;
     })
@@ -462,8 +470,6 @@ export const getConversation = cache(
       const isParticipant =
         conversation.clientId === user.id ||
         conversation.lawyerId === user.id ||
-        conversation.staffId === user.id ||
-        user.role === "admin" ||
         (user.role === "staff" && !conversation.lawyerId);
       if (!isParticipant) return null;
       // listConversationMessagesSb already orders by created_at asc.
@@ -475,8 +481,6 @@ export const getConversation = cache(
     const isParticipant =
       conversation.clientId === user.id ||
       conversation.lawyerId === user.id ||
-      conversation.staffId === user.id ||
-      user.role === "admin" ||
       (user.role === "staff" && !conversation.lawyerId);
     if (!isParticipant) return null;
     return {

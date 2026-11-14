@@ -216,7 +216,8 @@ export function canManageLawyerProfile(user: Profile | null, listingUserId?: str
   return !!listingUserId && listingUserId === user.id;
 }
 
-/** Conversation participants only. */
+/** Conversation participants only. Staff handle operational communication; 
+ *  admin does NOT have message access (higher privileges for other functions). */
 export function canJoinConversation(
   user: Profile | null,
   conversation: {
@@ -226,8 +227,10 @@ export function canJoinConversation(
   },
 ): boolean {
   if (!user || user.status !== "active") return false;
-  if (user.role === "admin" || user.role === "staff") {
-    // Staff see the support inbox; unassigned staff may pick up enquiries.
+  if (user.role === "staff") {
+    // Staff handle all client communication (support, applications, assistance)
+    // Lawyer-context conversations stay with the specific lawyer
+    if (conversation.lawyerId) return conversation.lawyerId === user.id;
     return true;
   }
   return (

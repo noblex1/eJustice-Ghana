@@ -144,7 +144,7 @@ export async function listStaffProfilesSb(): Promise<Profile[]> {
   const { data, error } = await svc()
     .from("profiles")
     .select("id,email,full_name,role,court_id,phone,status,created_at")
-    .in("role", ["staff", "admin"])
+    .eq("role", "staff")
     .eq("status", "active")
     .order("full_name");
   if (error) throw new Error(`Supabase profiles read failed: ${error.message}`);
