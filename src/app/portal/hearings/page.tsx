@@ -25,26 +25,38 @@ export default async function PortalHearingsPage() {
           description="You will receive a notification when a hearing is scheduled for one of your cases."
         />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="grid gap-5 md:grid-cols-2">
           {hearings.map(({ hearing, kase, court }) => (
-            <li key={hearing.id} className="rounded-lg border border-line bg-white p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <Badge tone="ink">{HEARING_TYPE_LABELS[hearing.type]}</Badge>
-                {hearing.isPublic && <Badge tone="gold">Publicly listed</Badge>}
+            <li key={hearing.id} className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10">
+              {/* Left colored accent bar */}
+              <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+              
+              <div className="pl-7 pr-6 py-6">
+                {/* Badges */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge tone="ink">{HEARING_TYPE_LABELS[hearing.type]}</Badge>
+                  {hearing.isPublic && <Badge tone="gold">Publicly listed</Badge>}
+                </div>
+
+                {/* Date/Time */}
+                <p className="mt-4 font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-gold">
+                  {fmtDateTime(hearing.startsAt)}
+                </p>
+
+                {/* Case link */}
+                <Link
+                  href={`/portal/cases/${kase.id}?tab=hearings`}
+                  className="mt-2 block font-display text-lg font-semibold leading-snug text-ink group-hover:text-bronze"
+                >
+                  {kase.reference} — {kase.title}
+                </Link>
+
+                {/* Location & Court */}
+                <p className="mt-3 text-[13.5px] text-muted">
+                  {hearing.location} · {court?.name}
+                  {hearing.note ? ` · ${hearing.note}` : ""}
+                </p>
               </div>
-              <p className="mt-2.5 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-gold">
-                {fmtDateTime(hearing.startsAt)}
-              </p>
-              <Link
-                href={`/portal/cases/${kase.id}?tab=hearings`}
-                className="mt-1 block text-[15.5px] font-medium text-ink underline decoration-gold underline-offset-4"
-              >
-                {kase.reference} — {kase.title}
-              </Link>
-              <p className="mt-1 text-[13.5px] text-muted">
-                {hearing.location} · {court?.name}
-                {hearing.note ? ` · ${hearing.note}` : ""}
-              </p>
             </li>
           ))}
         </ul>

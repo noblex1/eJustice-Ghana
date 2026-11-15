@@ -147,51 +147,59 @@ export default async function TemplatesPage({
               <Link
                 key={template.id}
                 href={`/portal/draft/new?template=${template.id}`}
-                className="group overflow-hidden rounded-xl border border-line bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-gold/40 hover:shadow-lg"
+                className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
               >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-bronze/10 to-gold/10 ring-1 ring-bronze/20">
-                    <Icon className="size-6 text-bronze" />
+                {/* Left colored accent bar */}
+                <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                
+                <div className="pl-7 pr-6 py-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-bronze/10 to-gold/10 ring-1 ring-bronze/20">
+                      <Icon className="size-6 text-bronze" />
+                    </div>
+                    {template.is_official && (
+                      <span className="rounded-full bg-green-50 px-3 py-1 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-green-700 ring-1 ring-green-200">
+                        Official
+                      </span>
+                    )}
                   </div>
-                  {template.is_official && (
-                    <span className="rounded-full bg-green-50 px-3 py-1 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-green-700 ring-1 ring-green-200">
-                      Official
-                    </span>
+
+                  <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-ink group-hover:text-bronze line-clamp-2">
+                    {template.name}
+                  </h3>
+
+                  {categoryInfo && (
+                    <p className="mt-2 font-label text-[10px] uppercase tracking-wider text-bronze">
+                      {categoryInfo.label}
+                    </p>
                   )}
-                </div>
 
-                <h3 className="mt-4 font-display text-lg font-medium leading-snug text-ink line-clamp-2">
-                  {template.name}
-                </h3>
+                  {template.description && (
+                    <p className="mt-3 text-[13.5px] leading-relaxed text-muted line-clamp-2">
+                      {template.description}
+                    </p>
+                  )}
 
-                {categoryInfo && (
-                  <p className="mt-2 font-label text-[11px] uppercase tracking-wider text-bronze">
-                    {categoryInfo.label}
-                  </p>
-                )}
+                  {template.court_type && (
+                    <div className="mt-4 flex items-center gap-2 rounded-lg bg-ink/5 px-3 py-2">
+                      <Scale className="size-4 text-bronze" />
+                      <span className="text-[12px] font-medium text-ink">
+                        {template.court_type}
+                      </span>
+                    </div>
+                  )}
 
-                {template.description && (
-                  <p className="mt-3 text-[14px] leading-relaxed text-muted line-clamp-2">
-                    {template.description}
-                  </p>
-                )}
+                  {/* Divider */}
+                  <div className="my-4 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
 
-                {template.court_type && (
-                  <div className="mt-4 flex items-center gap-2 rounded-lg bg-ink/5 px-3 py-2">
-                    <Scale className="size-4 text-bronze" />
-                    <span className="text-[12px] font-medium text-ink">
-                      {template.court_type}
+                  <div className="flex items-center justify-between">
+                    <span className="text-[12px] text-muted">
+                      {(template.variables as any[])?.length || 0} fields
+                    </span>
+                    <span className="font-label text-[10px] font-medium uppercase tracking-wider text-bronze group-hover:text-gold">
+                      Use Template →
                     </span>
                   </div>
-                )}
-
-                <div className="mt-4 flex items-center justify-between border-t border-line pt-4">
-                  <span className="text-[12px] text-muted">
-                    {(template.variables as any[])?.length || 0} fields
-                  </span>
-                  <span className="font-label text-[11px] font-medium uppercase tracking-wider text-bronze group-hover:text-gold">
-                    Use Template →
-                  </span>
                 </div>
               </Link>
             );

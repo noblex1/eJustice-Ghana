@@ -145,47 +145,56 @@ export default async function ChiefJusticeDashboard() {
               {dashboardData.liveSessions.map((session) => (
                 <div
                   key={session.id}
-                  className="group overflow-hidden rounded-xl border border-line bg-white p-7 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-green-500/40 hover:shadow-lg hover:shadow-green-500/5"
+                  className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-green-500 hover:shadow-xl hover:shadow-green-500/10"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <div className="size-2 animate-pulse rounded-full bg-green-500"></div>
-                        <span className="font-label text-[10px] font-medium uppercase tracking-[0.12em] text-green-600">
-                          In Session
-                        </span>
-                        <span className="font-serif text-[13px] text-muted">
-                          {session.caseReference}
+                  {/* Left colored accent bar - green for live sessions */}
+                  <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-green-500 via-green-600 to-emerald-600" aria-hidden />
+                  
+                  <div className="pl-7 pr-6 py-6">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <div className="size-2 animate-pulse rounded-full bg-green-500"></div>
+                          <span className="font-label text-[10px] font-medium uppercase tracking-[0.12em] text-green-600">
+                            In Session
+                          </span>
+                          <span className="font-label text-[11px] font-semibold tracking-wide text-gold">
+                            {session.caseReference}
+                          </span>
+                        </div>
+                        <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-ink group-hover:text-green-700">
+                          {session.caseTitle}
+                        </h3>
+                      </div>
+                    </div>
+
+                    {/* Divider */}
+                    <div className="my-4 h-px bg-gradient-to-r from-line via-green-500/20 to-line" aria-hidden />
+
+                    <div className="space-y-2.5 text-[14px]">
+                      <div className="flex items-center gap-2 text-muted">
+                        <MapPin className="size-4 text-gold" />
+                        <span>{session.courtName}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-muted">
+                        <Clock className="size-4 text-gold" />
+                        <span>
+                          Started {new Date(session.startedAt).toLocaleTimeString("en-GH")} •{" "}
+                          {session.type}
                         </span>
                       </div>
-                      <h3 className="mt-3 font-display text-lg font-medium leading-snug text-ink">
-                        {session.caseTitle}
-                      </h3>
+                      <div className="flex items-center gap-2 text-muted">
+                        <Users className="size-4 text-gold" />
+                        <span>Presided by {session.judgeName}</span>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="mt-5 space-y-2 text-[14px]">
-                    <div className="flex items-center gap-2 text-muted">
-                      <MapPin className="size-4 text-gold" />
-                      <span>{session.courtName}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-muted">
-                      <Clock className="size-4 text-gold" />
-                      <span>
-                        Started {new Date(session.startedAt).toLocaleTimeString("en-GH")} •{" "}
-                        {session.type}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-muted">
-                      <Users className="size-4 text-gold" />
-                      <span>Presided by {session.judgeName}</span>
-                    </div>
-                  </div>
+                    {/* Divider */}
+                    <div className="my-4 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
 
-                  <div className="mt-5 border-t border-line pt-4">
                     <Link
                       href={`/portal/cases/${session.caseId}`}
-                      className="inline-flex items-center gap-2 font-label text-[11px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:text-gold"
+                      className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.1em] text-ink transition-colors hover:text-gold"
                     >
                       View Case Details →
                     </Link>

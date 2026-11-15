@@ -131,14 +131,17 @@ export default async function VirtualServicesPage() {
             <Link
               key={service.href}
               href={service.href}
-              className="group overflow-hidden rounded-xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
+              className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
             >
-              <div className="p-6">
+              {/* Left colored accent bar */}
+              <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+              
+              <div className="pl-7 pr-6 py-6">
                 <div className={`flex size-16 items-center justify-center rounded-xl bg-gradient-to-br ${service.color} ring-1 ring-black/5`}>
                   <Icon className={`size-8 ${service.iconColor}`} />
                 </div>
 
-                <h2 className="mt-4 font-display text-xl font-medium leading-snug text-ink">
+                <h2 className="mt-4 font-display text-xl font-semibold leading-snug text-ink group-hover:text-bronze">
                   {service.title}
                 </h2>
 
@@ -152,7 +155,10 @@ export default async function VirtualServicesPage() {
                   </span>
                 </div>
 
-                <ul className="mt-4 space-y-2 border-t border-line pt-4">
+                {/* Divider */}
+                <div className="my-4 h-px bg-gradient-to-r from-line via-gold/20 to-line" aria-hidden />
+
+                <ul className="space-y-2">
                   {service.features.map((feature, idx) => (
                     <li key={idx} className="flex items-center gap-2 text-[13px] text-muted">
                       <span className="size-1 rounded-full bg-gold" />
@@ -162,7 +168,7 @@ export default async function VirtualServicesPage() {
                 </ul>
               </div>
 
-              <div className="border-t border-line bg-gradient-to-r from-paper to-white px-6 py-4">
+              <div className="border-t border-line bg-gradient-to-r from-paper to-white px-6 py-4 pl-8">
                 <span className="font-label text-[11px] font-medium uppercase tracking-wider text-bronze group-hover:text-gold">
                   Explore Service →
                 </span>
@@ -187,7 +193,7 @@ export default async function VirtualServicesPage() {
             </Link>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-5 md:grid-cols-2">
             {consultations.slice(0, 4).map((consultation: any) => {
               const statusColors: Record<string, string> = {
                 pending: "text-yellow-600 bg-yellow-50 ring-yellow-200",
@@ -200,26 +206,31 @@ export default async function VirtualServicesPage() {
                 <Link
                   key={consultation.id}
                   href={`/portal/virtual-services/consultations/${consultation.id}`}
-                  className="group rounded-xl border border-line bg-white p-5 shadow-sm transition-all hover:border-gold/40 hover:shadow-md"
+                  className="group relative overflow-hidden rounded-xl border border-line bg-white shadow-md transition-all duration-300 hover:-translate-y-1 hover:border-gold hover:shadow-xl hover:shadow-gold/10"
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-medium text-ink line-clamp-1">
-                      {consultation.title}
-                    </h3>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 font-label text-[10px] font-medium uppercase tracking-wider ring-1 ${statusColors[consultation.status]}`}>
-                      {consultation.status.replace("_", " ")}
-                    </span>
+                  {/* Left colored accent bar */}
+                  <div className="absolute inset-y-0 left-0 w-1.5 bg-gradient-to-b from-gold via-bronze to-bronze-deep" aria-hidden />
+                  
+                  <div className="pl-7 pr-6 py-5">
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="flex-1 font-display text-lg font-semibold leading-snug text-ink group-hover:text-bronze line-clamp-1">
+                        {consultation.title}
+                      </h3>
+                      <span className={`shrink-0 rounded-full px-2.5 py-1 font-label text-[10px] font-medium uppercase tracking-wider ring-1 ${statusColors[consultation.status]}`}>
+                        {consultation.status.replace("_", " ")}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-[13px] text-muted capitalize">
+                      {consultation.service_type} • {consultation.consultation_type.replace("_", " ")}
+                    </p>
+                    <p className="mt-2 text-[12px] text-muted">
+                      {new Date(consultation.created_at).toLocaleDateString("en-GB", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      })}
+                    </p>
                   </div>
-                  <p className="mt-2 text-[13px] text-muted capitalize">
-                    {consultation.service_type} • {consultation.consultation_type.replace("_", " ")}
-                  </p>
-                  <p className="mt-2 text-[12px] text-muted">
-                    {new Date(consultation.created_at).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </p>
                 </Link>
               );
             })}
