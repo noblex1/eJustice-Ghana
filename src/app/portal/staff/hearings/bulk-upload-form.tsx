@@ -8,7 +8,9 @@ import {
 import { Field, Textarea } from "@/components/ui/form";
 
 const EXAMPLE = [
+  "# Example format (remove these lines and paste your data):",
   "# courtName | location | scheduledAt | hearingType | caseRef | caseTitle | region | source | note",
+  "",
   "High Court, Accra | Courtroom 4 | 2026-12-01 09:30 | Mention | EJ-2026-000041 | Brightline Supplies v. Asare | Greater Accra | High Court Registry, Accra",
   "District Court, Adjabeng | Courtroom 2 | 2026-12-03 | Directions | | | Greater Accra | Adjabeng District Registry | Adjourned from November list",
 ].join("\n");
@@ -25,12 +27,13 @@ export function BulkUploadForm() {
         label="Schedule lines"
         htmlFor="bulk-csv"
         required
-        hint="One hearing per line, comma- or pipe-separated. Lines starting with # are ignored. Required columns: court name, location, date/time, hearing type and source."
+        hint="Paste a registry list — one hearing per line, comma- or pipe-separated. Lines starting with # are ignored. Required columns: court name, location, date/time, hearing type and source."
       >
         <Textarea
           id="bulk-csv"
           name="csv"
           required
+          placeholder="Paste your hearing schedule here (one per line)..."
           className="min-h-44 font-mono text-[12.5px]"
           defaultValue={EXAMPLE}
         />

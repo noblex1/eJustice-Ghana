@@ -8,7 +8,14 @@ export const metadata = { title: "Virtual Legal Services - eJustice Ghana" };
 export default async function VirtualServicesPage() {
   const user = await requireActiveUser();
   
-  const consultations = await getUserConsultations(user.id);
+  let consultations: any[] = [];
+  try {
+    consultations = await getUserConsultations(user.id);
+  } catch (error) {
+    console.error("Error loading consultations:", error);
+    // Continue with empty consultations array
+  }
+  
   const activeConsultations = consultations.filter((c: any) => 
     c.status === "pending" || c.status === "in_progress"
   );
