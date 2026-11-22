@@ -111,6 +111,8 @@ export function buildSeed(): DemoDB {
     { id: "u-lawyer", email: "counsel.abafo@ejustice.demo", fullName: "Nana A. Abafo (Esq.)", role: "lawyer", status: "active", createdAt: iso(240), passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-party-kwame", email: "party.kwame@ejustice.demo", fullName: "Kwame Asare", role: "party", status: "active", createdAt: iso(60), phone: "024 000 0001", passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-party-efua", email: "party.efua@ejustice.demo", fullName: "Efua Darko", role: "party", status: "active", createdAt: iso(45), phone: "055 000 0002", passwordHash: hash(DEMO_PASSWORD) },
+    /* Test party for court notice email */
+    { id: "u-test-party", email: "mrgem156@gmail.com", fullName: "Test Party (Notice Demo)", role: "party", status: "active", createdAt: iso(30), phone: "024 999 9999", passwordHash: hash(DEMO_PASSWORD) },
     /* eJustice Ghana service staff (§2) — process client applications. */
     { id: "u-staff-1", email: "staff.amankwah@ejustice.demo", fullName: "Kofi Amankwah", role: "staff", status: "active", createdAt: iso(120), phone: "030 222 0101", passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-staff-2", email: "staff.owusu@ejustice.demo", fullName: "Adjoa Owusu", role: "staff", status: "active", createdAt: iso(120), phone: "030 222 0102", passwordHash: hash(DEMO_PASSWORD) },
@@ -154,6 +156,40 @@ export function buildSeed(): DemoDB {
       createdAt: iso(20, 11),
       updatedAt: iso(16, 9),
     },
+    /* Test case for court notice email demonstration */
+    {
+      id: "cs-test-notice",
+      reference: "EJ-2026-TEST-001",
+      caseType: "civil-debt-recovery",
+      courtId: "c-acc-hi",
+      title: "Test Case for Court Notice Demonstration",
+      status: "accepted",
+      parties: [
+        { 
+          userId: "u-test-party", 
+          role: "claimant", 
+          fullName: "Test Party (Notice Demo)", 
+          isRegistered: true, 
+          address: "Test Address, Accra", 
+          email: "mrgem156@gmail.com", 
+          phone: "024 999 9999" 
+        },
+        { 
+          userId: "", 
+          role: "defendant", 
+          fullName: "Demo Defendant Ltd", 
+          isRegistered: false, 
+          address: "Defendant Address, Accra", 
+          email: "" 
+        },
+      ],
+      filedById: "u-test-party",
+      amountClaimed: 5000,
+      description: "Test case for demonstrating court notice system - Circular JS/2026/012 implementation",
+      assignedJudgeId: "u-judge",
+      createdAt: iso(5, 10),
+      updatedAt: iso(5, 10),
+    },
   ];
 
   const caseEvents: CaseEvent[] = [
@@ -163,6 +199,21 @@ export function buildSeed(): DemoDB {
   ];
 
   const hearings: Hearing[] = [
+    /* Test hearing for court notice with real email */
+    {
+      id: "h-test-notice",
+      caseId: "cs-test-notice",
+      courtId: "c-acc-hi",
+      startsAt: isoFuture(1, 10), // Tomorrow at 10 AM
+      durationMinutes: 90,
+      type: "directions",
+      status: "scheduled",
+      location: "Court 1, High Court, Accra",
+      note: "Test hearing for court notice demonstration",
+      isPublic: true,
+      createdAt: iso(5),
+      updatedAt: iso(5),
+    },
     {
       id: "h-1",
       caseId: "cs-0002",
