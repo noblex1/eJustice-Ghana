@@ -55,6 +55,9 @@ export interface DemoDB {
   scheduledHearings: ScheduledHearing[];
   assistanceRequests: AssistanceRequest[];
   serviceConfig: ServiceConfig;
+  /* Court-not-sitting notices (circular JS/2026/012) */
+  courtNotices: import("../types").CourtNotice[];
+  courtNoticeRecipients: import("../types").CourtNoticeRecipient[];
   counters: {
     cases: number;
     hearings: number;
@@ -62,6 +65,7 @@ export interface DemoDB {
     applications: number;
     payments: number;
     assistance: number;
+    courtNotices: number;
   };
 }
 
@@ -703,7 +707,9 @@ export function buildSeed(): DemoDB {
     scheduledHearings,
     assistanceRequests,
     serviceConfig,
-    counters: { cases: 2, hearings: 2, docs: 0, applications: 2, payments: 1, assistance: 1 },
+    courtNotices: [],
+    courtNoticeRecipients: [],
+    counters: { cases: 2, hearings: 2, docs: 0, applications: 2, payments: 1, assistance: 1, courtNotices: 0 },
   };
 }
 

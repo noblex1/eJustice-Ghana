@@ -196,6 +196,100 @@ export async function sendWelcomeEmail(input: {
   });
 }
 
+/* Court sittings (circular JS/2026/012) -------------------------------- */
+
+function absoluteUrl(pathname: string): string {
+  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  return pathname.startsWith("http") ? pathname : `${base}${pathname}`;
+}
+
+/**
+ * "Court will not sit" notice. Sent immediately to every counsel and
+ * litigant on record when a registrar declares that a court cannot sit
+ * (circular JS/2026/012, "Proactive communication" + "Approved channels").
+ */
+export async function sendCourtNoticeEmail(input: {
+  to: string;
+  toName: string;
+  reference: string;
+  courtName: string;
+  courtDate: string; // already formatted for display
+  reasonLabel: string;
+  message: string;
+  nextSitting?: string; // already formatted for display
+  cases: Array<{ reference: string; title: string }>;
+  portalUrl: string;
+}): Promise<"brevo" | "demo-outbox"> {
+  const caseRows =
+    input.cases.length > 0
+      ? `<p style="margin:18px 0 6px;font-weight:600;color:#0b1f3a;">Affected matters</p>
+         <table role="presentation" style="width:100%;border-collapse:collapse;font-size:13.5px;">
+           ${input.cases
+             .map(
+               (c) =>
+                 `<tr><td style="padding:7px 0;border-bottom:1px solid #e3ddd0;"><strong>${escapeHtml(c.reference)}</strong> — ${escapeHtml(c.title)}</td></tr>`,
+             )
+             .join("")}
+         </table>`
+      : "";
+  const nextSitting = input.nextSitting
+    ? `<p style="margin:14px 0 0;"><strong>Next sitting:</strong> ${escapeHtml(input.nextSitting)}</p>`
+    : `<p style="margin:14px 0 0;">The registry will publish the new date. Watch your portal notifications and this email address.</p>`;
+
+  return deliver({
+    to: input.to,
+    toName: input.toName,
+    subject: `No sitting — ${input.courtName}, ${input.courtDate}`,
+    html: page(
+      "The court will not sit",
+      `<p>Hello ${escapeHtml(input.toName)},</p>
+       <p>This is an official notice from the registry. The court will <strong>not sit</strong> on the date below. Please do not attend.</p>
+       <table role="presentation" style="width:100%;background-color:#ffffff;border:1px solid #e3ddd0;border-radius:10px;margin:18px 0;"><tr><td style="padding:16px 20px;font-size:14px;line-height:1.8;">
+         <strong>Court</strong><br/>${escapeHtml(input.courtName)}<br/>
+         <strong>Date</strong><br/>${escapeHtml(input.courtDate)}<br/>
+         <strong>Reason</strong><br/>${escapeHtml(input.reasonLabel)}
+       </td></tr></table>
+       <p>${escapeHtml(input.message)}</p>
+       ${nextSitting}
+       ${caseRows}
+       <p style="font-size:12.5px;color:#8a8578;margin-top:20px;">Notice reference ${escapeHtml(input.reference)}. Issued by the court registry through eJustice Ghana.</p>`,
+      absoluteUrl(input.portalUrl),
+      "Open your portal",
+    ),
+  });
+}
+
+/** Immediate email when a hearing is scheduled, moved or vacated. */export async function sendHearingNoticeEmail(input: {
+  to: string;
+  toName: string;
+  caseReference: string;
+  caseTitle: string;
+  heading: string;
+  detail: string;
+  when?: string;
+  location?: string;
+  portalUrl: string;
+}): Promise<"brevo" | "demo-outbox"> {
+  const rows = [
+    input.when ? `<strong>Date and time</strong><br/>${escapeHtml(input.when)}<br/>` : "",
+    input.location ? `<strong>Location</strong><br/>${escapeHtml(input.location)}<br/>` : "",
+  ].join("");
+  return deliver({
+    to: input.to,
+    toName: input.toName,
+    subject: `${input.heading} — ${input.caseReference}`,
+    html: page(
+      input.heading,
+      `<p>Hello ${escapeHtml(input.toName)},</p>
+       <p><strong>${escapeHtml(input.caseReference)}</strong> — ${escapeHtml(input.caseTitle)}</p>
+       ${rows ? `<table role="presentation" style="width:100%;background-color:#ffffff;border:1px solid #e3ddd0;border-radius:10px;margin:18px 0;"><tr><td style="padding:16px 20px;font-size:14px;line-height:1.8;">${rows}</td></tr></table>` : ""}
+       <p>${escapeHtml(input.detail)}</p>`,
+      absoluteUrl(input.portalUrl),
+      "Open your portal",
+    ),
+  });
+}
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")

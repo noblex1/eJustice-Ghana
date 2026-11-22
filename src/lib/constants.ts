@@ -4,6 +4,7 @@ import type {
   CaseEventType,
   CaseStatus,
   ConversationContext,
+  CourtNoticeReason,
   PaymentPurpose,
   PaymentStatus,
   Region,
@@ -140,6 +141,24 @@ export const SCHEDULED_HEARING_STATUS_LABELS: Record<ScheduledHearingStatus, str
   postponed: "Postponed",
   cancelled: "Cancelled",
 };
+
+/* ------------------------------------------------------------------ */
+/* Court-not-sitting notices (circular JS/2026/012)                    */
+
+export const COURT_NOTICE_REASON_LABELS: Record<CourtNoticeReason, string> = {
+  judge_unavailable: "Judge unavailable",
+  official_duty: "Judge or staff on official duty",
+  court_recess: "Court recess",
+  public_holiday: "Public holiday",
+  security: "Security concern",
+  utility: "Court premises unavailable",
+  weather: "Weather / emergency",
+  other: "Other reason",
+};
+
+export const COURT_NOTICE_REASON_OPTIONS = (
+  Object.entries(COURT_NOTICE_REASON_LABELS) as Array<[CourtNoticeReason, string]>
+).map(([value, label]) => ({ value, label }));
 
 export const APPLICATION_DOC_CATEGORIES = [
   { value: "client", label: "Client document" },

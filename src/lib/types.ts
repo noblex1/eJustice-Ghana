@@ -170,9 +170,13 @@ export interface Hearing {
 export interface Notification {
   id: string;
   userId: string;
+  type?: "general" | "case" | "hearing" | "payment" | "court_notice" | "message";
   title: string;
   body: string;
   link?: string;
+  caseId?: string;
+  actionLabel?: string;
+  actionUrl?: string;
   readAt?: string | null;
   createdAt: string;
 }
@@ -590,6 +594,81 @@ export interface ScheduledHearing {
   addedByName?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
+/**
+ * Court-not-sitting notices (Judicial Secretary circular JS/2026/012).
+ *
+ * When a court cannot sit, the registry must tell every affected counsel
+ * and litigant "without delay" through an efficient digital channel, and
+ * must be able to show that it did. A notice records the announcement,
+ * the sittings it covers and one delivery row per recipient.
+ */
+export type CourtNoticeReason =
+  | "judge_unavailable"
+  | "official_duty"
+  | "court_recess"
+  | "public_holiday"
+  | "security"
+  | "utility"
+  | "weather"
+  | "other";
+
+export type NoticeDeliveryStatus = "sent" | "failed" | "skipped";
+
+export type NoticeEmailProvider = "brevo" | "demo-outbox";
+
+export interface CourtNotice {
+  id: string;
+  /** Public reference, e.g. CN-2026-000007 */
+  reference: string;
+  courtId: string;
+  courtName: string;
+  /** Local calendar date of the sitting that will not hold (YYYY-MM-DD). */
+  courtDate: string;
+  reason: CourtNoticeReason;
+  /** Official explanation shown to recipients and on the public board. */
+  message: string;
+  /** Next date the matter will be listed, when the court has fixed one. */
+  nextSittingAt?: string;
+  /** True when the whole court is not sitting that day. */
+  wholeCourt: boolean;
+  /** Sittings covered by the notice (platform hearings / schedule entries). */
+  affectedSittingIds: string[];
+  /** Affected platform case ids, for audit and display. */
+  affectedCaseIds: string[];
+  published: boolean;
+  createdById: string;
+  createdByName: string;
+  createdAt: string;
+  withdrawnAt?: string;
+  withdrawnById?: string;
+  /** Delivery counters, refreshed after each send. */
+  recipientCount: number;
+  emailSentCount: number;
+  emailFailedCount: number;
+  missingEmailCount: number;
+}
+
+export interface CourtNoticeRecipient {
+  id: string;
+  noticeId: string;
+  /** Registered platform user (when the recipient has an account). */
+  userId?: string;
+  caseId?: string;
+  caseReference?: string;
+  hearingId?: string;
+  recipientName: string;
+  /** "Claimant", "Defendant", "Counsel for claimant", … */
+  recipientRole: string;
+  email?: string;
+  phone?: string;
+  emailStatus: NoticeDeliveryStatus;
+  emailProvider?: NoticeEmailProvider;
+  emailError?: string;
+  sentAt?: string;
 }
 
 /* ------------------------------------------------------------------ */

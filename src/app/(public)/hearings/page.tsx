@@ -12,6 +12,9 @@ import { EmptyState } from "@/components/ui/empty";
 import { SectionHeading } from "@/components/ui/page-header";
 import { DemoNotice } from "@/components/ui/demo-notice";
 import { HEARING_TYPE_LABELS } from "@/lib/constants";
+import { getDB } from "@/lib/demo/store";
+import { formatCourtDate, noticeReasonLabel } from "@/lib/court-notices";
+import { AlertCircle } from "lucide-react";
 
 export const metadata = { title: "Public hearings" };
 
@@ -24,6 +27,14 @@ export default async function PublicHearingsPage({
   const hearings = listPublicHearings();
   const schedules = await listPublishedScheduledHearings({ q: q?.trim() || undefined });
   const lastUpdated = await scheduleLastUpdated();
+
+  // Get active court notices (published in the last 14 days and not withdrawn)
+  const db = getDB();
+  const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
+  const activeNotices = db.courtNotices
+    .filter((n) => n.published && !n.withdrawnAt && n.createdAt >= twoWeeksAgo)
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .slice(0, 5); // Show max 5 recent notices
 
   return (
     <>
@@ -41,6 +52,69 @@ export default async function PublicHearingsPage({
 
       <div className="mx-auto max-w-4xl px-5 py-12 md:px-8 md:py-16">
       <DemoNotice className="mb-8" />
+
+      {/* Court notices section */}
+      {activeNotices.length > 0 && (
+        <section className="mb-14">
+          <div className="mb-6 flex items-center gap-3">
+            <AlertCircle className="h-6 w-6 text-warning" />
+            <SectionHeading title="Court sitting notices" />
+          </div>
+
+          <div className="space-y-4">
+            {activeNotices.map((notice) => (
+              <div
+                key={notice.id}
+                className="rounded-lg border-l-4 border-warning bg-warning/5 p-5 shadow-sm"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <Badge tone="warning">
+                        Court will not sit
+                      </Badge>
+                      <span className="font-mono text-[11px] text-muted">
+                        {notice.reference}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-[15px] font-semibold text-text">
+                      {notice.courtName}
+                    </p>
+                    <p className="mt-1 text-[14px] text-muted">
+                      <span className="font-medium">Date:</span>{" "}
+                      {formatCourtDate(notice.courtDate)}
+                    </p>
+                    <p className="mt-1 text-[14px] text-muted">
+                      <span className="font-medium">Reason:</span>{" "}
+                      {noticeReasonLabel(notice.reason)}
+                    </p>
+                    {notice.nextSittingAt && (
+                      <p className="mt-2 text-[13.5px] font-medium text-success">
+                        Next sitting: {formatCourtDate(notice.nextSittingAt)}
+                      </p>
+                    )}
+                  </div>
+                  <p className="text-right text-[12px] text-muted">
+                    {new Date(notice.createdAt).toLocaleDateString("en-GB", {
+                      day: "numeric",
+                      month: "short",
+                    })}
+                  </p>
+                </div>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-text">
+                  {notice.message}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-4 text-[12.5px] leading-relaxed text-muted">
+            Parties and counsel receive immediate email and in-app notifications when a court
+            cannot sit. These notices implement Circular JS/2026/012 (12 October 2026) —
+            mandatory notification without delay.
+          </p>
+        </section>
+      )}
 
       {/* Hearing schedules published by eJustice Ghana (§6) */}
       <section className="mb-14">

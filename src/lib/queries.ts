@@ -395,3 +395,34 @@ export const publicMetrics = cache(() => {
     resources: db.resources.filter((r) => r.approved).length,
   };
 });
+
+/**
+ * Creates a notification for a user with support for different notification types
+ */
+export function createNotification(
+  db: DemoDB,
+  input: {
+    userId: string;
+    type?: Notification["type"];
+    title: string;
+    body: string;
+    link?: string;
+    caseId?: string;
+    actionLabel?: string;
+    actionUrl?: string;
+  },
+): void {
+  db.notifications.push({
+    id: `n-${crypto.randomUUID().slice(0, 12)}`,
+    userId: input.userId,
+    type: input.type ?? "general",
+    title: input.title,
+    body: input.body,
+    link: input.link,
+    caseId: input.caseId,
+    actionLabel: input.actionLabel,
+    actionUrl: input.actionUrl,
+    readAt: null,
+    createdAt: new Date().toISOString(),
+  });
+}
