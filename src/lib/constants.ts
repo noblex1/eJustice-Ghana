@@ -5,6 +5,8 @@ import type {
   CaseStatus,
   ConversationContext,
   CourtNoticeReason,
+  HearingReminderKind,
+  HearingReminderStatus,
   PaymentPurpose,
   PaymentStatus,
   Region,
@@ -159,6 +161,18 @@ export const COURT_NOTICE_REASON_LABELS: Record<CourtNoticeReason, string> = {
 export const COURT_NOTICE_REASON_OPTIONS = (
   Object.entries(COURT_NOTICE_REASON_LABELS) as Array<[CourtNoticeReason, string]>
 ).map(([value, label]) => ({ value, label }));
+
+export const REMINDER_KIND_LABELS: Record<HearingReminderKind, string> = {
+  day_before: "Day-before reminder",
+  morning_of: "Morning-of reminder",
+};
+
+export const REMINDER_STATUS_LABELS: Record<HearingReminderStatus, string> = {
+  pending: "Sending",
+  sent: "Sent",
+  failed: "Failed",
+  skipped: "No email",
+};
 
 export const APPLICATION_DOC_CATEGORIES = [
   { value: "client", label: "Client document" },

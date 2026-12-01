@@ -259,7 +259,8 @@ export async function sendCourtNoticeEmail(input: {
   });
 }
 
-/** Immediate email when a hearing is scheduled, moved or vacated. */export async function sendHearingNoticeEmail(input: {
+/** Immediate email when a hearing is scheduled, moved or vacated. */
+export async function sendHearingNoticeEmail(input: {
   to: string;
   toName: string;
   caseReference: string;
@@ -284,6 +285,52 @@ export async function sendCourtNoticeEmail(input: {
        <p><strong>${escapeHtml(input.caseReference)}</strong> — ${escapeHtml(input.caseTitle)}</p>
        ${rows ? `<table role="presentation" style="width:100%;background-color:#ffffff;border:1px solid #e3ddd0;border-radius:10px;margin:18px 0;"><tr><td style="padding:16px 20px;font-size:14px;line-height:1.8;">${rows}</td></tr></table>` : ""}
        <p>${escapeHtml(input.detail)}</p>`,
+      absoluteUrl(input.portalUrl),
+      "Open your portal",
+    ),
+  });
+}
+
+/* ------------------------------------------------------------------ */
+
+/** Reminder email: one message per person per reminder kind, listing every
+ *  sitting covered (circular JS/2026/012, "timely notices"). */
+export async function sendHearingReminderEmail(input: {
+  to: string;
+  toName: string;
+  kind: "day_before" | "morning_of";
+  /** Already formatted for display (date, time, court, location). */
+  matters: Array<{
+    reference: string;
+    title: string;
+    courtName: string;
+    location: string;
+    when: string;
+  }>;
+  portalUrl: string;
+}): Promise<"brevo" | "demo-outbox"> {
+  const heading =
+    input.kind === "day_before" ? "Your hearing is tomorrow" : "Your hearing is today";
+  const rows = input.matters
+    .map((m) => {
+      const place = [m.courtName, m.location].filter((part) => part && part.trim()).join(" · ");
+      return `<tr><td style="padding:10px 0;border-bottom:1px solid #e3ddd0;font-size:14px;line-height:1.7;">
+           <strong>${escapeHtml(m.reference)}</strong> — ${escapeHtml(m.title)}<br/>
+           ${escapeHtml(m.when)} · ${escapeHtml(place)}
+         </td></tr>`;
+    })
+    .join("");
+
+  return deliver({
+    to: input.to,
+    toName: input.toName,
+    subject: `${heading} — ${input.matters[0]?.reference ?? "court reminder"}`,
+    html: page(
+      heading,
+      `<p>Hello ${escapeHtml(input.toName)},</p>
+       <p>This is your scheduled-hearing reminder from the court registry.</p>
+       <table role="presentation" style="width:100%;border-collapse:collapse;margin:18px 0;">${rows}</table>
+       <p>Please attend on time with any documents you were asked to bring. If the court cannot sit, you will receive an immediate cancellation notice at this email address and in your portal — do not travel if you receive one.</p>`,
       absoluteUrl(input.portalUrl),
       "Open your portal",
     ),

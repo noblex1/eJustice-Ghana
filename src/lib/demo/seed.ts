@@ -58,6 +58,8 @@ export interface DemoDB {
   /* Court-not-sitting notices (circular JS/2026/012) */
   courtNotices: import("../types").CourtNotice[];
   courtNoticeRecipients: import("../types").CourtNoticeRecipient[];
+  /* Automatic hearing reminders (circular JS/2026/012) */
+  hearingReminders: import("../types").HearingReminderDelivery[];
   counters: {
     cases: number;
     hearings: number;
@@ -760,6 +762,7 @@ export function buildSeed(): DemoDB {
     serviceConfig,
     courtNotices: [],
     courtNoticeRecipients: [],
+    hearingReminders: [],
     counters: { cases: 2, hearings: 2, docs: 0, applications: 2, payments: 1, assistance: 1, courtNotices: 0 },
   };
 }

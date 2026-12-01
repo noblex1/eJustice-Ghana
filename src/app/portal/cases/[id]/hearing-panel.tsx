@@ -9,6 +9,7 @@ import { fmtDateTime } from "@/lib/format";
 import { EmptyState } from "@/components/ui/empty";
 import { HEARING_TYPE_LABELS } from "@/lib/constants";
 import type { Hearing } from "@/lib/types";
+import type { ActionState } from "@/lib/action-state";
 
 export function HearingPanel({
   hearings,
@@ -19,10 +20,7 @@ export function HearingPanel({
   ctx: { caseId: string };
   canManage: boolean;
 }) {
-  const [state, action, pending] = useActionState<
-    { ok?: boolean; error?: string },
-    FormData
-  >(scheduleHearingStateAction, {});
+  const [state, action, pending] = useActionState<ActionState, FormData>(scheduleHearingStateAction, {});
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
@@ -132,7 +130,7 @@ export function HearingPanel({
               )}
               {state.ok && (
                 <p className="text-[13.5px] font-medium text-success" role="status">
-                  Hearing scheduled. Parties have been notified.
+                  {state.message ?? "Hearing scheduled. Parties have been notified."}
                 </p>
               )}
               <button

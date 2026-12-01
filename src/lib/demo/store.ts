@@ -48,6 +48,9 @@ function migrate(db: DemoDB): DemoDB {
     "messages",
     "scheduledHearings",
     "assistanceRequests",
+    "courtNotices",
+    "courtNoticeRecipients",
+    "hearingReminders",
   ];
   for (const key of seedBackfill) {
     if (typeof db[key] === "undefined") {
@@ -58,6 +61,7 @@ function migrate(db: DemoDB): DemoDB {
   if (typeof db.counters === "undefined" || typeof (db.counters as { applications?: number }).applications !== "number") {
     db.counters = { ...fresh.counters };
   }
+  if (typeof db.counters.courtNotices !== "number") db.counters.courtNotices = 0;
   /* Service staff accounts must exist in older stores. */
   for (const staff of fresh.profiles.filter((p) => p.role === "staff")) {
     if (!db.profiles.some((p) => p.id === staff.id)) db.profiles.push(staff);

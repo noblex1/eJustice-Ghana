@@ -48,9 +48,9 @@ export default async function NotificationsPage() {
               </p>
               <p className="mt-1 text-[15px] font-medium text-ink">{n.title}</p>
               <p className="mt-0.5 text-[14px] leading-relaxed text-muted">{n.body}</p>
-              {n.link && (
-                <Link href={n.link} className="mt-1.5 inline-block font-label text-[11.5px] font-medium uppercase tracking-[0.08em] text-ink underline decoration-gold underline-offset-4">
-                  View
+              {(n.actionUrl || n.link) && (
+                <Link href={n.actionUrl ?? n.link!} className="mt-1.5 inline-block font-label text-[11.5px] font-medium uppercase tracking-[0.08em] text-ink underline decoration-gold underline-offset-4">
+                  {n.actionLabel ?? "View"}
                 </Link>
               )}
             </li>

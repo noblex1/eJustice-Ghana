@@ -1,242 +1,313 @@
 "use server";
 
-import { requireRole } from "@/lib/auth";
-import { withDB } from "@/lib/demo/store";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
+
+import { requireRole } from "@/lib/auth";
+import { canPublishCourtNotice, PermissionError } from "@/lib/permissions";
+import { flattenIssues } from "@/lib/validation";
+import { writeAudit } from "@/lib/audit";
+import { sendCourtNoticeEmail } from "@/lib/email";
 import type { ActionState } from "@/lib/action-state";
-import type { CourtNotice, CourtNoticeRecipient, NoticeEmailProvider } from "@/lib/types";
+import type { CourtNotice, CourtNoticeRecipient } from "@/lib/types";
 import {
   findAffectedSittings,
-  groupNoticeRecipients,
-  parseExtraRecipients,
-  noticeSummary,
   formatCourtDate,
+  groupNoticeRecipients,
   noticeReasonLabel,
+  noticeSummary,
+  parseExtraRecipients,
+  toCourtDateInput,
 } from "@/lib/court-notices";
-import { sendCourtNoticeEmail } from "@/lib/email";
-import { createNotification } from "@/lib/queries";
+import {
+  getRegistryCourtNotice,
+  hasActiveCourtNotice,
+  loadCourtNoticeSource,
+  nextCourtNoticeReference,
+  saveCourtNoticeDelivery,
+  saveCourtNoticeDraft,
+  withdrawCourtNotice,
+  type NoticeDeliveryUpdate,
+} from "@/lib/court-notice-data";
+
+const createSchema = z.object({
+  courtId: z.string().min(1, "Choose a court."),
+  courtDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose the date the court will not sit."),
+  reason: z.enum(
+    [
+      "judge_unavailable",
+      "official_duty",
+      "court_recess",
+      "public_holiday",
+      "security",
+      "utility",
+      "weather",
+      "other",
+    ],
+    "Choose a reason.",
+  ),
+  message: z
+    .string()
+    .trim()
+    .min(10, "Explain the cancellation in at least 10 characters.")
+    .max(2000, "Keep the official message below 2,000 characters."),
+  nextSittingAt: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Choose a valid next sitting date.")
+    .or(z.literal("")),
+  extraRecipients: z.string().max(10_000).default(""),
+});
+
+function revalidateNotices(id?: string): void {
+  revalidatePath("/portal/registrar");
+  revalidatePath("/portal/registrar/notices");
+  revalidatePath("/portal/notices");
+  revalidatePath("/portal/notifications");
+  revalidatePath("/portal/hearings");
+  revalidatePath("/portal/cause-list");
+  revalidatePath("/hearings");
+  if (id) {
+    revalidatePath(`/portal/registrar/notices/${id}`);
+    revalidatePath(`/portal/notices/${id}`);
+  }
+}
 
 /**
- * Creates and publishes a court-not-sitting notice, immediately sending
- * emails and in-app notifications to all affected counsel and litigants.
+ * Declares that a court will not sit, immediately notifies every registered
+ * party/counsel, emails each reachable person once, vacates the affected
+ * sittings and records delivery evidence (circular JS/2026/012).
  *
- * This is the server action that implements circular JS/2026/012
- * (12 October 2026): mandatory notification without delay whenever a
- * court cannot sit.
+ * Email delivery deliberately happens OUTSIDE `withDB`: that transaction is
+ * synchronous, so awaiting sends inside it would save before delivery ends.
  */
 export async function createCourtNoticeAction(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
   const user = await requireRole("registrar", "admin");
-
-  const courtId = String(formData.get("courtId") ?? "");
-  const courtName = String(formData.get("courtName") ?? "").trim();
-  const courtDate = String(formData.get("courtDate") ?? "").trim();
-  const reason = String(formData.get("reason") ?? "") as CourtNotice["reason"];
-  const message = String(formData.get("message") ?? "").trim();
-  const nextSittingAt = String(formData.get("nextSittingAt") ?? "").trim() || undefined;
-  const wholeCourt = String(formData.get("wholeCourt") ?? "") === "true";
-  const extraRecipientsRaw = String(formData.get("extraRecipients") ?? "");
-
-  if (!courtName || !courtDate || !reason || !message) {
-    return { error: "All fields are required." };
-  }
-
-  // Validate date format
-  const dateMatch = /^\d{4}-\d{2}-\d{2}$/.test(courtDate);
-  if (!dateMatch) {
-    return { error: "Invalid court date format." };
-  }
-
-  if (nextSittingAt && !/^\d{4}-\d{2}-\d{2}$/.test(nextSittingAt)) {
-    return { error: "Invalid next sitting date format." };
-  }
-
-  // Parse additional recipients
-  const { recipients: extraRecipients, invalid: invalidLines } =
-    parseExtraRecipients(extraRecipientsRaw);
-
-  if (invalidLines.length > 0) {
-    return {
-      error: `Could not parse ${invalidLines.length} recipient line(s). Check the format and try again.`,
-    };
-  }
-
-  return withDB(async (db) => {
-    // Find affected sittings
-    const sittings = findAffectedSittings(db, { courtId, courtName, courtDate });
-
-    if (sittings.length === 0 && extraRecipients.length === 0) {
-      return {
-        error:
-          "No hearings found for this court and date, and no additional recipients were added. Add recipients or check the date.",
-      };
-    }
-
-    // Group recipients
-    const groups = groupNoticeRecipients(sittings, extraRecipients);
-
-    if (groups.length === 0) {
-      return {
-        error:
-          "No recipients found. The affected matters may not have contact details on record.",
-      };
-    }
-
-    // Create notice record
-    const noticeId = `cn-${crypto.randomUUID()}`;
-    const counter = ++db.counters.courtNotices;
-    const reference = `CN-${new Date().getFullYear()}-${String(counter).padStart(6, "0")}`;
-
-    const notice: CourtNotice = {
-      id: noticeId,
-      reference,
-      courtId: courtId || sittings[0]?.courtId || "",
-      courtName,
-      courtDate,
-      reason,
-      message,
-      nextSittingAt,
-      wholeCourt,
-      affectedSittingIds: sittings.map((s) => s.id),
-      affectedCaseIds: [...new Set(sittings.map((s) => s.caseId).filter(Boolean) as string[])],
-      published: true,
-      createdById: user.id,
-      createdByName: user.fullName,
-      createdAt: new Date().toISOString(),
-      recipientCount: groups.length,
-      emailSentCount: 0,
-      emailFailedCount: 0,
-      missingEmailCount: 0,
-    };
-
-    db.courtNotices.push(notice);
-
-    // Create recipient records and send notifications
-    let emailSentCount = 0;
-    let emailFailedCount = 0;
-    let missingEmailCount = 0;
-
-    for (const group of groups) {
-      const recipientId = `cnr-${crypto.randomUUID()}`;
-
-      const recipient: CourtNoticeRecipient = {
-        id: recipientId,
-        noticeId: notice.id,
-        userId: group.userId,
-        caseId: group.matters[0]?.caseId,
-        caseReference: group.matters[0]?.reference,
-        hearingId: group.matters[0]?.hearingId,
-        recipientName: group.name,
-        recipientRole: group.roles.join(", "),
-        email: group.email,
-        phone: group.phone,
-        emailStatus: "skipped",
-      };
-
-      // Send email if address available
-      if (group.email) {
-        try {
-          const portalUrl = group.userId ? "/portal/notifications" : "/hearings";
-
-          const provider: NoticeEmailProvider = await sendCourtNoticeEmail({
-            to: group.email,
-            toName: group.name,
-            reference: notice.reference,
-            courtName: notice.courtName,
-            courtDate: formatCourtDate(notice.courtDate),
-            reasonLabel: noticeReasonLabel(notice.reason),
-            message: notice.message,
-            nextSitting: notice.nextSittingAt
-              ? formatCourtDate(notice.nextSittingAt)
-              : undefined,
-            cases: group.matters.map((m) => ({
-              reference: m.reference,
-              title: m.title,
-            })),
-            portalUrl,
-          });
-
-          recipient.emailStatus = "sent";
-          recipient.emailProvider = provider;
-          recipient.sentAt = new Date().toISOString();
-          emailSentCount++;
-        } catch (error) {
-          recipient.emailStatus = "failed";
-          recipient.emailError =
-            error instanceof Error ? error.message : "Unknown error";
-          emailFailedCount++;
-        }
-      } else {
-        missingEmailCount++;
-      }
-
-      db.courtNoticeRecipients.push(recipient);
-
-      // Create in-app notification for registered users
-      if (group.userId) {
-        const summaryText = noticeSummary({
-          courtName: notice.courtName,
-          courtDate: notice.courtDate,
-          reason: notice.reason,
-          nextSittingAt: notice.nextSittingAt,
-        });
-
-        createNotification(db, {
-          userId: group.userId,
-          type: "court_notice",
-          title: "Court will not sit",
-          body: summaryText,
-          caseId: group.matters[0]?.caseId,
-          actionLabel: "View notice",
-          actionUrl: `/portal/notices/${notice.id}`,
-        });
-      }
-    }
-
-    // Update notice counters
-    notice.emailSentCount = emailSentCount;
-    notice.emailFailedCount = emailFailedCount;
-    notice.missingEmailCount = missingEmailCount;
-
-    revalidatePath("/portal/registrar");
-    revalidatePath("/portal/registrar/notices");
-    revalidatePath("/portal/notices");
-    revalidatePath("/hearings");
-
-    return {
-      ok: true,
-      message: `Notice ${reference} published. ${emailSentCount} email(s) sent, ${missingEmailCount} without email address.${emailFailedCount > 0 ? ` ${emailFailedCount} failed.` : ""}`,
-    };
+  const parsed = createSchema.safeParse({
+    courtId: String(formData.get("courtId") ?? ""),
+    courtDate: String(formData.get("courtDate") ?? ""),
+    reason: String(formData.get("reason") ?? ""),
+    message: String(formData.get("message") ?? ""),
+    nextSittingAt: String(formData.get("nextSittingAt") ?? ""),
+    extraRecipients: String(formData.get("extraRecipients") ?? ""),
   });
+  if (!parsed.success) {
+    return { error: "Check the notice details.", fieldErrors: flattenIssues(parsed.error) };
+  }
+  const data = parsed.data;
+  const today = toCourtDateInput(new Date());
+  if (data.courtDate < today) {
+    return { error: "The court date cannot be in the past.", fieldErrors: { courtDate: "Choose today or a future date." } };
+  }
+  if (!Number.isFinite(new Date(`${data.courtDate}T12:00:00`).getTime())) {
+    return { error: "Choose a valid court date." };
+  }
+  if (data.nextSittingAt && data.nextSittingAt <= data.courtDate) {
+    return {
+      error: "The next sitting must be after the cancelled sitting.",
+      fieldErrors: { nextSittingAt: "Choose a later date." },
+    };
+  }
+
+  const { recipients: extraRecipients, invalid } = parseExtraRecipients(data.extraRecipients);
+  if (invalid.length > 0) {
+    return {
+      error: `Check ${invalid.length} additional recipient line${invalid.length === 1 ? "" : "s"}. Use Name <email@example.com> or Name | email | phone.`,
+      fieldErrors: { extraRecipients: invalid.join(" · ") },
+    };
+  }
+
+  // The court name is always loaded from the trusted court directory; never
+  // trust a hidden form field or allow a registrar to act for another court.
+  const context = await loadCourtNoticeSource(data.courtId, data.courtDate);
+  if (!context) return { error: "That court is not in the court directory." };
+  if (!canPublishCourtNotice(user, context.court.id)) throw new PermissionError();
+  if (await hasActiveCourtNotice(context.court.id, data.courtDate)) {
+    return {
+      error: `An active notice already exists for ${context.court.name} on ${formatCourtDate(data.courtDate)}. Withdraw that notice before publishing a replacement.`,
+    };
+  }
+
+  const sittings = findAffectedSittings(context.source, {
+    courtId: context.court.id,
+    courtName: context.court.name,
+    courtDate: data.courtDate,
+  });
+  if (sittings.length === 0 && extraRecipients.length === 0) {
+    return {
+      error:
+        "No scheduled sittings were found for that court and date. Check the details or add additional recipients to publish a registry notice.",
+    };
+  }
+
+  const groups = groupNoticeRecipients(sittings, extraRecipients);
+  const reference = await nextCourtNoticeReference();
+  const noticeId = crypto.randomUUID();
+  const createdAt = new Date().toISOString();
+  const notice: CourtNotice = {
+    id: noticeId,
+    reference,
+    courtId: context.court.id,
+    courtName: context.court.name,
+    courtDate: data.courtDate,
+    reason: data.reason,
+    message: data.message,
+    nextSittingAt: data.nextSittingAt || undefined,
+    wholeCourt: true,
+    affectedSittingIds: sittings.map((s) => s.id),
+    affectedCaseIds: [...new Set(sittings.map((s) => s.caseId).filter((id): id is string => !!id))],
+    published: true,
+    createdById: user.id,
+    createdByName: user.fullName,
+    createdAt,
+    recipientCount: groups.length,
+    emailSentCount: 0,
+    emailFailedCount: 0,
+    missingEmailCount: groups.filter((g) => !g.email).length,
+  };
+
+  const recipients: CourtNoticeRecipient[] = groups.map((group) => ({
+    id: crypto.randomUUID(),
+    noticeId,
+    userId: group.userId,
+    caseId: group.matters[0]?.caseId,
+    caseReference: group.matters[0]?.reference,
+    hearingId: group.matters[0]?.hearingId,
+    recipientName: group.name,
+    recipientRole: group.roles.join(", ") || "Party on record",
+    email: group.email,
+    phone: group.phone,
+    emailStatus: "skipped",
+    emailError: group.email ? undefined : "No email address on record.",
+  }));
+
+  const summary = noticeSummary({
+    courtName: notice.courtName,
+    courtDate: notice.courtDate,
+    reason: notice.reason,
+    nextSittingAt: notice.nextSittingAt,
+  });
+  const notificationBodies = new Map<string, string>();
+  groups.forEach((group, index) => {
+    if (!group.userId) return;
+    const matters = group.matters.map((m) => m.reference).filter((r) => r !== "Registry notice");
+    notificationBodies.set(
+      group.userId,
+      `${summary} ${notice.message}${matters.length ? ` Affected: ${matters.join(", ")}.` : ""} Dismiss this notice only after reading it. Reference ${reference}.`,
+    );
+    // Keep the recipient/case link aligned even if the data adapter reorders.
+    recipients[index]!.caseId = group.matters.find((m) => m.caseId)?.caseId;
+  });
+
+  try {
+    // This first save creates durable recipient rows and notifications before
+    // any external request. Delivery statuses are filled in below.
+    await saveCourtNoticeDraft({ notice, recipients, sittings, notificationBodies });
+  } catch (error) {
+    if (error instanceof Error && /duplicate|unique/i.test(error.message)) {
+      return { error: "An active notice already exists for this court and date." };
+    }
+    throw error;
+  }
+
+  const updates: NoticeDeliveryUpdate[] = [];
+  for (let index = 0; index < groups.length; index += 1) {
+    const group = groups[index]!;
+    const recipient = recipients[index]!;
+    if (!group.email) {
+      updates.push({
+        id: recipient.id,
+        emailStatus: "skipped",
+        emailError: "No email address on record.",
+      });
+      continue;
+    }
+    try {
+      const provider = await sendCourtNoticeEmail({
+        to: group.email,
+        toName: group.name,
+        reference,
+        courtName: notice.courtName,
+        courtDate: formatCourtDate(notice.courtDate),
+        reasonLabel: noticeReasonLabel(notice.reason),
+        message: notice.message,
+        nextSitting: notice.nextSittingAt
+          ? formatCourtDate(notice.nextSittingAt)
+          : undefined,
+        cases: group.matters
+          .filter((m) => m.reference !== "Registry notice")
+          .map((m) => ({ reference: m.reference, title: m.title })),
+        portalUrl: group.userId ? `/portal/notices/${notice.id}` : "/hearings",
+      });
+      updates.push({
+        id: recipient.id,
+        emailStatus: "sent",
+        emailProvider: provider,
+        sentAt: new Date().toISOString(),
+      });
+    } catch (error) {
+      updates.push({
+        id: recipient.id,
+        emailStatus: "failed",
+        emailError: error instanceof Error ? error.message : "Email delivery failed.",
+      });
+    }
+  }
+
+  const counts = {
+    emailSentCount: updates.filter((u) => u.emailStatus === "sent").length,
+    emailFailedCount: updates.filter((u) => u.emailStatus === "failed").length,
+    missingEmailCount: updates.filter((u) => u.emailStatus === "skipped").length,
+  };
+  await saveCourtNoticeDelivery(notice.id, updates, counts);
+
+  writeAudit({
+    actorId: user.id,
+    actorLabel: `${user.fullName} (${user.role === "admin" ? "Administrator" : "Registrar"})`,
+    action: "court_notice.published",
+    targetType: "court_notice",
+    targetId: notice.id,
+    detail: `${notice.reference} — ${notice.courtName}, ${notice.courtDate}; ${sittings.length} sitting(s); ${counts.emailSentCount}/${groups.length} email(s) sent; ${counts.emailFailedCount} failed; ${counts.missingEmailCount} without email`,
+  });
+  revalidateNotices(notice.id);
+
+  return {
+    ok: true,
+    id: notice.id,
+    message: `Notice ${reference} published for ${sittings.length} sitting${sittings.length === 1 ? "" : "s"}. ${counts.emailSentCount} email${counts.emailSentCount === 1 ? "" : "s"} sent, ${counts.missingEmailCount} recipient${counts.missingEmailCount === 1 ? "" : "s"} without an email address${counts.emailFailedCount ? `, ${counts.emailFailedCount} failed` : ""}. Registered recipients also received an in-app alert.`,
+  };
 }
 
-/**
- * Withdraws a published notice (for corrections or cancellations).
- */
-export async function withdrawCourtNoticeAction(
-  noticeId: string,
+/** Withdraw the public announcement and stop repeat publications being
+ *  blocked. Previously sent emails cannot be recalled and cancelled sittings
+ *  are deliberately not reinstated automatically. */
+export async function withdrawCourtNoticeStateAction(
+  _prev: ActionState,
+  formData: FormData,
 ): Promise<ActionState> {
   const user = await requireRole("registrar", "admin");
+  const noticeId = String(formData.get("noticeId") ?? "");
+  const detail = await getRegistryCourtNotice(noticeId);
+  if (!detail) return { error: "Notice not found." };
+  if (!canPublishCourtNotice(user, detail.notice.courtId)) throw new PermissionError();
+  if (detail.notice.withdrawnAt) return { error: "This notice has already been withdrawn." };
 
-  return withDB((db) => {
-    const notice = db.courtNotices.find((n) => n.id === noticeId);
-
-    if (!notice) {
-      return { error: "Notice not found." };
-    }
-
-    if (notice.withdrawnAt) {
-      return { error: "This notice has already been withdrawn." };
-    }
-
-    notice.withdrawnAt = new Date().toISOString();
-    notice.withdrawnById = user.id;
-
-    revalidatePath("/portal/registrar/notices");
-    revalidatePath(`/portal/notices/${noticeId}`);
-
-    return { ok: true, message: "Notice withdrawn." };
+  await withdrawCourtNotice(noticeId, user.id);
+  writeAudit({
+    actorId: user.id,
+    actorLabel: user.fullName,
+    action: "court_notice.withdrawn",
+    targetType: "court_notice",
+    targetId: noticeId,
+    detail: `${detail.notice.reference} withdrawn; affected sittings remain cancelled/vacated`,
   });
+  revalidateNotices(noticeId);
+  return {
+    ok: true,
+    message: "The notice has been withdrawn from the public board. Already-sent emails remain delivered and affected sittings stay cancelled.",
+  };
 }

@@ -7,7 +7,62 @@ import { requireUser } from "@/lib/auth";
 import { withDB } from "@/lib/demo/store";
 import { PermissionError, canManageHearings, canViewCase } from "@/lib/permissions";
 import { writeAudit, notifyMany } from "@/lib/audit";
+import { sendHearingNoticeEmail } from "@/lib/email";
+import { recipientsForCase, type SittingRecipient } from "@/lib/court-notices";
 import type { ActionState } from "@/lib/action-state";
+
+interface HearingEmailJob {
+  recipients: SittingRecipient[];
+  caseReference: string;
+  caseTitle: string;
+  heading: string;
+  detail: string;
+  when: string;
+  location: string;
+}
+
+type HearingActionResult = ActionState & { emailJob?: HearingEmailJob };
+
+/** Sends to external litigants as well as registered parties and counsel. */
+async function deliverHearingEmail(job: HearingEmailJob): Promise<{ sent: number; failed: number; missing: number }> {
+  let sent = 0;
+  let failed = 0;
+  let missing = 0;
+  for (const recipient of job.recipients) {
+    if (!recipient.email) {
+      missing += 1;
+      continue;
+    }
+    try {
+      await sendHearingNoticeEmail({
+        to: recipient.email,
+        toName: recipient.name,
+        caseReference: job.caseReference,
+        caseTitle: job.caseTitle,
+        heading: job.heading,
+        detail: job.detail,
+        when: job.when,
+        location: job.location,
+        portalUrl: recipient.userId ? "/portal/hearings" : "/hearings",
+      });
+      sent += 1;
+    } catch (error) {
+      failed += 1;
+      console.error(`[hearing-email] ${job.caseReference}:`, error instanceof Error ? error.message : "send failed");
+    }
+  }
+  return { sent, failed, missing };
+}
+
+async function finishHearingAction(result: HearingActionResult): Promise<ActionState> {
+  if (!result.emailJob) return result;
+  const { emailJob, ...state } = result;
+  const { sent, failed, missing } = await deliverHearingEmail(emailJob);
+  return {
+    ...state,
+    message: `Hearing saved. ${sent} email${sent === 1 ? "" : "s"} sent${failed ? `, ${failed} failed` : ""}${missing ? `, ${missing} recipient${missing === 1 ? "" : "s"} without email` : ""}. Registered parties received an in-app alert.`,
+  };
+}
 
 const createSchema = hearingFormSchema.extend({
   caseId: z.string().min(1),
@@ -33,7 +88,7 @@ export async function scheduleHearingAction(formData: FormData): Promise<ActionS
   }
   const data = parsed.data;
 
-  return withDB((db) => {
+  const result = withDB((db): HearingActionResult => {
     const kase = db.cases.find((c) => c.id === data.caseId);
     if (!kase) return { error: "Case not found." };
     if (user.role === "registrar" && kase.courtId !== user.courtId) {
@@ -134,8 +189,20 @@ export async function scheduleHearingAction(formData: FormData): Promise<ActionS
     );
     revalidatePath(`/portal/cases/${kase.id}`);
     revalidatePath("/portal/hearings");
-    return { ok: true };
+    return {
+      ok: true,
+      emailJob: {
+        recipients: recipientsForCase(db, kase),
+        caseReference: kase.reference,
+        caseTitle: kase.title,
+        heading: "Hearing scheduled",
+        detail: `A ${labelFor(data.type).toLowerCase()} hearing has been scheduled. Attend at the date, time and location shown above unless the court sends a later cancellation notice.`,
+        when: formatWhen(data.startsAt),
+        location: data.location,
+      },
+    };
   });
+  return finishHearingAction(result);
 }
 
 const updateSchema = z.object({
@@ -163,7 +230,7 @@ export async function updateHearingAction(formData: FormData): Promise<ActionSta
   }
   const { hearingId, status, startsAt, note } = parsed.data;
 
-  return withDB((db) => {
+  const result = withDB((db): HearingActionResult => {
     const hearing = db.hearings.find((h) => h.id === hearingId);
     if (!hearing) return { error: "Hearing not found." };
     const kase = db.cases.find((c) => c.id === hearing.caseId);
@@ -232,8 +299,20 @@ export async function updateHearingAction(formData: FormData): Promise<ActionSta
     );
     revalidatePath(`/portal/cases/${kase.id}`);
     revalidatePath("/portal/hearings");
-    return { ok: true };
+    return {
+      ok: true,
+      emailJob: {
+        recipients: recipientsForCase(db, kase),
+        caseReference: kase.reference,
+        caseTitle: kase.title,
+        heading: status === "vacated" ? "Hearing vacated — do not attend" : status === "rescheduled" ? "Hearing rescheduled" : "Hearing update",
+        detail: status === "vacated" ? `${detail} Please do not attend on the original date.${note ? ` ${note}` : ""}` : detail + (note ? ` Note: ${note}` : ""),
+        when: formatWhen(hearing.startsAt),
+        location: hearing.location,
+      },
+    };
   });
+  return finishHearingAction(result);
 }
 
 function labelFor(t: string): string {

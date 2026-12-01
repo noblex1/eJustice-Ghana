@@ -673,6 +673,47 @@ export interface CourtNoticeRecipient {
 
 /* ------------------------------------------------------------------ */
 
+/**
+ * Automatic hearing reminders (circular JS/2026/012 — timely notices).
+ *
+ * The day before a sitting and again on the morning of the sitting, every
+ * counsel and litigant on record is nudged by email. One delivery row per
+ * (sitting, recipient, kind) is the idempotency key and the evidence that
+ * the reminder went out.
+ */
+export type HearingReminderKind = "day_before" | "morning_of";
+
+export type HearingReminderStatus = "pending" | "sent" | "failed" | "skipped";
+
+export interface HearingReminderDelivery {
+  id: string;
+  /** Platform hearing id or registry schedule-entry id. */
+  hearingId: string;
+  sittingKind: "case_hearing" | "schedule_entry";
+  startsAt: string;
+  courtId?: string;
+  courtName: string;
+  caseId?: string;
+  caseReference?: string;
+  caseTitle?: string;
+  /** Courtroom/venue, for retry emails rebuilt from the row. */
+  location?: string;
+  kind: HearingReminderKind;
+  userId?: string;
+  recipientName: string;
+  recipientRole: string;
+  email?: string;
+  phone?: string;
+  /** Deduplication key: userId, else normalised email, else name+phone. */
+  recipientKey: string;
+  status: HearingReminderStatus;
+  emailError?: string;
+  sentAt?: string;
+  createdAt: string;
+}
+
+/* ------------------------------------------------------------------ */
+
 export type AssistanceStage =
   | "submitted"
   | "under_review"

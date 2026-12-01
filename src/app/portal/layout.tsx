@@ -67,6 +67,7 @@ export default async function PortalLayout({
       { href: "/portal/registrar", label: "Filing queue", badge: metrics.awaitingReview || undefined },
       { href: "/portal/cause-list", label: "Cause list" },
       { href: "/portal/registrar/notices", label: "Court notices" },
+      { href: "/portal/registrar/reminders", label: "Hearing reminders" },
     );
   }
   items.push(

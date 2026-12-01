@@ -11,9 +11,25 @@
  * server action in `src/app/actions/court-notice-actions.ts` persists the
  * answer, sends the emails and records the delivery log.
  */
-import type { DemoDB } from "./demo/seed";
-import type { CaseParty, CaseRecord, CourtNoticeReason } from "./types";
+import type {
+  CaseParty,
+  CaseRecord,
+  Court,
+  CourtNoticeReason,
+  Hearing,
+  Profile,
+  ScheduledHearing,
+} from "./types";
 import { COURT_NOTICE_REASON_LABELS } from "./constants";
+
+/** The records needed to resolve affected sittings in either data mode. */
+export interface CourtNoticeSource {
+  profiles: Profile[];
+  courts: Court[];
+  cases: CaseRecord[];
+  hearings: Hearing[];
+  scheduledHearings: ScheduledHearing[];
+}
 
 /* ------------------------------------------------------------------ */
 /* Calendar helpers                                                    */
@@ -31,6 +47,12 @@ export function isWithinCourtDay(iso: string, courtDate: string): boolean {
   if (Number.isNaN(at)) return false;
   const { start, end } = courtDayWindow(courtDate);
   return at >= start && at < end;
+}
+
+/** Local `YYYY-MM-DD` value for native date inputs and comparisons. */
+export function toCourtDateInput(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 /** e.g. "Tuesday, 24 November 2026" — used in emails and notices. */
@@ -170,7 +192,7 @@ function partyRoleLabel(party: CaseParty): string {
   return party.role === "claimant" ? "Claimant" : "Defendant";
 }
 
-function recipientsForCase(db: DemoDB, kase: CaseRecord): SittingRecipient[] {
+export function recipientsForCase(source: CourtNoticeSource, kase: CaseRecord): SittingRecipient[] {
   const out: SittingRecipient[] = [];
   const seen = new Set<string>();
 
@@ -187,7 +209,7 @@ function recipientsForCase(db: DemoDB, kase: CaseRecord): SittingRecipient[] {
 
   for (const party of kase.parties) {
     const profile = party.isRegistered
-      ? db.profiles.find((p) => p.id === party.userId)
+      ? source.profiles.find((p) => p.id === party.userId)
       : undefined;
     const email = normaliseEmail(profile?.email) ?? normaliseEmail(party.email);
     const phone = profile?.phone ?? party.phone;
@@ -201,7 +223,7 @@ function recipientsForCase(db: DemoDB, kase: CaseRecord): SittingRecipient[] {
     });
 
     if (party.repLawyerId && (party.repLawyerStatus === "active" || party.repLawyerStatus === "invited")) {
-      const counsel = db.profiles.find((p) => p.id === party.repLawyerId);
+      const counsel = source.profiles.find((p) => p.id === party.repLawyerId);
       if (counsel) {
         add({
           userId: counsel.id,
@@ -216,7 +238,7 @@ function recipientsForCase(db: DemoDB, kase: CaseRecord): SittingRecipient[] {
 
   /* The filer may not appear in the parties list (e.g. a representative). */
   if (kase.filedById && !out.some((r) => r.userId === kase.filedById)) {
-    const filer = db.profiles.find((p) => p.id === kase.filedById);
+    const filer = source.profiles.find((p) => p.id === kase.filedById);
     if (filer) {
       add({
         userId: filer.id,
@@ -250,21 +272,21 @@ export interface AffectedSittingsInput {
  * platform case.
  */
 export function findAffectedSittings(
-  db: DemoDB,
+  source: CourtNoticeSource,
   input: AffectedSittingsInput,
 ): AffectedSitting[] {
   const courtName = input.courtName.trim().toLowerCase();
   const only = input.hearingIds?.length ? new Set(input.hearingIds) : null;
   const out: AffectedSitting[] = [];
 
-  for (const hearing of db.hearings) {
+  for (const hearing of source.hearings) {
     if (hearing.status !== "scheduled" && hearing.status !== "rescheduled") continue;
     if (input.courtId && hearing.courtId !== input.courtId) continue;
     if (!isWithinCourtDay(hearing.startsAt, input.courtDate)) continue;
     if (only && !only.has(hearing.id)) continue;
 
-    const kase = db.cases.find((c) => c.id === hearing.caseId);
-    const court = db.courts.find((c) => c.id === hearing.courtId);
+    const kase = source.cases.find((c) => c.id === hearing.caseId);
+    const court = source.courts.find((c) => c.id === hearing.courtId);
     out.push({
       kind: "case_hearing",
       id: hearing.id,
@@ -276,11 +298,11 @@ export function findAffectedSittings(
       startsAt: hearing.startsAt,
       location: hearing.location,
       hearingType: hearing.type,
-      recipients: kase ? recipientsForCase(db, kase) : [],
+      recipients: kase ? recipientsForCase(source, kase) : [],
     });
   }
 
-  for (const entry of db.scheduledHearings) {
+  for (const entry of source.scheduledHearings) {
     if (entry.status !== "scheduled") continue;
     if (input.courtId && entry.courtId && entry.courtId !== input.courtId) continue;
     if (!entry.courtId && entry.courtName.trim().toLowerCase() !== courtName) continue;
@@ -288,7 +310,7 @@ export function findAffectedSittings(
     if (only && !only.has(entry.id)) continue;
 
     const linkedCase = entry.caseRef
-      ? db.cases.find(
+      ? source.cases.find(
           (c) => c.reference.trim().toLowerCase() === entry.caseRef!.trim().toLowerCase(),
         )
       : undefined;
@@ -304,7 +326,7 @@ export function findAffectedSittings(
       startsAt: entry.scheduledAt,
       location: entry.location,
       hearingType: entry.hearingType,
-      recipients: linkedCase ? recipientsForCase(db, linkedCase) : [],
+      recipients: linkedCase ? recipientsForCase(source, linkedCase) : [],
     });
   }
 
@@ -318,29 +340,46 @@ export function groupNoticeRecipients(
   sittings: AffectedSitting[],
   extra: ExtraRecipient[] = [],
 ): NoticeRecipientGroup[] {
-  const groups = new Map<string, NoticeRecipientGroup>();
+  const groups: NoticeRecipientGroup[] = [];
+  const byUser = new Map<string, NoticeRecipientGroup>();
+  const byEmail = new Map<string, NoticeRecipientGroup>();
+  const byAnonymous = new Map<string, NoticeRecipientGroup>();
 
-  const upsert = (
-    key: string,
-    seed: { userId?: string; name: string; email?: string; phone?: string; role?: string },
-  ) => {
-    let group = groups.get(key);
+  const upsert = (seed: {
+    userId?: string;
+    name: string;
+    email?: string;
+    phone?: string;
+    role?: string;
+  }) => {
+    const email = seed.email?.toLowerCase();
+    const anonymousKey = `${seed.name.toLowerCase()}:${seed.phone ?? ""}`;
+    // A registered party and a manually-added address for the same person
+    // may arrive under different keys. Match BOTH aliases so nobody gets a
+    // second copy of the same cancellation email.
+    let group =
+      (seed.userId ? byUser.get(seed.userId) : undefined) ??
+      (email ? byEmail.get(email) : undefined) ??
+      (!seed.userId && !email ? byAnonymous.get(anonymousKey) : undefined);
     if (!group) {
       group = {
-        key,
+        key: seed.userId ? `u:${seed.userId}` : email ? `e:${email}` : `n:${anonymousKey}`,
         userId: seed.userId,
         name: seed.name,
-        email: seed.email,
+        email,
         phone: seed.phone,
         roles: [],
         matters: [],
       };
-      groups.set(key, group);
+      groups.push(group);
     }
     if (seed.role && !group.roles.includes(seed.role)) group.roles.push(seed.role);
-    if (!group.email && seed.email) group.email = seed.email;
+    if (!group.email && email) group.email = email;
     if (!group.phone && seed.phone) group.phone = seed.phone;
     if (!group.userId && seed.userId) group.userId = seed.userId;
+    if (group.userId) byUser.set(group.userId, group);
+    if (group.email) byEmail.set(group.email, group);
+    if (!group.userId && !group.email) byAnonymous.set(anonymousKey, group);
     return group;
   };
 
@@ -355,12 +394,7 @@ export function groupNoticeRecipients(
     };
 
     for (const recipient of sitting.recipients) {
-      const key = recipient.userId
-        ? `u:${recipient.userId}`
-        : recipient.email
-          ? `e:${recipient.email.toLowerCase()}`
-          : `n:${recipient.name.toLowerCase()}:${recipient.phone ?? ""}`;
-      const group = upsert(key, recipient);
+      const group = upsert(recipient);
       if (!group.matters.some((m) => m.hearingId === matter.hearingId && m.reference === matter.reference)) {
         group.matters.push(matter);
       }
@@ -368,10 +402,7 @@ export function groupNoticeRecipients(
   }
 
   for (const recipient of extra) {
-    const key = recipient.email
-      ? `e:${recipient.email.toLowerCase()}`
-      : `n:${recipient.name.toLowerCase()}:${recipient.phone ?? ""}`;
-    const group = upsert(key, { ...recipient, role: "Added by registry" });
+    const group = upsert({ ...recipient, role: "Added by registry" });
     if (group.matters.length === 0) {
       group.matters.push({
         reference: "Registry notice",
@@ -380,7 +411,7 @@ export function groupNoticeRecipients(
     }
   }
 
-  return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return groups.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /* ------------------------------------------------------------------ */

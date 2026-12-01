@@ -12,7 +12,7 @@ import { EmptyState } from "@/components/ui/empty";
 import { SectionHeading } from "@/components/ui/page-header";
 import { DemoNotice } from "@/components/ui/demo-notice";
 import { HEARING_TYPE_LABELS } from "@/lib/constants";
-import { getDB } from "@/lib/demo/store";
+import { listPublicCourtNotices } from "@/lib/court-notice-data";
 import { formatCourtDate, noticeReasonLabel } from "@/lib/court-notices";
 import { AlertCircle } from "lucide-react";
 
@@ -28,13 +28,9 @@ export default async function PublicHearingsPage({
   const schedules = await listPublishedScheduledHearings({ q: q?.trim() || undefined });
   const lastUpdated = await scheduleLastUpdated();
 
-  // Get active court notices (published in the last 14 days and not withdrawn)
-  const db = getDB();
-  const twoWeeksAgo = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString();
-  const activeNotices = db.courtNotices
-    .filter((n) => n.published && !n.withdrawnAt && n.createdAt >= twoWeeksAgo)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-    .slice(0, 5); // Show max 5 recent notices
+  // Active notices are based on the sitting date. Publishing a future
+  // cancellation early must not make it expire before people need it.
+  const activeNotices = await listPublicCourtNotices();
 
   return (
     <>

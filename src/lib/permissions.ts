@@ -57,6 +57,14 @@ export function canManageHearings(user: Profile | null): boolean {
   return !!user && (user.role === "registrar" || user.role === "admin");
 }
 
+/** Court-not-sitting notices are court-scoped for registrars. Administrators
+ *  may act for any court (circular JS/2026/012). */
+export function canPublishCourtNotice(user: Profile | null, courtId: string): boolean {
+  if (!user || user.status !== "active") return false;
+  if (user.role === "admin") return true;
+  return user.role === "registrar" && user.courtId === courtId;
+}
+
 /** Court directory records are editable only by authorised staff (admin). */
 export function canManageCourts(user: Profile | null): boolean {
   return !!user && user.role === "admin";

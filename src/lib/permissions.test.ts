@@ -7,6 +7,7 @@ import {
   canSubmitCorrections,
   canManageUsers,
   canReferCase,
+  canPublishCourtNotice,
 } from "@/lib/permissions";
 import type { CaseRecord, Profile } from "@/lib/types";
 
@@ -84,6 +85,27 @@ describe("hearings + administration", () => {
   it("role administration is admin-only", () => {
     expect(canManageUsers(profile("u-admin", "admin"))).toBe(true);
     expect(canManageUsers(profile("u-reg", "registrar"))).toBe(false);
+  });
+});
+
+describe("court-not-sitting notices (circular JS/2026/012)", () => {
+  it("a registrar may publish only for their own court", () => {
+    expect(canPublishCourtNotice(profile("u-reg-acc", "registrar", "c-acc-hi"), "c-acc-hi")).toBe(true);
+    expect(canPublishCourtNotice(profile("u-reg-acc", "registrar", "c-acc-hi"), "c-kum-hi")).toBe(false);
+  });
+
+  it("administrators may publish for any court; no other role may", () => {
+    expect(canPublishCourtNotice(profile("u-admin", "admin"), "c-kum-hi")).toBe(true);
+    expect(canPublishCourtNotice(profile("u-judge", "judge", "c-kum-hi"), "c-kum-hi")).toBe(false);
+    expect(canPublishCourtNotice(profile("u-staff", "staff"), "c-kum-hi")).toBe(false);
+    expect(canPublishCourtNotice(profile("u-party", "party"), "c-kum-hi")).toBe(false);
+  });
+
+  it("suspended officials are locked out", () => {
+    expect(
+      canPublishCourtNotice(profile("u-reg", "registrar", "c-acc-hi", "suspended"), "c-acc-hi"),
+    ).toBe(false);
+    expect(canPublishCourtNotice(null, "c-acc-hi")).toBe(false);
   });
 });
 

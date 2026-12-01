@@ -82,6 +82,26 @@ lawyers, judges, registrars and administrators run civil filings end to end.
   entry or **bulk CSV import**), with court, location, date/time, case
   reference where authorised, status and — shown publicly — the **source and
   last-updated date**.
+- **Court-not-sitting notices & automatic hearing reminders (Circular
+  JS/2026/012)** — registrars declare that a court cannot sit
+  (`/portal/registrar/notices`); every counsel and litigant on record is
+  emailed immediately and alerted in the portal, affected hearings are
+  vacated and registry entries cancelled, and the public `/hearings` page
+  carries the notice with its next sitting date. A per-recipient delivery
+  log (sent / failed / no email) provides the accountability the circular
+  demands. Separately, the platform **automatically nudges** everyone on
+  record — one email per person listing all their matters — the day before
+  a sitting (from 09:00) and again on the morning of the sitting (from
+  07:00, Ghana time). Reminders fire from the in-process scheduler started
+  by `instrumentation.ts` (long-running servers) or the protected
+  `/api/cron/reminders` route authenticated with `CRON_SECRET` — on Vercel
+  the scheduler is skipped automatically and `vercel.json` wires a daily
+  09:00 UTC (= 09:00 Accra) cron instead (Pro projects can add a second
+  `0 7 * * *` entry for earlier morning nudges; both triggers are
+  idempotent, so overlapping is harmless), are idempotent per
+  (sitting, recipient, kind), retry automatically on delivery failure, are
+  suppressed for sittings covered by a no-sitting notice, and are visible
+  to the registry in a delivery log (`/portal/registrar/reminders`).
 - **Lawyers** — free registration; professional profiles
   (`/portal/lawyer/profile`: biography, practice areas, qualifications,
   experience, contact) verified by administrators before public display;
@@ -167,6 +187,7 @@ production values become required when Supabase is connected:
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon key |
 | `DEMO_SESSION_SECRET` | HMAC secret for the demo session cookie (set it for anything non-local) |
 | `PAYBAY_API_URL` / `PAYBAY_API_KEY` | PayBay merchant API — the exclusive payment gateway. Unset = labelled sandbox checkout. |
+| `CRON_SECRET` / `HEARING_REMINDER_*` | Automatic hearing-reminder scheduling and the protected `/api/cron/reminders` route (see `.env.example`) |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | AI legal assistant (optional; local knowledge-base fallback otherwise) |
 
 ## 5. Testing
@@ -181,6 +202,13 @@ npm run build       # production build
 
 E2E uses the demo store; run `npm run dev` first, then `npm run test:e2e`
 (Playwright will manage its own browser install on first run).
+
+The Supabase data branches of the sitting-notice and reminder features are
+exercised without a live project by `src/lib/supabase-branch.test.ts`, an
+in-memory PostgREST fake implementing the exact filter/upsert semantics the
+data layers rely on — including the `(hearing, recipient, kind)` dedupe upsert
+and failed-row retry. The SQL migrations themselves still need one run against
+a real project (`supabase db push`) before cutover.
 
 ## 6. Upgrading to Supabase
 
