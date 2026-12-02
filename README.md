@@ -285,7 +285,11 @@ Jurisdiction, Criminal, Land, Commercial, Financial & Economic Crime, Probate
 - **No scheduling conflicts checking** for hearings (courtroom/judge calendar
   deconfliction is a post-MVP feature).
 - Demo store is in-memory-per-process with file persistence; it is **not**
-  multi-instance safe and is not intended for production load.
+  multi-instance safe and is not intended for production load. On
+  serverless (Vercel) it writes to the lambda's `/tmp` and degrades to a
+  purely in-memory store if the filesystem is read-only — demo writes
+  (sign-ins, filings) then reset on cold starts. Connect Supabase before
+  treating any submitted data as real.
 - Accessibility is addressed (skip links, focus states, reduced motion,
   semantic landmarks) and should be re-audited before a real launch.
 - The public hearings list only shows hearings explicitly marked `isPublic`.
