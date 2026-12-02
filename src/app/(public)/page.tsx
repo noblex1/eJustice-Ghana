@@ -7,9 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
-  MessagesSquare,
   CalendarDays,
-  Search,
   Clock,
   MapPin,
   Scale,
@@ -21,7 +19,6 @@ import {
 } from "@/lib/queries";
 import { listPublishedScheduledHearings, listFeaturedLawyers } from "@/lib/queries/services";
 import { getJudges } from "@/lib/queries/directories";
-import { formatGhs } from "@/lib/constants";
 import { getLawNewsFeed } from "@/lib/news";
 import { fmtDate } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
@@ -37,21 +34,11 @@ export default async function HomePage() {
   const news = newsFeed.articles.slice(0, 3);
   const hearings = upcomingHearings.slice(0, 3);
   const judges = allJudges.slice(0, 2);
-  
-  console.log('=== DEBUG JUDGES DATA ===');
-  console.log('All judges:', JSON.stringify(allJudges, null, 2));
-  console.log('First 2 judges:', JSON.stringify(judges, null, 2));
-  
+
   const featuredProfessionals = [
     ...judges.map(j => ({ ...j, type: 'judge' as const })),
     ...featuredLawyers.slice(0, 4).map(l => ({ ...l, type: 'lawyer' as const })),
   ];
-  
-  console.log('Featured professionals:', JSON.stringify(featuredProfessionals.map(p => ({
-    name: 'fullName' in p ? p.fullName : p.full_name,
-    photoUrl: 'photoUrl' in p ? p.photoUrl : undefined,
-    photo_url: 'photo_url' in p ? p.photo_url : undefined,
-  })), null, 2));
 
   return (
     <>
@@ -441,10 +428,13 @@ export default async function HomePage() {
                   {n.urlToImage ? (
                     <Image
                       src={n.urlToImage}
-                      alt=""
+                      alt={n.title}
                       fill
                       sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
                       className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                      /* Same as /news: article images come from arbitrary
+                       * outlets — bypass the optimiser for reliability. */
+                      unoptimized
                     />
                   ) : (
                     <div className="absolute inset-0 grid place-items-center bg-ink/60">
