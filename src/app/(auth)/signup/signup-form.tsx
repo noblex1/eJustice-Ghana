@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signUpAction } from "@/app/actions/auth-actions";
 import { Field, Input } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 import type { ActionState } from "@/lib/action-state";
 
 const initialState: ActionState = {};
@@ -144,7 +145,7 @@ export function SignUpForm() {
           required
           labelClassName="!text-white !font-medium !text-sm"
         >
-          <Input id="password" name="password" type="password" autoComplete="new-password" required className={inputClass} />
+          <PasswordInput id="password" name="password" autoComplete="new-password" required className={inputClass} />
         </Field>
 
         {/* Lawyer professional section -------------------------------- */}

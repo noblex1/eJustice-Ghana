@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signInAction } from "@/app/actions/auth-actions";
 import { Field, Input } from "@/components/ui/form";
+import { PasswordInput } from "@/components/ui/password-input";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/constants";
 import type { ActionState } from "@/lib/action-state";
 
@@ -44,10 +45,9 @@ export function SignInForm({ demoMode = false }: { demoMode?: boolean }) {
           />
         </Field>
         <Field label="Password" htmlFor="password" error={state.fieldErrors?.password} required labelClassName="!text-white !font-medium !text-sm">
-          <Input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             autoComplete="current-password"
             required
             value={password}
