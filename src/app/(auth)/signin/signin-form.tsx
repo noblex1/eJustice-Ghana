@@ -4,11 +4,12 @@ import { useActionState, useState } from "react";
 import Link from "next/link";
 import { signInAction } from "@/app/actions/auth-actions";
 import { Field, Input } from "@/components/ui/form";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/constants";
 import type { ActionState } from "@/lib/action-state";
 
 const initialState: ActionState = {};
 
-export function SignInForm() {
+export function SignInForm({ demoMode = false }: { demoMode?: boolean }) {
   const [state, formAction, pending] = useActionState(signInAction, initialState);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -67,6 +68,36 @@ export function SignInForm() {
           </Link>
         </div>
       </form>
+
+      {demoMode && (
+        <section className="mt-6 rounded-xl border border-white/20 bg-black/25 p-4 text-white">
+          <h2 className="font-label text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-bright">
+            Demo accounts
+          </h2>
+          <p className="mt-1 text-[12.5px] leading-relaxed text-white/75">
+            Password for every account: <code className="rounded bg-white/15 px-1.5 py-0.5 text-white">{DEMO_PASSWORD}</code>
+          </p>
+          <div className="mt-3 grid gap-1.5">
+            {DEMO_ACCOUNTS.map((account) => (
+              <button
+                key={account.email}
+                type="button"
+                onClick={() => {
+                  setEmail(account.email);
+                  setPassword(DEMO_PASSWORD);
+                }}
+                className="flex flex-col rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-left transition-colors hover:border-gold/60 hover:bg-white/10 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <span className="text-[13px] font-medium">{account.label}</span>
+                <span className="text-[11.5px] text-white/60">{account.email}</span>
+              </button>
+            ))}
+          </div>
+          <p className="mt-3 text-[11.5px] leading-relaxed text-white/55">
+            Tap an account to fill the form, then sign in.
+          </p>
+        </section>
+      )}
     </div>
   );
 }

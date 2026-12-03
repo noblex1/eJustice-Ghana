@@ -93,6 +93,20 @@ export const MVP_CASE_TYPE_LABEL = "Civil claim — debt recovery";
 /** Demo accounts all share this placeholder password (demo mode only). */
 export const DEMO_PASSWORD = "demo1234";
 
+/**
+ * The demo sign-in shortcuts shown on /signin while the app runs in demo
+ * mode. Keeping the list next to DEMO_PASSWORD means the screen and the
+ * seeded accounts can never drift apart silently.
+ */
+export const DEMO_ACCOUNTS: { email: string; label: string }[] = [
+  { email: "admin@ejustice.demo", label: "Administrator" },
+  { email: "registrar.accra@ejustice.demo", label: "Registrar · High Court, Accra" },
+  { email: "judge.tetteh@ejustice.demo", label: "Judge · High Court, Accra" },
+  { email: "counsel.abafo@ejustice.demo", label: "Legal practitioner" },
+  { email: "party.efua@ejustice.demo", label: "Case party" },
+  { email: "staff.amankwah@ejustice.demo", label: "eJustice staff" },
+];
+
 /* ------------------------------------------------------------------ */
 /* Services platform (v2 MVP) labels                                   */
 

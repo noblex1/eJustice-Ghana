@@ -37,7 +37,11 @@ export const signUpSchema = z
       .optional()
       .or(z.literal("")),
     practice: z.string().trim().min(3, "Enter your firm or chambers name").max(160).optional().or(z.literal("")),
-    region: z.string().trim().min(1, "Choose a region") as z.ZodType<Region>,
+    /** Only legal practitioners supply a region (their directory
+     *  listing). Case-party sign-up has no region field, so an empty
+     *  value must validate — requiring it here made every public
+     *  sign-up fail on an invisible field. */
+    region: z.string().trim() as z.ZodType<Region>,
     town: z.string().trim().min(2, "Enter your town or city").max(120).optional().or(z.literal("")),
     areas: z.array(z.string()).optional(),
     calledYear: z.coerce.number().int().min(1950, "Enter a valid year").max(CALLED_YEAR_MAX, "Enter a valid year").optional(),
@@ -53,6 +57,7 @@ export const signUpSchema = z
     };
     requireField("ghanaBarNumber", "Enter your Ghana Bar enrolment number");
     requireField("practice", "Enter your firm or chambers name");
+    requireField("region", "Choose a region");
     requireField("town", "Enter your town or city");
     if (!data.areas || data.areas.length === 0) {
       ctx.addIssue({
