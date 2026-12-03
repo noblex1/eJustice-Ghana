@@ -1,14 +1,21 @@
 "use client";
 
+import { LogOut } from "lucide-react";
 import { signOutAction } from "@/app/actions/auth-actions";
 
+/**
+ * Sign-out lives inside the account menu, so it is styled as a menu item
+ * rather than a button in the top bar.
+ */
 export function SignOutButton() {
   return (
-    <form action={signOutAction}>
+    <form action={signOutAction} role="none">
       <button
         type="submit"
-        className="rounded-md border border-white/25 px-3 py-1.5 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+        role="menuitem"
+        className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-[13px] font-medium text-danger transition-colors hover:bg-danger/5 focus-visible:bg-danger/5 focus-visible:outline-none"
       >
+        <LogOut className="size-4" aria-hidden />
         Sign out
       </button>
     </form>

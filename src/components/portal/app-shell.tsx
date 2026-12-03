@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Menu, X, Bell } from "lucide-react";
+import { Bell, ChevronDown, Menu, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ROLE_LABELS } from "@/lib/constants";
 
@@ -78,59 +78,168 @@ export function AppShell({
   banner?: { tone: "warn"; text: string };
   children: React.ReactNode;
 }) {
-  const [open, setOpen] = useState(false);
+  const [navPath, setNavPath] = useState<string | null>(null);
+  const [accountPath, setAccountPath] = useState<string | null>(null);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const accountButtonRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
+
+  /* Menus remember the route they were opened on, so navigating anywhere
+   * closes them without an effect that would cascade renders. */
+  const open = navPath === pathname;
+  const accountOpen = accountPath === pathname;
+  const closeAccount = () => setAccountPath(null);
+
+  /* Account menu: dismiss on outside click or Escape (returning focus to
+   * the trigger), the behaviour people expect from a profile menu. */
+  useEffect(() => {
+    if (!accountOpen) return;
+    const dismiss = (event: MouseEvent | TouchEvent) => {
+      if (accountRef.current && !accountRef.current.contains(event.target as Node)) {
+        setAccountPath(null);
+      }
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setAccountPath(null);
+        accountButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener("mousedown", dismiss);
+    document.addEventListener("touchstart", dismiss);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", dismiss);
+      document.removeEventListener("touchstart", dismiss);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [accountOpen]);
+
+  const initials = user.fullName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("");
+  const roleLabel = ROLE_LABELS[user.role] ?? user.role;
 
   return (
     <div className="flex min-h-screen flex-col">
-      {/* Top bar */}
-      <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-4 border-b border-gold/30 bg-ink px-4 md:px-6">
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            className="grid size-9 place-items-center rounded-md text-white lg:hidden"
-            aria-expanded={open}
-            aria-controls="portal-nav"
-            onClick={() => setOpen((v) => !v)}
-          >
-            {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
-            <span className="sr-only">Toggle navigation</span>
-          </button>
-          <Link href="/portal" className="flex items-center gap-2.5" aria-label="eJustice Ghana portal">
-            <Image
-              src="/images/logo.jpeg"
-              alt="eJustice Ghana Logo"
-              width={20}
-              height={20}
-              className="h-5 w-5 rounded object-cover"
-            />
-            <span className="font-display text-[17px] font-medium tracking-tight text-white">
-              eJustice <span className="text-gold-bright">Ghana</span>
-            </span>
-          </Link>
-        </div>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/portal/notifications"
-            className="relative grid size-9 place-items-center rounded-md text-white/80 hover:bg-white/10 hover:text-white"
-            aria-label={unread ? `Notifications — ${unread} unread` : "Notifications"}
-          >
-            <Bell className="size-[18px]" strokeWidth={1.75} aria-hidden />
-            {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-medium text-ink">
-                {unread}
+      {/* Top bar — brand left, notifications + account menu right. The
+          sign-out action lives inside the account menu so the bar stays
+          calm on small screens. */}
+      <header className="sticky top-0 z-40 border-b border-gold/30 bg-ink">
+        <div className="flex h-16 items-center justify-between gap-2 px-3 sm:px-4 md:px-6">
+          <div className="flex min-w-0 items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              className="grid size-10 shrink-0 place-items-center rounded-md text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 lg:hidden"
+              aria-expanded={open}
+              aria-controls="portal-nav"
+              onClick={() => setNavPath(open ? null : pathname)}
+            >
+              {open ? <X className="size-5" aria-hidden /> : <Menu className="size-5" aria-hidden />}
+              <span className="sr-only">Toggle navigation</span>
+            </button>
+            <Link
+              href="/portal"
+              className="flex min-w-0 items-center gap-2 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 sm:gap-2.5"
+              aria-label="eJustice Ghana portal home"
+            >
+              <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-md bg-white ring-1 ring-white/25 sm:size-9">
+                <Image
+                  src="/images/logo.jpeg"
+                  alt=""
+                  width={36}
+                  height={36}
+                  className="size-full object-contain"
+                />
               </span>
-            )}
-          </Link>
-          <div className="hidden text-right leading-tight md:block">
-            <p className="text-[13.5px] font-medium text-white">{user.fullName}</p>
-            <p className="font-label text-[10px] uppercase tracking-[0.14em] text-white/55">
-              {ROLE_LABELS[user.role] ?? user.role}
-            </p>
+              <span className="whitespace-nowrap font-display text-[15px] font-medium leading-none tracking-tight text-white sm:text-[17px]">
+                eJustice <span className="text-gold-bright">Ghana</span>
+              </span>
+            </Link>
           </div>
-          <span aria-hidden className="grid size-9 place-items-center rounded-full border border-gold/40 bg-ink-deep font-label text-[12px] font-medium text-gold-bright">
-            {user.fullName.split(/\s+/).slice(0, 2).map((p) => p[0]).join("")}
-          </span>
-          {signOut}
+
+          <div className="flex shrink-0 items-center gap-0 sm:gap-1">
+            <Link
+              href="/portal/notifications"
+              className="relative grid size-10 place-items-center rounded-md text-white/85 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
+              aria-label={unread ? `Notifications — ${unread} unread` : "Notifications"}
+            >
+              <Bell className="size-[19px]" strokeWidth={1.75} aria-hidden />
+              {unread > 0 && (
+                <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-gold px-1 text-[10px] font-medium leading-4 text-ink">
+                  {unread > 9 ? "9+" : unread}
+                </span>
+              )}
+            </Link>
+
+            <div ref={accountRef} className="relative">
+              <button
+                ref={accountButtonRef}
+                type="button"
+                onClick={() => setAccountPath(accountOpen ? null : pathname)}
+                aria-haspopup="menu"
+                aria-expanded={accountOpen}
+                aria-controls="portal-account-menu"
+                className={cn(
+                  "flex items-center gap-2 rounded-md p-1 transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 sm:pr-1.5",
+                  accountOpen && "bg-white/10",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className="grid size-9 place-items-center rounded-full border border-gold/40 bg-ink-deep font-label text-[12px] font-medium text-gold-bright"
+                >
+                  {initials}
+                </span>
+                <span className="hidden text-right leading-tight md:block">
+                  <span className="block max-w-40 truncate text-[13.5px] font-medium text-white">
+                    {user.fullName}
+                  </span>
+                  <span className="block font-label text-[10px] uppercase tracking-[0.14em] text-white/55">
+                    {roleLabel}
+                  </span>
+                </span>
+                <ChevronDown
+                  className={cn(
+                    "size-4 shrink-0 text-white/60 transition-transform duration-150",
+                    accountOpen && "rotate-180",
+                  )}
+                  aria-hidden
+                />
+                <span className="sr-only">Account menu</span>
+              </button>
+
+              {accountOpen && (
+                <div
+                  id="portal-account-menu"
+                  role="menu"
+                  aria-label="Account"
+                  className="absolute right-0 top-full z-50 mt-2 w-64 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-xl border border-line bg-white text-ink shadow-xl"
+                >
+                  <div className="border-b border-line bg-paper-shade/60 px-4 py-3">
+                    <p className="truncate text-[13.5px] font-semibold">{user.fullName}</p>
+                    <p className="mt-0.5 font-label text-[10px] uppercase tracking-[0.14em] text-muted">
+                      {roleLabel}
+                    </p>
+                  </div>
+                  <Link
+                    role="menuitem"
+                    href="/portal/profile"
+                    onClick={closeAccount}
+                    className="flex items-center gap-2.5 px-4 py-3 text-[13px] font-medium transition-colors hover:bg-paper focus-visible:bg-paper focus-visible:outline-none"
+                  >
+                    <UserRound className="size-4 text-muted" aria-hidden />
+                    View profile
+                  </Link>
+                  <div role="none" className="border-t border-line">
+                    {signOut}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       </header>
 
@@ -144,19 +253,19 @@ export function AppShell({
             open ? "flex" : "hidden",
           )}
         >
-          <NavList list={items} onNavigate={() => setOpen(false)} />
+          <NavList list={items} onNavigate={() => setNavPath(null)} />
           {adminItems && adminItems.length > 0 && (
             <NavList
               list={adminItems}
               heading="Administration"
-              onNavigate={() => setOpen(false)}
+              onNavigate={() => setNavPath(null)}
             />
           )}
           <div className="mt-auto px-4 text-[11.5px] leading-relaxed text-white/40">
             Signed-in access only. All actions are authorised server-side.
           </div>
         </nav>
-        {open && <div aria-hidden className="fixed inset-0 top-16 z-20 bg-ink/60 lg:hidden" onClick={() => setOpen(false)} />}
+        {open && <div aria-hidden className="fixed inset-0 top-16 z-20 bg-ink/60 lg:hidden" onClick={() => setNavPath(null)} />}
 
         {/* Content */}
         <main id="main-content" className="min-w-0 flex-1 bg-paper px-4 py-8 md:px-10 md:py-10">
