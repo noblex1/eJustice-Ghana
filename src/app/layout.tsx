@@ -3,6 +3,7 @@ import {
   Libre_Baskerville,
   Montserrat,
 } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 // Libre Baskerville — institutional serif (closest to Baskerville)
@@ -56,6 +57,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         {children}
+        {/* Vercel Web Analytics — records page views and visitors on the
+            deployed site. It is a no-op outside a Vercel deployment, so
+            local runs are never counted. */}
+        <Analytics />
       </body>
     </html>
   );
