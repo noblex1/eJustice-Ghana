@@ -41,7 +41,7 @@ type RoleChoice = "party" | "lawyer";
 
 const inputClass = "border-white/30 bg-white text-ink placeholder:text-muted h-11";
 
-export function SignUpForm({ hostedDemo = false }: { hostedDemo?: boolean }) {
+export function SignUpForm() {
   const [state, formAction, pending] = useActionState(signUpAction, initialState);
   const [roleChoice, setRoleChoice] = useState<RoleChoice>("party");
   const [areas, setAreas] = useState<string[]>([]);
@@ -79,19 +79,6 @@ export function SignUpForm({ hostedDemo = false }: { hostedDemo?: boolean }) {
           Join the eJustice platform
         </p>
       </header>
-
-      {hostedDemo && (
-        <p className="mt-5 rounded-lg border border-gold/40 bg-black/25 px-4 py-3 text-[12.5px] leading-relaxed text-white/85">
-          <strong className="font-semibold text-gold-bright">Public demo:</strong>{" "}
-          this deployment runs on a temporary demo store, so accounts created
-          here can disappear when the demo server restarts. For the full tour,
-          sign in with one of the{" "}
-          <Link href="/signin" className="font-medium underline underline-offset-4 hover:text-gold-bright">
-            demo accounts
-          </Link>
-          .
-        </p>
-      )}
 
       <form action={formAction} className="mt-6 flex flex-col gap-4">
         {state.error && (
