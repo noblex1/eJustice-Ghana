@@ -86,10 +86,10 @@ export function SignInForm({ demoMode = false }: { demoMode?: boolean }) {
                   setEmail(account.email);
                   setPassword(DEMO_PASSWORD);
                 }}
-                className="flex flex-col rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-left transition-colors hover:border-gold/60 hover:bg-white/10 sm:flex-row sm:items-center sm:justify-between"
+                className="flex min-w-0 flex-col rounded-lg border border-white/15 bg-white/5 px-3 py-2 text-left transition-colors hover:border-gold/60 hover:bg-white/10"
               >
-                <span className="text-[13px] font-medium">{account.label}</span>
-                <span className="text-[11.5px] text-white/60">{account.email}</span>
+                <span className="text-[12.5px] font-medium">{account.label}</span>
+                <span className="mt-0.5 break-all text-[11px] leading-snug text-white/60">{account.email}</span>
               </button>
             ))}
           </div>
