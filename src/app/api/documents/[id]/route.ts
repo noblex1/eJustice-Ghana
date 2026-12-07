@@ -11,6 +11,7 @@ import fs from "fs";
 import path from "path";
 import { uploadsDir, getDB } from "@/lib/demo/store";
 import { getSessionUser } from "@/lib/auth";
+import { userHasCourt } from "@/lib/permissions";
 import { isSupabaseDataMode } from "@/lib/supabase/server";
 import {
   getApplicationByIdSb,
@@ -62,7 +63,7 @@ export async function GET(
         kase.parties.some((p) => p.userId === user.id));
     const isCourtStaff =
       (user.role === "registrar" || user.role === "judge") &&
-      kase.courtId === user.courtId;
+      userHasCourt(user, kase.courtId);
     if (!isParty && !isCourtStaff && user.role !== "admin") {
       return new Response("Forbidden", { status: 403 });
     }

@@ -69,7 +69,7 @@ export function AppShell({
   banner,
   children,
 }: {
-  user: { fullName: string; role: string };
+  user: { fullName: string; role: string; roleLabel?: string; courtName?: string };
   items: NavItem[];
   adminItems?: NavItem[];
   unread: number;
@@ -120,7 +120,7 @@ export function AppShell({
     .slice(0, 2)
     .map((part) => part[0])
     .join("");
-  const roleLabel = ROLE_LABELS[user.role] ?? user.role;
+  const roleLabel = user.roleLabel ?? ROLE_LABELS[user.role] ?? user.role;
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -200,6 +200,11 @@ export function AppShell({
                   <span className="block font-label text-[10px] uppercase tracking-[0.14em] text-white/55">
                     {roleLabel}
                   </span>
+                  {user.courtName && (
+                    <span className="mt-0.5 block max-w-44 truncate text-[11px] text-white/45">
+                      {user.courtName}
+                    </span>
+                  )}
                 </span>
                 <ChevronDown
                   className={cn(
@@ -223,6 +228,9 @@ export function AppShell({
                     <p className="mt-0.5 font-label text-[10px] uppercase tracking-[0.14em] text-muted">
                       {roleLabel}
                     </p>
+                    {user.courtName && (
+                      <p className="mt-1 truncate text-[12px] text-muted">{user.courtName}</p>
+                    )}
                   </div>
                   <Link
                     role="menuitem"

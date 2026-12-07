@@ -11,12 +11,23 @@ import { EmptyState } from "@/components/ui/empty";
 import { CorrectionBanner } from "./correction-banner";
 import { RegistrarReview } from "./registrar-review";
 import { ReferralPanel, type CourtOption } from "./referral-panel";
+import { AppealPanel, AssignmentPanel } from "./assignment-panels";
 import { DocPanel } from "./doc-panel";
 import { HearingPanel } from "./hearing-panel";
 import { NotePanel } from "./note-panel";
 import { CounselPanel } from "./counsel-panel";
 import { acknowledgeServiceVoidAction, servePartyVoidAction } from "@/app/actions/serve-actions";
-import { getCaseView, listCourts, getProfileById } from "@/lib/queries";
+import {
+  appealCandidatesFor,
+  appealsOfCase,
+  caseAppealedFrom,
+  getCaseView,
+  getProfileById,
+  listCourtJudges,
+  listCourts,
+} from "@/lib/queries";
+import { canAssignJudicialOfficer, canLinkAppeal } from "@/lib/permissions";
+import { COURT_LEVEL_META, courtRoleLabel } from "@/lib/court-levels";
 
 /* Service-of-process method options (mirrors serve-actions.ts). */
 const SERVICE_METHOD_OPTIONS = [
@@ -62,6 +73,22 @@ export default async function CaseWorkspacePage({
     region: c.region,
   }));
 
+  /* Court-level context: assignment, appeals and level identity. */
+  const levelMeta = court ? COURT_LEVEL_META[court.type] : undefined;
+  const assignedJudge = kase.assignedJudgeId ? getProfileById(kase.assignedJudgeId) : null;
+  const canAssign = isStaff && canAssignJudicialOfficer(user, kase);
+  const judges = canAssign
+    ? listCourtJudges(kase.courtId).map((j) => ({
+        id: j.id,
+        fullName: j.fullName,
+        title: courtRoleLabel("judge", court?.type),
+      }))
+    : [];
+  const canLink = isStaff && canLinkAppeal(user, kase);
+  const appealOptions = canLink ? appealCandidatesFor(user, kase) : [];
+  const appealedFrom = caseAppealedFrom(kase);
+  const appeals = appealsOfCase(kase);
+
   const TABS = [
     ["overview", "Overview"],
     ["documents", `Documents (${documents.length})`],
@@ -79,6 +106,8 @@ export default async function CaseWorkspacePage({
             {kase.reference}
           </p>
           <StatusBadge status={kase.status} />
+          {court && <Badge tone="ink">{court.type}</Badge>}
+          {kase.appealOfCaseId && <Badge tone="gold">Appeal</Badge>}
           <Badge tone="neutral">Civil claim — debt recovery</Badge>
         </div>
         <h1 className="mt-3 max-w-2xl font-display text-[28px] font-medium leading-tight tracking-tight text-ink">
@@ -87,11 +116,22 @@ export default async function CaseWorkspacePage({
         <dl className="mt-5 grid gap-x-10 gap-y-2 text-sm text-muted sm:grid-cols-2">
           <div className="flex gap-2">
             <dt className="font-medium text-ink">Court:</dt>
-            <dd>{court ? `${court.name} (${court.type})` : "—"}</dd>
+            <dd>
+              {court ? `${court.name} (${court.type})` : "—"}
+              {levelMeta ? ` · Level ${levelMeta.rank}` : ""}
+            </dd>
           </div>
           <div className="flex gap-2">
             <dt className="font-medium text-ink">Amount claimed:</dt>
             <dd className="font-medium">{fmtAmount(kase.amountClaimed)}</dd>
+          </div>
+          <div className="flex gap-2">
+            <dt className="font-medium text-ink">Presiding:</dt>
+            <dd>
+              {assignedJudge
+                ? `${assignedJudge.fullName}${court ? ` · ${courtRoleLabel("judge", court.type)}` : ""}`
+                : "—"}
+            </dd>
           </div>
           <div className="flex gap-2">
             <dt className="font-medium text-ink">Filed:</dt>
@@ -102,6 +142,36 @@ export default async function CaseWorkspacePage({
             <dd>{fmtDate(kase.updatedAt)}</dd>
           </div>
         </dl>
+
+        {/* Appeal relationships (cross-court, audited; files never move). */}
+        {(appealedFrom || appeals.length > 0) && (
+          <div className="mt-5 flex flex-col gap-2 rounded-md border border-gold/30 bg-gold/5 px-4 py-3">
+            {appealedFrom && (
+              <p className="text-[13.5px] text-ink">
+                Appeal against{" "}
+                <Link
+                  href={`/portal/cases/${appealedFrom.kase.id}`}
+                  className="font-medium underline decoration-gold underline-offset-4"
+                >
+                  {appealedFrom.kase.reference}
+                </Link>
+                {appealedFrom.court ? ` — ${appealedFrom.court.name}` : ""}
+              </p>
+            )}
+            {appeals.map(({ kase: appeal, court: appealCourt }) => (
+              <p key={appeal.id} className="text-[13.5px] text-ink">
+                Appealed in{" "}
+                <Link
+                  href={`/portal/cases/${appeal.id}`}
+                  className="font-medium underline decoration-gold underline-offset-4"
+                >
+                  {appeal.reference}
+                </Link>
+                {appealCourt ? ` — ${appealCourt.name}` : ""}
+              </p>
+            ))}
+          </div>
+        )}
       </header>
 
       {isStaff && reviewed === "1" && (
@@ -256,6 +326,21 @@ export default async function CaseWorkspacePage({
 
             <div className="flex flex-col gap-6">
               {isStaff && kase.status === "submitted" && <RegistrarReview ctx={ctx} />}
+              {canAssign && (
+                <AssignmentPanel ctx={ctx} judges={judges} assignedJudgeId={kase.assignedJudgeId} />
+              )}
+              {canLink && (
+                <AppealPanel
+                  ctx={ctx}
+                  appeals={appealOptions.map(({ kase: appeal, court: appealCourt }) => ({
+                    id: appeal.id,
+                    reference: appeal.reference,
+                    title: appeal.title,
+                    courtName: appealCourt?.name ?? appealCourt?.type ?? "higher court",
+                    courtLevel: appealCourt?.type ?? "",
+                  }))}
+                />
+              )}
               {isStaff && (kase.status === "submitted" || kase.status === "accepted") && (
                 <ReferralPanel ctx={ctx} courts={courts} currentCourtId={kase.courtId} />
               )}

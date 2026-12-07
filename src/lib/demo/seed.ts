@@ -100,6 +100,7 @@ export function buildSeed(): DemoDB {
     { id: "c-cape-di", name: "District Court, Cape Coast", type: "District Court", region: "Central", district: "Cape Coast Metropolitan", createdAt: iso(400) },
     { id: "c-tak-ci", name: "Circuit Court, Takoradi", type: "Circuit Court", region: "Western", district: "Sekondi-Takoradi Metropolitan", createdAt: iso(400) },
     { id: "c-hofa", name: "Court of Appeal, Accra", type: "Court of Appeal", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
+    { id: "c-kum-coa", name: "Court of Appeal, Kumasi", type: "Court of Appeal", region: "Ashanti", district: "Kumasi Metropolitan", createdAt: iso(400) },
   ];
 
   const profiles: DemoDB["profiles"] = [
@@ -118,6 +119,18 @@ export function buildSeed(): DemoDB {
     /* eJustice Ghana service staff (§2) — process client applications. */
     { id: "u-staff-1", email: "staff.amankwah@ejustice.demo", fullName: "Kofi Amankwah", role: "staff", status: "active", createdAt: iso(120), phone: "030 222 0101", passwordHash: hash(DEMO_PASSWORD) },
     { id: "u-staff-2", email: "staff.owusu@ejustice.demo", fullName: "Adjoa Owusu", role: "staff", status: "active", createdAt: iso(120), phone: "030 222 0102", passwordHash: hash(DEMO_PASSWORD) },
+
+    /* Court-specific officials — one registrar and one judicial officer per
+     * court level. Role stays the shared "registrar"/"judge"; the court's
+     * level supplies the title (Justice, Judge, Magistrate). */
+    { id: "u-reg-supreme", email: "registrar.supreme@ejustice.demo", fullName: "Nana Yaa Adjei", role: "registrar", courtId: "c-supreme", status: "active", createdAt: iso(250), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-justice-supreme", email: "justice.apea@ejustice.demo", fullName: "Justice Kofi Apea", role: "judge", courtId: "c-supreme", status: "active", createdAt: iso(250), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-reg-appeal", email: "registrar.appeal@ejustice.demo", fullName: "Kwesi Danso", role: "registrar", courtId: "c-hofa", status: "active", createdAt: iso(245), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-justice-appeal", email: "justice.asiedu@ejustice.demo", fullName: "Justice S. Asiedu", role: "judge", courtId: "c-hofa", status: "active", createdAt: iso(245), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-reg-circuit", email: "registrar.circuit@ejustice.demo", fullName: "Adwoa Serwaa", role: "registrar", courtId: "c-acc-ci", status: "active", createdAt: iso(235), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-judge-circuit", email: "judge.circuit@ejustice.demo", fullName: "His Honour K. Mensah", role: "judge", courtId: "c-acc-ci", status: "active", createdAt: iso(235), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-reg-district", email: "registrar.district@ejustice.demo", fullName: "Comfort Addo", role: "registrar", courtId: "c-acc-di", status: "active", createdAt: iso(225), passwordHash: hash(DEMO_PASSWORD) },
+    { id: "u-magistrate", email: "magistrate.amoah@ejustice.demo", fullName: "Her Worship E. Amoah", role: "judge", courtId: "c-acc-di", status: "active", createdAt: iso(225), passwordHash: hash(DEMO_PASSWORD) },
   ];
 
   const cases: CaseRecord[] = [
@@ -192,12 +205,120 @@ export function buildSeed(): DemoDB {
       createdAt: iso(5, 10),
       updatedAt: iso(5, 10),
     },
+
+    /* Court-level demonstration records: the same dispute travelling from
+     * the High Court to the Court of Appeal and on to the Supreme Court,
+     * plus Circuit and District Court matters. */
+    {
+      id: "cs-0003",
+      reference: "EJ-2026-000003",
+      caseType: "civil-debt-recovery",
+      courtId: "c-acc-hi",
+      title: "Mensah v. Addo Transport Ltd (demo)",
+      status: "accepted",
+      parties: [
+        { userId: "u-party-kwame", role: "claimant", fullName: "Kwame Asare", isRegistered: true, address: "12 Ring Road East, Osu, Accra", email: "party.kwame@ejustice.demo", phone: "024 000 0001", servedAt: iso(18), serviceMethod: "personal" },
+        { userId: "", role: "defendant", fullName: "Addo Transport Ltd (demo)", isRegistered: false, address: "Industrial Area, Accra", email: "" },
+      ],
+      filedById: "u-party-kwame",
+      amountClaimed: 120000,
+      description:
+        "DEMO DATA — Claim for loss and damage arising from a road traffic collision. The High Court entered judgment for the claimant; the defendant appealed and the appeal is now before the Court of Appeal.",
+      assignedJudgeId: "u-judge",
+      createdAt: iso(90, 10),
+      updatedAt: iso(30, 9),
+    },
+    {
+      id: "cs-0004",
+      reference: "EJ-2026-000004",
+      caseType: "civil-debt-recovery",
+      courtId: "c-hofa",
+      title: "Appeal — Mensah v. Addo Transport Ltd (demo)",
+      status: "accepted",
+      parties: [
+        { userId: "u-party-kwame", role: "claimant", fullName: "Kwame Asare", isRegistered: true, address: "12 Ring Road East, Osu, Accra", email: "party.kwame@ejustice.demo", phone: "024 000 0001" },
+        { userId: "", role: "defendant", fullName: "Addo Transport Ltd (demo)", isRegistered: false, address: "Industrial Area, Accra", email: "" },
+      ],
+      filedById: "u-party-kwame",
+      amountClaimed: 120000,
+      description:
+        "DEMO DATA — Appeal from the judgment of the High Court, Accra in EJ-2026-000003. Grounds of appeal and the record of proceedings are on file.",
+      assignedJudgeId: "u-justice-appeal",
+      appealOfCaseId: "cs-0003",
+      createdAt: iso(45, 9),
+      updatedAt: iso(20, 10),
+    },
+    {
+      id: "cs-0005",
+      reference: "EJ-2026-000005",
+      caseType: "civil-debt-recovery",
+      courtId: "c-supreme",
+      title: "Further appeal — Mensah v. Addo Transport Ltd (demo)",
+      status: "accepted",
+      parties: [
+        { userId: "u-party-kwame", role: "claimant", fullName: "Kwame Asare", isRegistered: true, address: "12 Ring Road East, Osu, Accra", email: "party.kwame@ejustice.demo", phone: "024 000 0001" },
+        { userId: "", role: "defendant", fullName: "Addo Transport Ltd (demo)", isRegistered: false, address: "Industrial Area, Accra", email: "" },
+      ],
+      filedById: "u-party-kwame",
+      amountClaimed: 120000,
+      description:
+        "DEMO DATA — Further appeal from the Court of Appeal in EJ-2026-000004. Leave to appeal was granted; the matter awaits listing before the Supreme Court.",
+      assignedJudgeId: "u-justice-supreme",
+      appealOfCaseId: "cs-0004",
+      createdAt: iso(18, 11),
+      updatedAt: iso(6, 9),
+    },
+    {
+      id: "cs-0006",
+      reference: "EJ-2026-000006",
+      caseType: "civil-debt-recovery",
+      courtId: "c-acc-ci",
+      title: "Boateng v. Ghana Cargo Co. (demo)",
+      status: "accepted",
+      parties: [
+        { userId: "u-party-efua", role: "claimant", fullName: "Efua Darko", isRegistered: true, address: "8 Harper Road, Adum, Kumasi", email: "party.efua@ejustice.demo", phone: "055 000 0002" },
+        { userId: "", role: "defendant", fullName: "Ghana Cargo Co. (demo)", isRegistered: false, address: "Tema Harbour Area", email: "" },
+      ],
+      filedById: "u-party-efua",
+      amountClaimed: 45000,
+      description:
+        "DEMO DATA — Circuit Court claim for unpaid cargo handling charges and interest. Directions have been given and the matter is listed for trial.",
+      assignedJudgeId: "u-judge-circuit",
+      createdAt: iso(35, 10),
+      updatedAt: iso(12, 9),
+    },
+    {
+      id: "cs-0007",
+      reference: "EJ-2026-000007",
+      caseType: "civil-debt-recovery",
+      courtId: "c-acc-di",
+      title: "Recovery of possession — Adum shop (demo)",
+      status: "accepted",
+      parties: [
+        { userId: "u-party-efua", role: "claimant", fullName: "Efua Darko", isRegistered: true, address: "8 Harper Road, Adum, Kumasi", email: "party.efua@ejustice.demo", phone: "055 000 0002" },
+        { userId: "", role: "defendant", fullName: "Yaw Osei (demo)", isRegistered: false, address: "8 Harper Road, Adum, Kumasi", email: "" },
+      ],
+      filedById: "u-party-efua",
+      amountClaimed: 7200,
+      description:
+        "DEMO DATA — Magistrate Court claim for recovery of possession of a commercial unit and six months of rent arrears.",
+      assignedJudgeId: "u-magistrate",
+      createdAt: iso(25, 9),
+      updatedAt: iso(8, 10),
+    },
   ];
 
   const caseEvents: CaseEvent[] = [
     { id: "e-1", caseId: "cs-0001", type: "filed", label: "Filing submitted", detail: "Civil claim — debt recovery submitted for registrar review.", actorId: "u-party-kwame", actorLabel: "Kwame Asare", at: iso(9, 10) },
     { id: "e-2", caseId: "cs-0002", type: "filed", label: "Filing submitted", detail: "Civil claim — debt recovery submitted for registrar review.", actorId: "u-party-efua", actorLabel: "Efua Darko", at: iso(20, 11) },
     { id: "e-3", caseId: "cs-0002", type: "accepted", label: "Case accepted", detail: "Filing accepted after registrar review.", actorId: "u-reg-kum", actorLabel: "Abena Ofori (Registrar)", at: iso(16, 9) },
+    { id: "e-4", caseId: "cs-0003", type: "accepted", label: "Case accepted", detail: "Filing accepted and listed before the High Court.", actorId: "u-reg-acc", actorLabel: "Yaw Boateng (Registrar)", at: iso(86, 11) },
+    { id: "e-5", caseId: "cs-0003", type: "assigned", label: "Judicial assignment", detail: "Assigned to Justice D. Tetteh.", actorId: "u-reg-acc", actorLabel: "Yaw Boateng (Registrar)", at: iso(85, 9) },
+    { id: "e-6", caseId: "cs-0004", type: "filed", label: "Appeal lodged", detail: "Appeal entered from the High Court judgment in EJ-2026-000003.", actorId: "u-party-kwame", actorLabel: "Kwame Asare", at: iso(45, 9) },
+    { id: "e-7", caseId: "cs-0004", type: "accepted", label: "Appeal accepted", detail: "The record was confirmed and the appeal listed.", actorId: "u-reg-appeal", actorLabel: "Kwesi Danso (Registrar)", at: iso(40, 10) },
+    { id: "e-8", caseId: "cs-0005", type: "appeal_linked", label: "Further appeal recorded", detail: "Leave granted; further appeal linked to EJ-2026-000004.", actorId: "u-reg-supreme", actorLabel: "Nana Yaa Adjei (Registrar)", at: iso(18, 11) },
+    { id: "e-9", caseId: "cs-0006", type: "accepted", label: "Case accepted", detail: "Circuit Court filing accepted.", actorId: "u-reg-circuit", actorLabel: "Adwoa Serwaa (Registrar)", at: iso(30, 10) },
+    { id: "e-10", caseId: "cs-0007", type: "accepted", label: "Case accepted", detail: "Magistrate Court filing accepted.", actorId: "u-reg-district", actorLabel: "Comfort Addo (Registrar)", at: iso(22, 9) },
   ];
 
   const hearings: Hearing[] = [
@@ -242,6 +363,63 @@ export function buildSeed(): DemoDB {
       isPublic: false,
       createdAt: iso(15),
       updatedAt: iso(15),
+    },
+    /* One sitting per court level, so every court dashboard and cause
+     * list has live data to display. */
+    {
+      id: "h-3",
+      caseId: "cs-0004",
+      courtId: "c-hofa",
+      startsAt: isoFuture(4, 10),
+      durationMinutes: 90,
+      type: "mention",
+      status: "scheduled",
+      location: "Court 1, Court of Appeal, Accra",
+      note: "Settlement of the record of appeal.",
+      isPublic: true,
+      createdAt: iso(12),
+      updatedAt: iso(12),
+    },
+    {
+      id: "h-4",
+      caseId: "cs-0005",
+      courtId: "c-supreme",
+      startsAt: isoFuture(21, 9),
+      durationMinutes: 120,
+      type: "directions",
+      status: "scheduled",
+      location: "Supreme Court, Accra",
+      note: "Directions for the further appeal.",
+      isPublic: true,
+      createdAt: iso(6),
+      updatedAt: iso(6),
+    },
+    {
+      id: "h-5",
+      caseId: "cs-0006",
+      courtId: "c-acc-ci",
+      startsAt: isoFuture(9, 9),
+      durationMinutes: 180,
+      type: "trial",
+      status: "scheduled",
+      location: "Court 2, Circuit Court, Accra",
+      isPublic: true,
+      createdAt: iso(12),
+      updatedAt: iso(12),
+    },
+    {
+      id: "h-6",
+      caseId: "cs-0007",
+      courtId: "c-acc-di",
+      startsAt: isoFuture(3, 9),
+      durationMinutes: 60,
+      type: "mention",
+      status: "scheduled",
+      location: "Court 1, District Court, Adjabeng",
+      note: "Mention — parties to attend with the tenancy agreement.",
+      isPublic: true,
+      createdAt: iso(8),
+      updatedAt: iso(8),
     },
   ];
 
@@ -702,6 +880,44 @@ export function buildSeed(): DemoDB {
       createdAt: iso(3, 10),
       updatedAt: iso(3, 10),
     },
+    {
+      id: "sh-4",
+      courtId: "c-hofa",
+      courtName: "Court of Appeal, Accra",
+      region: "Greater Accra",
+      location: "Court 1, Court of Appeal, Accra",
+      caseRef: "Suit No. CA/089/2026 (demo)",
+      caseTitle: "Mensah v. Addo Transport Ltd (demo)",
+      hearingType: "Settlement of record",
+      scheduledAt: isoFuture(4, 10),
+      status: "scheduled",
+      source: "Court of Appeal Registry, Accra",
+      note: "DEMO DATA — appeal record settlement.",
+      published: true,
+      addedById: "u-reg-appeal",
+      addedByName: "Kwesi Danso",
+      createdAt: iso(6, 9),
+      updatedAt: iso(6, 9),
+    },
+    {
+      id: "sh-5",
+      courtId: "c-acc-di",
+      courtName: "District Court, Adjabeng",
+      region: "Greater Accra",
+      location: "Court 1, District Court, Adjabeng",
+      caseRef: "Suit No. DC/441/2026 (demo)",
+      caseTitle: "Darko v. Osei (demo)",
+      hearingType: "Mention",
+      scheduledAt: isoFuture(3, 9),
+      status: "scheduled",
+      source: "District Court Registry, Adjabeng",
+      note: "DEMO DATA — Magistrate Court mention.",
+      published: true,
+      addedById: "u-reg-district",
+      addedByName: "Comfort Addo",
+      createdAt: iso(5, 9),
+      updatedAt: iso(5, 9),
+    },
   ];
 
   const assistanceRequests: AssistanceRequest[] = [
@@ -743,6 +959,10 @@ export function buildSeed(): DemoDB {
     notifications: [
       { id: "n-1", userId: "u-party-efua", title: "Hearing scheduled", body: "A directions hearing has been scheduled for your case EJ-2026-000002.", link: "/portal/cases/cs-0002", readAt: null, createdAt: iso(15) },
       { id: "n-2", userId: "u-party-efua", title: "Message from eJustice staff", body: "Kofi Amankwah replied about your application EGA-2026-000002.", link: "/portal/messages/cv-1", readAt: null, createdAt: iso(2, 15) },
+      { id: "n-3", userId: "u-reg-supreme", title: "Appeal listed", body: "EJ-2026-000005 (further appeal) is listed for directions.", link: "/portal/cases/cs-0005", readAt: null, createdAt: iso(6, 9) },
+      { id: "n-4", userId: "u-reg-appeal", title: "Record of appeal confirmed", body: "The record in EJ-2026-000004 is ready for settlement.", link: "/portal/cases/cs-0004", readAt: null, createdAt: iso(12, 10) },
+      { id: "n-5", userId: "u-reg-district", title: "Mention listed", body: "EJ-2026-000007 is listed for mention before the Magistrate Court.", link: "/portal/cases/cs-0007", readAt: null, createdAt: iso(8, 9) },
+      { id: "n-6", userId: "u-reg-circuit", title: "Trial listed", body: "EJ-2026-000006 is listed for trial at the Circuit Court, Accra.", link: "/portal/cases/cs-0006", readAt: null, createdAt: iso(12, 9) },
     ],
     auditEvents,
     lawyers,
@@ -763,7 +983,7 @@ export function buildSeed(): DemoDB {
     courtNotices: [],
     courtNoticeRecipients: [],
     hearingReminders: [],
-    counters: { cases: 2, hearings: 2, docs: 0, applications: 2, payments: 1, assistance: 1, courtNotices: 0 },
+    counters: { cases: 7, hearings: 6, docs: 0, applications: 2, payments: 1, assistance: 1, courtNotices: 0 },
   };
 }
 

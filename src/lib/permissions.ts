@@ -3,12 +3,43 @@
  * functions — hiding buttons in the UI is not security.
  */
 import type { CaseRecord, Profile, Role, StoredDocument } from "./types";
+import { courtsOf, isAffiliatedWith } from "./court-levels";
 
 export class PermissionError extends Error {
   constructor(message = "You do not have permission to perform this action.") {
     super(message);
     this.name = "PermissionError";
   }
+}
+
+/** Every court a user may act for (primary + additional affiliations). */
+export function userCourtIds(user: Profile | null): string[] {
+  return courtsOf(user);
+}
+
+/** True when the user is affiliated with the court. Admins are not
+ *  implicitly affiliated — use `canAccessCourt` for that question. */
+export function userHasCourt(user: Profile | null, courtId: string | undefined): boolean {
+  return isAffiliatedWith(user, courtId);
+}
+
+/** Court-level access: administrators act platform-wide, officials only
+ *  for the courts they are attached to. */
+export function canAccessCourt(user: Profile | null, courtId: string | undefined): boolean {
+  if (!user || user.status !== "active") return false;
+  if (user.role === "admin") return true;
+  if (user.role !== "registrar" && user.role !== "judge") return false;
+  return userHasCourt(user, courtId);
+}
+
+/** The registrar role, whatever the court level. */
+export function isRegistrar(user: Profile | null): boolean {
+  return !!user && user.status === "active" && user.role === "registrar";
+}
+
+/** The judicial role, whatever the court level (Judge, Justice, Magistrate). */
+export function isJudicialOfficer(user: Profile | null): boolean {
+  return !!user && user.status === "active" && user.role === "judge";
 }
 
 /** Users who can see the confidential workspace for a specific case. */
@@ -20,9 +51,9 @@ export function canViewCase(user: Profile | null, kase: CaseRecord): boolean {
     case "registrar":
     case "judge":
       // An official role does NOT grant access to every case —
-      // staff are scoped to their own court, and judges to their
+      // staff are scoped to the courts they serve, and judges to their
       // assignment unless they sit at the case's court.
-      return kase.courtId === user.courtId || kase.assignedJudgeId === user.id;
+      return userHasCourt(user, kase.courtId) || kase.assignedJudgeId === user.id;
     case "lawyer":
     case "party": {
       const isParty = kase.parties.some((p) => p.userId === user.id);
@@ -42,13 +73,13 @@ export function canViewCase(user: Profile | null, kase: CaseRecord): boolean {
   }
 }
 
-/** Registrars review filings for their own court; admins may review any. */
+/** Registrars review filings for their own court(s); admins may review any. */
 export function canReviewFilings(
   user: Profile | null,
   courtId: string,
 ): boolean {
   if (!user || user.status !== "active") return false;
-  if (user.role === "registrar") return user.courtId === courtId;
+  if (user.role === "registrar") return userHasCourt(user, courtId);
   return user.role === "admin";
 }
 
@@ -62,7 +93,7 @@ export function canManageHearings(user: Profile | null): boolean {
 export function canPublishCourtNotice(user: Profile | null, courtId: string): boolean {
   if (!user || user.status !== "active") return false;
   if (user.role === "admin") return true;
-  return user.role === "registrar" && user.courtId === courtId;
+  return user.role === "registrar" && userHasCourt(user, courtId);
 }
 
 /** Court directory records are editable only by authorised staff (admin). */
@@ -99,7 +130,44 @@ export function canReferCase(
     return false;
   }
   if (user.role === "admin") return true;
-  return user.role === "registrar" && user.courtId === kase.courtId;
+  return user.role === "registrar" && userHasCourt(user, kase.courtId);
+}
+
+/**
+ * Judicial assignment. The registrar of the case's court (or an
+ * administrator) assigns a judge/justice/magistrate to hear it. The
+ * assignee must be an active judicial officer of that court.
+ */
+export function canAssignJudicialOfficer(
+  user: Profile | null,
+  kase: CaseRecord,
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (kase.status === "rejected" || kase.status === "closed") return false;
+  if (user.role === "admin") return true;
+  return user.role === "registrar" && userHasCourt(user, kase.courtId);
+}
+
+/**
+ * Appeal linkage. Only the registry of the court that decided the matter
+ * (or an administrator) may record an appeal against it, and only while
+ * the file is live. The appeal itself is a separate case at the appellate
+ * court; the lower-court file is never moved or duplicated.
+ */
+export function canLinkAppeal(
+  user: Profile | null,
+  kase: CaseRecord,
+): boolean {
+  if (!user || user.status !== "active") return false;
+  if (kase.status !== "accepted" && kase.status !== "closed") return false;
+  if (kase.appealOfCaseId) return false; // this IS an appeal
+  if (user.role === "admin") return true;
+  return user.role === "registrar" && userHasCourt(user, kase.courtId);
+}
+
+/** Judicial officers see their own docket; the registrar sees the court's. */
+export function canViewCourtRecords(user: Profile | null, courtId: string): boolean {
+  return canAccessCourt(user, courtId);
 }
 
 /** Party (or their lawyer) may add documents; only before/while under
@@ -140,7 +208,7 @@ export function canDownloadDocument(
   if (!user || user.status !== "active") return false;
   if (user.role === "admin") return true;
   if (user.role === "registrar" || user.role === "judge") {
-    return courtIdOfKase === user.courtId;
+    return userHasCourt(user, courtIdOfKase);
   }
   return false;
 }

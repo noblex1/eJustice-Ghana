@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/auth";
 import {
   adminMetrics,
+  courtLevelSummary,
   listCasesByStatus,
   listAuditEvents,
   listUpcomingHearingsScoped,
@@ -16,10 +17,11 @@ export const metadata = { title: "Operational overview" };
 
 export default async function AdminOverviewPage() {
   await requireRole("admin");
-  const [metrics, audit, upcoming] = await Promise.all([
+  const [metrics, audit, upcoming, levels] = await Promise.all([
     adminMetrics(),
     listAuditEvents(),
     listUpcomingHearingsScoped(6),
+    courtLevelSummary(),
   ]);
 
   // Filings by status (report)
@@ -58,6 +60,30 @@ export default async function AdminOverviewPage() {
       </dl>
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.2fr]">
+        {/* Courts by level */}
+        <section>
+          <SectionHeading title="Courts by level" />
+          <ul className="flex flex-col divide-y divide-line rounded-lg border border-line bg-white">
+            {levels.map((row) => (
+              <li key={row.level} className="flex items-center justify-between gap-3 px-5 py-3">
+                <div className="min-w-0">
+                  <p className="text-[14px] font-medium text-ink">{row.meta.label}</p>
+                  <p className="text-[12px] text-muted">
+                    {row.courts} {row.courts === 1 ? "court" : "courts"} · {row.officials}{" "}
+                    {row.officials === 1 ? "official" : "officials"} · {row.meta.judicialTitle}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <span className="font-display text-lg text-ink">{row.cases}</span>
+                  {row.awaitingReview > 0 && (
+                    <span className="ml-1 text-[12px] text-muted">({row.awaitingReview} pending)</span>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* Accounts by role */}
         <section>
           <SectionHeading title="Accounts by role" />

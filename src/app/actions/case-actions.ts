@@ -13,8 +13,9 @@ import {
 } from "@/lib/validation";
 import { requireUser } from "@/lib/auth";
 import { withDB, uploadsDir } from "@/lib/demo/store";
-import { PermissionError, canAddCaseDocument, canReferCase, canReviewFilings, canSubmitCorrections, canViewCase } from "@/lib/permissions";
+import { PermissionError, canAddCaseDocument, canAssignJudicialOfficer, canLinkAppeal, canReferCase, canReviewFilings, canSubmitCorrections, canViewCase, userHasCourt } from "@/lib/permissions";
 import { writeAudit, notifyMany } from "@/lib/audit";
+import { courtRoleLabel, isHigherCourt } from "@/lib/court-levels";
 import { MVP_CASE_TYPE_LABEL } from "@/lib/constants";
 import { CASE_TYPE_MVP, CaseEvent, CaseEventType } from "@/lib/types";
 import { writeFileSync } from "fs";
@@ -100,7 +101,7 @@ export async function submitFilingAction(
     });
 
     const registrars = db.profiles.filter(
-      (p) => p.role === "registrar" && p.courtId === court.id,
+      (p) => p.role === "registrar" && userHasCourt(p, court.id),
     );
     const receipt = { id, reference, courtName: court.name };
     notifyMany(
@@ -176,7 +177,7 @@ export async function referCaseAction(payload: unknown): Promise<ActionState> {
     notifyMany(partyIds, "Case referral",
       `${kase.reference} has been referred to ${toCourt.name}.`,
       `/portal/cases/${kase.id}`);
-    const receiving = db.profiles.filter((p) => p.role === "registrar" && p.courtId === toCourt.id);
+    const receiving = db.profiles.filter((p) => p.role === "registrar" && userHasCourt(p, toCourt.id));
     notifyMany(receiving.map((r) => r.id), "Referred case received",
       `${kase.reference} was referred to your registry. Reason: ${note}`,
       `/portal/cases/${kase.id}`);
@@ -431,6 +432,199 @@ export async function addCaseDocumentStateAction(
   return addCaseDocumentAction(formData);
 }
 
+/* ------------------------------------------------------------------ */
+/* Judicial assignment                                                 */
+
+const assignSchema = z.object({
+  caseId: z.string().min(1),
+  judgeId: z.string().min(1),
+});
+
+/**
+ * The registrar of the case's court (or an administrator) assigns the
+ * judicial officer who will hear the matter. The assignee must be an
+ * active judicial officer attached to that court, so the docket always
+ * matches the court's own bench.
+ */
+export async function assignJudgeAction(payload: unknown): Promise<ActionState> {
+  const user = await requireUser();
+  const parsed = assignSchema.safeParse(payload);
+  if (!parsed.success) return { error: "Choose a judicial officer to assign." };
+  const { caseId, judgeId } = parsed.data;
+
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === caseId);
+    if (!kase || !canAssignJudicialOfficer(user, kase)) throw new PermissionError();
+    const judge = db.profiles.find((p) => p.id === judgeId);
+    if (!judge || judge.status !== "active" || judge.role !== "judge") {
+      return { error: "Choose an active judicial officer." };
+    }
+    if (!userHasCourt(judge, kase.courtId)) {
+      return { error: "That officer does not sit at this court." };
+    }
+
+    const court = db.courts.find((c) => c.id === kase.courtId);
+    const previous = kase.assignedJudgeId
+      ? db.profiles.find((p) => p.id === kase.assignedJudgeId)?.fullName
+      : undefined;
+    const now = new Date().toISOString();
+    kase.assignedJudgeId = judge.id;
+    kase.updatedAt = now;
+    addEvent(
+      db,
+      kase.id,
+      "assigned",
+      previous ? "Judicial assignment changed" : "Judicial assignment",
+      `${previous ? `${previous} → ` : ""}${judge.fullName} (${courtRoleLabel("judge", court?.type)}).`,
+      user.id,
+      staffLabel(user),
+    );
+    notifyMany(
+      [judge.id],
+      "Case assigned to you",
+      `${kase.reference} at ${court?.name ?? "your court"} has been assigned to your docket.`,
+      `/portal/cases/${kase.id}`,
+    );
+    const partyIds = kase.parties.filter((p) => p.isRegistered && p.userId).map((p) => p.userId);
+    notifyMany(
+      partyIds,
+      "Judicial officer assigned",
+      `${kase.reference} will be heard by ${judge.fullName}.`,
+      `/portal/cases/${kase.id}`,
+    );
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "case.assigned",
+      targetType: "case",
+      targetId: kase.id,
+      detail: `judge: ${judge.fullName}`,
+    });
+    revalidatePath(`/portal/cases/${kase.id}`);
+    revalidatePath("/portal/judge");
+    revalidatePath("/portal/court");
+    return { ok: true, message: `${judge.fullName} is now assigned to ${kase.reference}.` };
+  });
+}
+
+export async function assignJudgeStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return assignJudgeAction({
+    caseId: String(formData.get("caseId") ?? ""),
+    judgeId: String(formData.get("judgeId") ?? ""),
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Appeals across court levels                                         */
+
+const appealSchema = z.object({
+  caseId: z.string().min(1),
+  appealCaseId: z.string().min(1),
+});
+
+/**
+ * Links an appeal (already filed at an appellate court) to the case it
+ * appeals from. The lower-court file is never moved or duplicated — the
+ * relationship is recorded on the appeal with a full audit trail, and
+ * both registries are notified.
+ */
+export async function linkAppealAction(payload: unknown): Promise<ActionState> {
+  const user = await requireUser();
+  const parsed = appealSchema.safeParse(payload);
+  if (!parsed.success) return { error: "Choose the appeal to link." };
+  const { caseId, appealCaseId } = parsed.data;
+
+  return withDB((db) => {
+    const kase = db.cases.find((c) => c.id === caseId);
+    if (!kase || !canLinkAppeal(user, kase)) throw new PermissionError();
+    if (caseId === appealCaseId) return { error: "A case cannot be linked to itself." };
+
+    const appeal = db.cases.find((c) => c.id === appealCaseId);
+    if (!appeal) return { error: "Appeal case not found." };
+    if (appeal.appealOfCaseId) {
+      return { error: "That case is already linked as an appeal." };
+    }
+
+    const court = db.courts.find((c) => c.id === kase.courtId);
+    const appealCourt = db.courts.find((c) => c.id === appeal.courtId);
+    if (!court || !appealCourt) return { error: "Court records are missing." };
+    // Direction check: an appeal must go UP the hierarchy.
+    if (!isHigherCourt(appealCourt.type, court.type)) {
+      return {
+        error: `An appeal from the ${court.type} must be lodged at a higher court — not the ${appealCourt.type}.`,
+      };
+    }
+
+    const now = new Date().toISOString();
+    appeal.appealOfCaseId = kase.id;
+    appeal.updatedAt = now;
+    addEvent(
+      db,
+      kase.id,
+      "appeal_linked",
+      "Appeal recorded",
+      `${appeal.reference} at ${appealCourt.name} is an appeal against this decision.`,
+      user.id,
+      staffLabel(user),
+    );
+    addEvent(
+      db,
+      appeal.id,
+      "appeal_linked",
+      "Appeal linked to the case appealed",
+      `Appeal against ${kase.reference} (${court.name}).`,
+      user.id,
+      staffLabel(user),
+    );
+    const partyIds = [
+      ...new Set(
+        [...kase.parties, ...appeal.parties]
+          .filter((p) => p.isRegistered && p.userId)
+          .map((p) => p.userId),
+      ),
+    ];
+    notifyMany(
+      partyIds,
+      "Appeal recorded",
+      `${appeal.reference} has been recorded as an appeal against ${kase.reference}.`,
+      `/portal/cases/${appeal.id}`,
+    );
+    const registries = db.profiles.filter(
+      (p) => p.role === "registrar" && (userHasCourt(p, appeal.courtId) || userHasCourt(p, kase.courtId)),
+    );
+    notifyMany(
+      registries.map((r) => r.id),
+      "Appeal linked across courts",
+      `${appeal.reference} (${appealCourt.name}) is an appeal against ${kase.reference} (${court.name}).`,
+      `/portal/cases/${appeal.id}`,
+    );
+    writeAudit({
+      actorId: user.id,
+      actorLabel: staffLabel(user),
+      action: "case.appeal_linked",
+      targetType: "case",
+      targetId: appeal.id,
+      detail: `appeal of ${kase.id}`,
+    });
+    revalidatePath(`/portal/cases/${kase.id}`);
+    revalidatePath(`/portal/cases/${appeal.id}`);
+    return { ok: true, message: `${appeal.reference} is recorded as the appeal against ${kase.reference}.` };
+  });
+}
+
+export async function linkAppealStateAction(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  return linkAppealAction({
+    caseId: String(formData.get("caseId") ?? ""),
+    appealCaseId: String(formData.get("appealCaseId") ?? ""),
+  });
+}
+
 function flatten(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
   for (const issue of error.issues) {
@@ -477,7 +671,7 @@ export async function closeCaseAction(payload: { caseId: string }): Promise<Acti
     const allowed =
       user.role === "admin" ||
       (user.role === "judge" && kase.assignedJudgeId === user.id) ||
-      (user.role === "registrar" && kase.courtId === user.courtId);
+      (user.role === "registrar" && userHasCourt(user, kase.courtId));
     if (!allowed) throw new PermissionError();
     const now = new Date().toISOString();
     kase.status = "closed";

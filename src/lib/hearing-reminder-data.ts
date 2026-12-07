@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDB, withDB } from "./demo/store";
 import { isSupabaseDataMode, serviceSupabase } from "./supabase/server";
+import { userHasCourt } from "./permissions";
 import {
   accraDateInput,
   collectDueReminderUnits,
@@ -364,7 +365,7 @@ export async function listHearingReminders(
 ): Promise<HearingReminderDelivery[]> {
   if (!isSupabaseDataMode()) {
     return getDB()
-      .hearingReminders.filter((r) => user.role === "admin" || r.courtId === user.courtId)
+      .hearingReminders.filter((r) => user.role === "admin" || userHasCourt(user, r.courtId))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, limit);
   }

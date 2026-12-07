@@ -19,7 +19,7 @@ export function CourtForm({ court }: { court?: Court }) {
         <Input id={court ? `name-${court.id}` : "name"} name="name" defaultValue={court?.name} required />
       </Field>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Field label="Type" htmlFor={court ? `type-${court.id}` : "type"} required>
+        <Field label="Court level" htmlFor={court ? `type-${court.id}` : "type"} required>
           <Select id={court ? `type-${court.id}` : "type"} name="type" defaultValue={court?.type ?? "District Court"}>
             {COURT_TYPES.map((t) => (
               <option key={t} value={t}>{t}</option>

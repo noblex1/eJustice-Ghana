@@ -76,7 +76,7 @@ export function CounselPanel({
       <input
         name="identifier"
         placeholder="Invite counsel — Bar number or email"
-        className="h-9 w-72 rounded-md border border-line bg-white px-3 text-[13px] placeholder:text-muted/70"
+        className="h-9 w-full rounded-md border border-line bg-white px-3 text-[13px] placeholder:text-muted/70 sm:w-72"
       />
       <button
         type="submit"

@@ -1,9 +1,10 @@
 import { requireRole } from "@/lib/auth";
-import { listInvitations, listCourts } from "@/lib/queries";
+import { listInvitations, listCourtsByLevel } from "@/lib/queries";
 import { fmtDate } from "@/lib/format";
 import { PageHeader } from "@/components/ui/page-header";
 import { Badge, BadgeTone } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty";
+import { courtRoleLabel } from "@/lib/court-levels";
 import { InvitationForm, RevokeButton } from "./invitation-forms";
 
 export const metadata = { title: "Invitations" };
@@ -17,8 +18,9 @@ const INVITATION_TONES: Record<string, BadgeTone> = {
 export default async function AdminInvitationsPage() {
   await requireRole("admin");
   const invitations = await listInvitations();
-  const courts = await listCourts();
-  const courtName = (id?: string) => courts.find((c) => c.id === id)?.name ?? "";
+  const courts = listCourtsByLevel();
+  const courtById = new Map(courts.map((c) => [c.id, c]));
+  const courtName = (id?: string) => courtById.get(id ?? "")?.name ?? "";
 
   return (
     <>
@@ -32,7 +34,9 @@ export default async function AdminInvitationsPage() {
           New invitation
         </h2>
         <div className="mt-3">
-          <InvitationForm />
+          <InvitationForm
+            courts={courts.map((c) => ({ id: c.id, name: c.name, type: c.type }))}
+          />
         </div>
       </div>
 
@@ -48,8 +52,10 @@ export default async function AdminInvitationsPage() {
               <div>
                 <p className="text-[14.5px] font-medium text-ink">{inv.email}</p>
                 <p className="text-[13px] text-muted">
-                  {inv.role.charAt(0).toUpperCase() + inv.role.slice(1)}
-                  {courtName(inv.courtId) ? ` · ${courtName(inv.courtId)}` : ""} · invited {fmtDate(inv.invitedAt)}
+                  {courtName(inv.courtId)
+                    ? `${courtRoleLabel(inv.role, courtById.get(inv.courtId ?? "")?.type)} · ${courtName(inv.courtId)}`
+                    : inv.role.charAt(0).toUpperCase() + inv.role.slice(1)}{" "}
+                  · invited {fmtDate(inv.invitedAt)}
                 </p>
               </div>
               <div className="flex items-center gap-2">

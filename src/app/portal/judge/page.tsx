@@ -1,17 +1,26 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { listAssignedCases, listAssignedHearings } from "@/lib/queries";
+import { getCourt, listAssignedCases, listAssignedHearings } from "@/lib/queries";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { HEARING_TYPE_LABELS, STATUS_LABELS } from "@/lib/constants";
+import { COURT_LEVEL_META } from "@/lib/court-levels";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { EmptyState } from "@/components/ui/empty";
 import { PageHeader, SectionHeading } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 
-export const metadata = { title: "Judge dashboard" };
+export const metadata = { title: "Judicial docket" };
 
+/**
+ * Judicial workbench. The same route serves a Supreme Court Justice, a
+ * Court of Appeal Justice, a High Court Judge, a Circuit Court Judge and
+ * a District Court Magistrate — the court's level supplies the title and
+ * the roster context, while the docket stays personal to the officer.
+ */
 export default async function JudgeDashboardPage() {
   const user = await requireRole("judge", "admin");
+  const court = user.courtId ? getCourt(user.courtId) : undefined;
   const [assigned, hearings] = await Promise.all([
     listAssignedCases(user.id),
     listAssignedHearings(user.id),
@@ -19,13 +28,37 @@ export default async function JudgeDashboardPage() {
 
   const awaitingJudgment = assigned.filter((c) => c.status === "accepted");
   const closed = assigned.filter((c) => c.status === "closed");
+  const meta = court ? COURT_LEVEL_META[court.type] : undefined;
+  const title = meta ? `${meta.judicialTitle} dashboard` : "Judicial docket";
 
   return (
     <>
       <PageHeader
-        title="Judge dashboard"
-        intro="Cases assigned to your docket and your upcoming sittings."
+        title={title}
+        intro={
+          court
+            ? `Cases assigned to your docket and your upcoming sittings at ${court.name}.`
+            : "Cases assigned to your docket and your upcoming sittings."
+        }
+        actions={
+          court ? (
+            <Link
+              href="/portal/court"
+              className="inline-flex h-10 items-center rounded-md border border-line bg-white px-4 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink/40"
+            >
+              Court overview
+            </Link>
+          ) : undefined
+        }
       />
+
+      {court && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <Badge tone="ink">{court.type}</Badge>
+          <Badge tone="neutral">{court.name}</Badge>
+          <Badge tone="gold">{meta?.judicialTitle}</Badge>
+        </div>
+      )}
 
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[

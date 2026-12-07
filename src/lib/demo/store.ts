@@ -90,6 +90,37 @@ function migrate(db: DemoDB): DemoDB {
   for (const staff of fresh.profiles.filter((p) => p.role === "staff")) {
     if (!db.profiles.some((p) => p.id === staff.id)) db.profiles.push(staff);
   }
+
+  /* Court-level expansion: merge in the courts, officials, demonstration
+   * cases and sittings added for the five-level structure. Rows are
+   * matched by id, so existing (possibly edited) records are never
+   * overwritten and nothing is reset. */
+  const mergeById = <T extends { id: string }>(target: T[], additions: T[]) => {
+    for (const row of additions) {
+      if (!target.some((existing) => existing.id === row.id)) target.push(row);
+    }
+  };
+  mergeById(db.courts, fresh.courts);
+  mergeById(
+    db.profiles,
+    fresh.profiles.filter(
+      (p) =>
+        p.role === "registrar" ||
+        p.role === "judge" ||
+        p.role === "staff",
+    ),
+  );
+  mergeById(db.cases, fresh.cases);
+  mergeById(db.caseEvents, fresh.caseEvents);
+  mergeById(db.hearings, fresh.hearings);
+  mergeById(db.scheduledHearings, fresh.scheduledHearings);
+  mergeById(db.notifications, fresh.notifications);
+  if (db.counters.cases < fresh.counters.cases) {
+    db.counters.cases = fresh.counters.cases;
+  }
+  if (db.counters.hearings < fresh.counters.hearings) {
+    db.counters.hearings = fresh.counters.hearings;
+  }
   return db;
 }
 

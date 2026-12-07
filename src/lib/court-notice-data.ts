@@ -2,6 +2,7 @@ import "server-only";
 
 import { getDB, withDB } from "./demo/store";
 import { isSupabaseDataMode, serviceSupabase } from "./supabase/server";
+import { userHasCourt } from "./permissions";
 import { courtDayWindow, toCourtDateInput, type CourtNoticeSource } from "./court-notices";
 import type {
   CaseParty,
@@ -539,7 +540,7 @@ export async function withdrawCourtNotice(noticeId: string, userId: string): Pro
 export async function listRegistryCourtNotices(user: Profile): Promise<CourtNotice[]> {
   if (!isSupabaseDataMode()) {
     return getDB()
-      .courtNotices.filter((n) => user.role === "admin" || n.courtId === user.courtId)
+      .courtNotices.filter((n) => user.role === "admin" || userHasCourt(user, n.courtId))
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   }
   let query = serviceSupabase().from("court_notices").select("*");

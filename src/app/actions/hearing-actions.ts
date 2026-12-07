@@ -5,7 +5,7 @@ import { z } from "zod";
 import { hearingFormSchema } from "@/lib/validation";
 import { requireUser } from "@/lib/auth";
 import { withDB } from "@/lib/demo/store";
-import { PermissionError, canManageHearings, canViewCase } from "@/lib/permissions";
+import { PermissionError, canManageHearings, canViewCase, userHasCourt } from "@/lib/permissions";
 import { writeAudit, notifyMany } from "@/lib/audit";
 import { sendHearingNoticeEmail } from "@/lib/email";
 import { recipientsForCase, type SittingRecipient } from "@/lib/court-notices";
@@ -91,7 +91,7 @@ export async function scheduleHearingAction(formData: FormData): Promise<ActionS
   const result = withDB((db): HearingActionResult => {
     const kase = db.cases.find((c) => c.id === data.caseId);
     if (!kase) return { error: "Case not found." };
-    if (user.role === "registrar" && kase.courtId !== user.courtId) {
+    if (user.role === "registrar" && !userHasCourt(user, kase.courtId)) {
       throw new PermissionError();
     }
     if (kase.status !== "accepted") {

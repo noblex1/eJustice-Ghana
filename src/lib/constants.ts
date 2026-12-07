@@ -43,6 +43,19 @@ export const COURT_TYPES = [
   "Supreme Court",
 ] as const;
 
+/**
+ * Court levels in hierarchy order (highest first). `COURT_TYPES` stays in
+ * its original order because it feeds existing form enums; use this for
+ * presentation and appeal direction.
+ */
+export const COURT_LEVEL_ORDER = [
+  "Supreme Court",
+  "Court of Appeal",
+  "High Court",
+  "Circuit Court",
+  "District Court",
+] as const;
+
 export const STATUS_LABELS: Record<CaseStatus, string> = {
   submitted: "Awaiting registrar review",
   correction_requested: "Corrections requested",
@@ -69,6 +82,8 @@ export const EVENT_LABELS: Record<CaseEventType, string> = {
   document_added: "Document filed",
   hearing_scheduled: "Hearing scheduled",
   hearing_updated: "Hearing updated",
+  assigned: "Judicial assignment",
+  appeal_linked: "Appeal recorded",
   note: "Note added",
   closed: "Case closed",
 };
@@ -100,8 +115,16 @@ export const DEMO_PASSWORD = "demo1234";
  */
 export const DEMO_ACCOUNTS: { email: string; label: string }[] = [
   { email: "admin@ejustice.demo", label: "Administrator" },
-  { email: "registrar.accra@ejustice.demo", label: "Registrar · High Court, Accra" },
-  { email: "judge.tetteh@ejustice.demo", label: "Judge · High Court, Accra" },
+  { email: "registrar.accra@ejustice.demo", label: "High Court Registrar · Accra" },
+  { email: "judge.tetteh@ejustice.demo", label: "High Court Judge · Accra" },
+  { email: "registrar.supreme@ejustice.demo", label: "Supreme Court Registrar" },
+  { email: "justice.apea@ejustice.demo", label: "Supreme Court Justice" },
+  { email: "registrar.appeal@ejustice.demo", label: "Court of Appeal Registrar · Accra" },
+  { email: "justice.asiedu@ejustice.demo", label: "Court of Appeal Justice · Accra" },
+  { email: "registrar.circuit@ejustice.demo", label: "Circuit Court Registrar · Accra" },
+  { email: "judge.circuit@ejustice.demo", label: "Circuit Court Judge · Accra" },
+  { email: "registrar.district@ejustice.demo", label: "District Court Registrar · Adjabeng" },
+  { email: "magistrate.amoah@ejustice.demo", label: "District Court Magistrate · Adjabeng" },
   { email: "counsel.abafo@ejustice.demo", label: "Legal practitioner" },
   { email: "party.efua@ejustice.demo", label: "Case party" },
   { email: "staff.amankwah@ejustice.demo", label: "eJustice staff" },

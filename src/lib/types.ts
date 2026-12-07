@@ -99,6 +99,14 @@ export interface CaseRecord {
   description: string;
   correctionsNote?: string;
   assignedJudgeId?: string;
+  /** Registrar currently carrying the file (court-level workflow). */
+  assignedRegistrarId?: string;
+  /**
+   * Appeal relationship. Set on the appeal record to point at the case
+   * being appealed; the lower court keeps its own file untouched. Cases
+   * are never moved between courts without the referral workflow.
+   */
+  appealOfCaseId?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -114,6 +122,8 @@ export type CaseEventType =
   | "document_added"
   | "hearing_scheduled"
   | "hearing_updated"
+  | "assigned"
+  | "appeal_linked"
   | "note"
   | "closed";
 
@@ -251,6 +261,12 @@ export interface Profile {
   role: Role;
   /** Official staff (judge/registrar) are attached to one court. */
   courtId?: string;
+  /**
+   * Additional court affiliations for officials who serve more than one
+   * registry. `courtId` remains the primary court; permission checks use
+   * the union of both.
+   */
+  courtIds?: string[];
   phone?: string;
   status: "active" | "suspended";
   createdAt: string;

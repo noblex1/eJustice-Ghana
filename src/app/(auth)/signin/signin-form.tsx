@@ -77,7 +77,7 @@ export function SignInForm({ demoMode = false }: { demoMode?: boolean }) {
           <p className="mt-1 text-[12.5px] leading-relaxed text-white/75">
             Password for every account: <code className="rounded bg-white/15 px-1.5 py-0.5 text-white">{DEMO_PASSWORD}</code>
           </p>
-          <div className="mt-3 grid gap-1.5">
+          <div className="mt-3 grid gap-1.5 sm:grid-cols-2">
             {DEMO_ACCOUNTS.map((account) => (
               <button
                 key={account.email}

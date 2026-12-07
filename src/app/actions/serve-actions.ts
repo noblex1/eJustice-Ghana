@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { withDB } from "@/lib/demo/store";
-import { PermissionError, canManageHearings, canViewCase } from "@/lib/permissions";
+import { PermissionError, canManageHearings, canViewCase, userHasCourt } from "@/lib/permissions";
 import { writeAudit, notify } from "@/lib/audit";
 import type { ActionState } from "@/lib/action-state";
 import type { CaseParty } from "@/lib/types";
@@ -51,7 +51,7 @@ export async function servePartyAction(formData: FormData): Promise<ActionState>
   return withDB((db) => {
     const kase = db.cases.find((c) => c.id === data.caseId);
     if (!kase) return { error: "Case not found." };
-    if (user.role === "registrar" && kase.courtId !== user.courtId) {
+    if (user.role === "registrar" && !userHasCourt(user, kase.courtId)) {
       throw new PermissionError();
     }
     const party = kase.parties[data.partyIndex] as CaseParty | undefined;

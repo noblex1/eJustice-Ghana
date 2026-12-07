@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireRole } from "@/lib/auth";
-import { listRegistrarQueue, listCasesForUser } from "@/lib/queries";
+import { getCourt, listRegistrarQueue, listCasesForUser } from "@/lib/queries";
 import { fmtDate, fmtAmount } from "@/lib/format";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +12,7 @@ export const metadata = { title: "Filing queue" };
 export default async function RegistrarQueuePage() {
   const user = await requireRole("registrar", "admin");
   const queue = await listRegistrarQueue(user);
+  const court = user.courtId ? getCourt(user.courtId) : undefined;
 
   const backlog = queue.filter((c) => c.status === "submitted");
   const corrections = queue.filter((c) => c.status === "correction_requested");
@@ -27,9 +28,26 @@ export default async function RegistrarQueuePage() {
   return (
     <>
       <PageHeader
-        title="Filing queue"
+        title={court ? `${court.name} — filing queue` : "Filing queue"}
         intro="Filings awaiting review, grouped by stage. Accept, reject with reasons, or request corrections from the party."
+        actions={
+          court ? (
+            <Link
+              href="/portal/court"
+              className="inline-flex h-10 items-center rounded-md border border-line bg-white px-4 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-ink hover:border-ink/40"
+            >
+              Court overview
+            </Link>
+          ) : undefined
+        }
       />
+
+      {court && (
+        <div className="-mt-2 mb-6 flex flex-wrap items-center gap-2">
+          <Badge tone="ink">{court.type}</Badge>
+          <Badge tone="neutral">{court.district}, {court.region} Region</Badge>
+        </div>
+      )}
 
       {queue.length === 0 && (
         <EmptyState

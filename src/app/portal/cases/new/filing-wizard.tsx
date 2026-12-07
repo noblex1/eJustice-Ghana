@@ -25,6 +25,15 @@ interface CourtOption {
   region: string;
 }
 
+/** Level order, highest first, for grouped court pickers. */
+const LEVEL_ORDER = [
+  "Supreme Court",
+  "Court of Appeal",
+  "High Court",
+  "Circuit Court",
+  "District Court",
+];
+
 interface Props {
   courts: CourtOption[];
   userDefault: { fullName: string; email: string; phone: string };
@@ -154,11 +163,27 @@ export function FilingWizard({ courts, userDefault }: Props) {
             <Field label="Court" htmlFor="cl-court" required error={errors.courtId} className="sm:col-span-2">
               <Select id="cl-court" value={claim.courtId} onChange={(e) => setClaim({ ...claim, courtId: e.target.value })}>
                 <option value="">Choose a court…</option>
-                {courts.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name} — {c.type}, {c.region}
-                  </option>
-                ))}
+                {LEVEL_ORDER.map((level) => {
+                  const group = courts.filter((c) => c.type === level);
+                  if (group.length === 0) return null;
+                  return (
+                    <optgroup key={level} label={level}>
+                      {group.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name} — {c.region}
+                        </option>
+                      ))}
+                    </optgroup>
+                  );
+                })}
+                {/* Any level added later still appears instead of vanishing. */}
+                {courts
+                  .filter((c) => !LEVEL_ORDER.includes(c.type))
+                  .map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name} — {c.type}, {c.region}
+                    </option>
+                  ))}
               </Select>
             </Field>
             <Field label="Claim title" htmlFor="cl-title" required error={errors.title} hint="A short summary, e.g. “Payment of outstanding invoice”." className="sm:col-span-2">

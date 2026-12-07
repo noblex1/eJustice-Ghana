@@ -67,7 +67,8 @@ export async function getSessionUser(): Promise<Profile | null> {
 }
 
 /** Supabase Auth session: verify the JWT from the ssr cookies, then
- *  load the profile row through RLS (users read their own profile). */
+ *  load the profile row through RLS (users read their own profile),
+ *  plus every court affiliation (migration 0014 court_membersships). */
 async function getSupabaseSessionUser(): Promise<Profile | null> {
   const supabase = await authSupabase();
   const { data, error } = await supabase.auth.getUser();
@@ -82,7 +83,16 @@ async function getSupabaseSessionUser(): Promise<Profile | null> {
     return null;
   }
   if (!row) return null;
-  return profileFromRow(row as ProfileRow);
+  // Affiliations: primary + additional courts. Absent table (pre-0014
+  // projects) simply leaves the primary court in force.
+  const { data: memberships } = await supabase
+    .from("court_membersships")
+    .select("court_id")
+    .eq("profile_id", data.user.id);
+  const courtIds = (memberships ?? [])
+    .map((m) => (m as { court_id: string | null }).court_id ?? undefined)
+    .filter((id): id is string => Boolean(id));
+  return profileFromRow(row as ProfileRow, courtIds);
 }
 
 export async function requireUser(): Promise<Profile> {

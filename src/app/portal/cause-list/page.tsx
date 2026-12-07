@@ -1,8 +1,9 @@
 import { requireRole } from "@/lib/auth";
 import { getDB } from "@/lib/demo/store";
-import { listCourts } from "@/lib/queries";
+import { getCourt, listCourtsForUser } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
 import { HEARING_TYPE_LABELS } from "@/lib/constants";
+import { COURT_LEVEL_META } from "@/lib/court-levels";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardBody } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty";
@@ -13,7 +14,8 @@ export const metadata = { title: "Cause list" };
  * Print-ready daily cause list for a court. The physical ritual of a
  * Ghanaian courtroom — now generated from live scheduling data instead
  * of a secretary's clipboard. Registry staff choose the court/date;
- * judges default to their own sitting.
+ * judges default to their own sitting. Officials attached to more than
+ * one court pick between theirs; administrators may inspect any court.
  */
 export default async function CauseListPage({
   searchParams,
@@ -24,7 +26,7 @@ export default async function CauseListPage({
   const params = await searchParams;
   const db = getDB();
 
-  const courts = await listCourts();
+  const courts = listCourtsForUser(user);
   const defaultCourtId =
     user.role === "registrar" || user.role === "judge"
       ? (user.courtId ?? courts[0]?.id)
@@ -34,7 +36,7 @@ export default async function CauseListPage({
   const dayStart = `${date}T00:00:00.000Z`;
   const dayEnd = `${date}T23:59:59.999Z`;
 
-  const court = db.courts.find((c) => c.id === courtId);
+  const court = getCourt(courtId);
   const rows = db.hearings
     .filter((h) => {
       if (h.courtId !== courtId) return false;
@@ -61,7 +63,7 @@ export default async function CauseListPage({
             <select
               name="courtId"
               defaultValue={courtId}
-              disabled={user.role === "registrar" || user.role === "judge"}
+              disabled={courts.length <= 1}
               className="h-10 w-56 rounded-md border border-line bg-white px-2.5 text-[14px] disabled:opacity-60"
             >
               {courts.map((c) => (
@@ -104,6 +106,7 @@ export default async function CauseListPage({
                 {court?.name ?? "Court"} — Cause List
               </h2>
               <p className="mt-1 text-[14px] text-ink/70">
+                {court ? `${COURT_LEVEL_META[court.type].label} · ${court.district} · ` : ""}
                 {new Date(`${date}T09:00:00`).toLocaleDateString("en-GB", {
                   weekday: "long",
                   day: "numeric",

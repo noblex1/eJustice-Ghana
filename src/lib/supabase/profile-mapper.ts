@@ -18,13 +18,18 @@ export interface ProfileRow {
   must_change_password: boolean;
 }
 
-export function profileFromRow(row: ProfileRow): Profile {
+export function profileFromRow(row: ProfileRow, courtIds?: string[]): Profile {
+  const affiliations = courtIds?.filter(Boolean) ?? [];
+  const primary = row.court_id ?? affiliations[0];
   return {
     id: row.id,
     email: row.email,
     fullName: row.full_name,
     role: row.role,
-    courtId: row.court_id ?? undefined,
+    courtId: primary,
+    // All affiliations (primary first). Permission checks use the union,
+    // so officials serving several registries see each of them.
+    courtIds: affiliations.length > 0 ? [primary, ...affiliations.filter((id) => id !== primary)] : undefined,
     phone: row.phone ?? undefined,
     status: row.status,
     createdAt: row.created_at,

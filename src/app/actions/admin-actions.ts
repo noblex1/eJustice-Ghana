@@ -170,9 +170,30 @@ export async function updateAccountAction(formData: FormData): Promise<ActionSta
   return withDB((db) => {
     const target = db.profiles.find((p) => p.id === userId);
     if (!target) return { error: "Account not found." };
-    const before = `${target.role}/${target.status}`;
+
+    /* Court affiliations: the primary court plus any additional courts
+     * selected in the form. Additional courts are validated against the
+     * directory and de-duplicated; officials keep at least the primary. */
+    const additional = formData
+      .getAll("courtIds")
+      .map((value) => String(value))
+      .filter((value) => value && db.courts.some((c) => c.id === value));
+    const affiliations = [courtId, ...additional].filter(
+      (value, index, all): value is string =>
+        Boolean(value) && all.indexOf(value) === index,
+    );
+    const isOfficial = role === "judge" || role === "registrar";
+    if (!isOfficial && affiliations.length > 0) {
+      // Non-official accounts never carry court scoping.
+      affiliations.length = 0;
+    }
+
+    const before = `${target.role}/${target.status}${
+      target.courtId ? `@${target.courtId}` : ""
+    }`;
     target.role = role as typeof target.role;
-    target.courtId = courtId;
+    target.courtId = affiliations[0];
+    target.courtIds = affiliations.length > 0 ? affiliations : undefined;
     target.status = status as typeof target.status;
     writeAudit({
       actorId: user.id,
@@ -180,7 +201,9 @@ export async function updateAccountAction(formData: FormData): Promise<ActionSta
       action: "account.updated",
       targetType: "profile",
       targetId: target.email,
-      detail: `${before} -> ${role}/${status}`,
+      detail: `${before} -> ${role}/${status}${
+        affiliations.length > 0 ? `@${affiliations.join(",")}` : ""
+      }`,
     });
     notify(
       target.id,

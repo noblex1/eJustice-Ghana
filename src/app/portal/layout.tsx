@@ -1,11 +1,12 @@
 import { requireUser } from "@/lib/auth";
-import { unreadNotificationCount, adminMetrics } from "@/lib/queries";
+import { unreadNotificationCount, adminMetrics, getCourt } from "@/lib/queries";
 import {
   applicationMetrics,
   unreadMessageCount,
 } from "@/lib/queries/services";
 import { AppShell, type NavItem } from "@/components/portal/app-shell";
 import { SignOutButton } from "@/components/portal/sign-out-button";
+import { profileRoleLabel } from "@/lib/court-levels";
 
 export default async function PortalLayout({
   children,
@@ -21,6 +22,8 @@ export default async function PortalLayout({
   const metrics = await adminMetrics();
   const apps = await applicationMetrics();
   const messagesUnread = await unreadMessageCount(user.id);
+  const court = user.courtId ? getCourt(user.courtId) : undefined;
+  const isOfficial = user.role === "registrar" || user.role === "judge";
   const items: NavItem[] = [{ href: "/portal", label: "Dashboard" }];
 
   if (user.role === "party" || user.role === "lawyer") {
@@ -59,8 +62,13 @@ export default async function PortalLayout({
     );
   }
 
+  /* Court-specific workbenches. The route is shared; the court the
+   * official is attached to decides what it shows. */
+  if (isOfficial) {
+    items.push({ href: "/portal/court", label: "My court" });
+  }
   if (user.role === "judge") {
-    items.push({ href: "/portal/judge", label: "Judge dashboard" });
+    items.push({ href: "/portal/judge", label: "Judicial docket" });
   }
   if (user.role === "registrar" || user.role === "admin") {
     items.push(
@@ -69,6 +77,9 @@ export default async function PortalLayout({
       { href: "/portal/registrar/notices", label: "Court notices" },
       { href: "/portal/registrar/reminders", label: "Hearing reminders" },
     );
+  }
+  if (user.role === "admin") {
+    items.push({ href: "/portal/court", label: "Court overview" });
   }
   items.push(
     { href: "/portal/virtual-services", label: "Virtual Services" },
@@ -90,7 +101,7 @@ export default async function PortalLayout({
           { href: "/portal/admin/users", label: "Users & roles" },
           { href: "/portal/admin/invitations", label: "Invitations" },
           { href: "/portal/admin/directory", label: "Directory verification", badge: metrics.pendingLawyerListings || undefined },
-          { href: "/portal/admin/courts", label: "Court directory" },
+          { href: "/portal/admin/courts", label: "Courts & levels" },
           { href: "/portal/admin/content", label: "Public content" },
           { href: "/portal/admin/judgments", label: "Judgments registry" },
           { href: "/portal/admin/audit", label: "Audit log" },
@@ -99,7 +110,12 @@ export default async function PortalLayout({
 
   return (
     <AppShell
-      user={{ fullName: user.fullName, role: user.role }}
+      user={{
+        fullName: user.fullName,
+        role: user.role,
+        roleLabel: profileRoleLabel(user, court),
+        courtName: court?.name,
+      }}
       items={items}
       adminItems={adminItems}
       unread={unread}

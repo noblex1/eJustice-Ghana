@@ -7,8 +7,9 @@ import "server-only";
 import { cache } from "react";
 import { getDB } from "./demo/store";
 import type { DemoDB } from "./demo/seed";
-import type { DraftRecord, Judgment, LawyerListing, Notification, PracticeArea, Profile, PublicResource, CaseRecord, Court } from "./types";
-import { canViewCase } from "./permissions";
+import type { DraftRecord, Judgment, LawyerListing, Notification, PracticeArea, Profile, PublicResource, CaseRecord, Court, CourtType, Hearing } from "./types";
+import { canViewCase, userHasCourt } from "./permissions";
+import { COURT_LEVEL_META, appealTargetsFor, courtsOf, sortCourtsByLevel } from "./court-levels";
 import { isSupabaseDataMode, serviceSupabase } from "./supabase/server";
 
 export interface CourtFilters {
@@ -161,7 +162,7 @@ export const listCasesForUser = cache((user: Profile): CaseRecord[] => {
     // Cases the lawyer is engaged on as confirmed (or invited) counsel.
     if (user.role === "lawyer" && k.parties.some((p) => p.repLawyerId === user.id)) return true;
     if (user.role === "registrar" || user.role === "judge")
-      return k.courtId === user.courtId;
+      return userHasCourt(user, k.courtId);
     if (user.role === "admin") return true;
     return false;
   });
@@ -251,7 +252,7 @@ export const listRegistrarQueue = cache((user: Profile): CaseRecord[] => {
     if (k.status !== "submitted" && k.status !== "correction_requested")
       return false;
     if (user.role === "admin") return true;
-    return k.courtId === user.courtId;
+    return userHasCourt(user, k.courtId);
   });
   return queue.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 });
@@ -284,7 +285,7 @@ export const listUpcomingHearingsForUser = cache((user: Profile) => {
       if (!kase) return false;
       if (kase.parties.some((p) => p.userId === user.id) || kase.filedById === user.id)
         return true;
-      if ((user.role === "registrar" || user.role === "judge") && kase.courtId === user.courtId)
+      if ((user.role === "registrar" || user.role === "judge") && userHasCourt(user, kase.courtId))
         return true;
       return user.role === "admin";
     })
@@ -394,6 +395,222 @@ export const publicMetrics = cache(() => {
     regions: new Set(db.courts.map((c) => c.region)).size,
     resources: db.resources.filter((r) => r.approved).length,
   };
+});
+
+/* ------------------------------------------------------------------ */
+/* Court-level views                                                  */
+
+/** All courts, ordered by level (highest first) then name. */
+export const listCourtsByLevel = cache((): Court[] => sortCourtsByLevel(getDB().courts));
+
+/** Courts that a user is allowed to see in a court picker. */
+export const listCourtsForUser = cache((user: Profile): Court[] => {
+  const db = getDB();
+  if (user.role === "admin" || user.role === "staff") return sortCourtsByLevel(db.courts);
+  if (user.role === "registrar" || user.role === "judge") {
+    return sortCourtsByLevel(db.courts.filter((c) => userHasCourt(user, c.id)));
+  }
+  return sortCourtsByLevel(db.courts);
+});
+
+/** Level of the case's court. */
+export const caseCourtLevel = cache((kase: CaseRecord): CourtType | undefined =>
+  getDB().courts.find((c) => c.id === kase.courtId)?.type,
+);
+
+export interface CourtMetrics {
+  cases: number;
+  awaitingReview: number;
+  open: number;
+  closed: number;
+  upcomingSittings: number;
+  registrars: number;
+  judicialOfficers: number;
+  unassignedJudicial: number;
+}
+
+/** Operational statistics for a single court. */
+export const courtMetrics = cache((courtId: string): CourtMetrics => {
+  const db = getDB();
+  const now = new Date().toISOString();
+  const cases = db.cases.filter((c) => c.courtId === courtId);
+  const officials = db.profiles.filter(
+    (p) => p.status === "active" && userHasCourt(p, courtId),
+  );
+  return {
+    cases: cases.length,
+    awaitingReview: cases.filter(
+      (c) => c.status === "submitted" || c.status === "correction_requested",
+    ).length,
+    open: cases.filter((c) => c.status === "accepted").length,
+    closed: cases.filter((c) => c.status === "closed").length,
+    upcomingSittings: db.hearings.filter(
+      (h) => h.courtId === courtId && h.startsAt >= now && h.status === "scheduled",
+    ).length,
+    registrars: officials.filter((p) => p.role === "registrar").length,
+    judicialOfficers: officials.filter((p) => p.role === "judge").length,
+    unassignedJudicial: cases.filter(
+      (c) => c.status === "accepted" && !c.assignedJudgeId,
+    ).length,
+  };
+});
+
+/** Court staff roster grouped by role. */
+export const listCourtOfficers = cache((courtId: string): Profile[] => {
+  const db = getDB();
+  return db.profiles
+    .filter(
+      (p) =>
+        p.status === "active" &&
+        (p.role === "registrar" || p.role === "judge") &&
+        userHasCourt(p, courtId),
+    )
+    .map(({ passwordHash: _ph, ...p }) => {
+      void _ph;
+      return p as Profile;
+    })
+    .sort((a, b) => a.role.localeCompare(b.role) || a.fullName.localeCompare(b.fullName));
+});
+
+/** Judicial officers available for assignment at a court. */
+export const listCourtJudges = cache((courtId: string): Profile[] => {
+  const db = getDB();
+  return db.profiles
+    .filter(
+      (p) =>
+        p.status === "active" &&
+        p.role === "judge" &&
+        userHasCourt(p, courtId),
+    )
+    .map(({ passwordHash: _ph, ...p }) => {
+      void _ph;
+      return p as Profile;
+    })
+    .sort((a, b) => a.fullName.localeCompare(b.fullName));
+});
+
+/** Cases at a court, newest first. */
+export const listCourtCases = cache((courtId: string): CaseRecord[] =>
+  getDB()
+    .cases.filter((c) => c.courtId === courtId)
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+);
+
+/** Upcoming sittings for a court. */
+export const listCourtUpcomingSittings = cache(
+  (courtId: string, limit = 8): Array<{ hearing: Hearing; kase?: CaseRecord }> => {
+    const db = getDB();
+    const now = new Date().toISOString();
+    return db.hearings
+      .filter(
+        (h) =>
+          h.courtId === courtId &&
+          h.startsAt >= now &&
+          (h.status === "scheduled" || h.status === "rescheduled"),
+      )
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+      .slice(0, limit)
+      .map((hearing) => ({
+        hearing,
+        kase: db.cases.find((c) => c.id === hearing.caseId),
+      }));
+  },
+);
+
+/* ------------------------------------------------------------------ */
+/* Appeals across court levels                                         */
+
+export interface AppealLinkView {
+  kase: CaseRecord;
+  court?: Court;
+}
+
+/** The case this record is an appeal against, when it is one. */
+export const caseAppealedFrom = cache((kase: CaseRecord): AppealLinkView | undefined => {
+  if (!kase.appealOfCaseId) return undefined;
+  const db = getDB();
+  const source = db.cases.find((c) => c.id === kase.appealOfCaseId);
+  if (!source) return undefined;
+  return {
+    kase: source,
+    court: db.courts.find((c) => c.id === source.courtId),
+  };
+});
+
+/** Cases recorded as appeals against this decision. */
+export const appealsOfCase = cache((kase: CaseRecord): AppealLinkView[] => {
+  const db = getDB();
+  return db.cases
+    .filter((c) => c.appealOfCaseId === kase.id)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    .map((appeal) => ({
+      kase: appeal,
+      court: db.courts.find((c) => c.id === appeal.courtId),
+    }));
+});
+
+/**
+ * Cases that may be linked as the appeal against this decision: already
+ * lodged at a higher court, not themselves appeals, and not linked to
+ * another file.
+ *
+ * This is a deliberate cross-registry workflow exception: appeal linkage
+ * needs the deciding registry to see which appellate filings exist, the
+ * same reference-level information a published cause list carries. Only
+ * registrars (of the case's court, per canLinkAppeal) and admins reach
+ * this list, and only reference-level fields (reference, title, court)
+ * are exposed — never parties or documents.
+ */
+export const appealCandidatesFor = cache(
+  (user: Profile, kase: CaseRecord): AppealLinkView[] => {
+    const db = getDB();
+    const court = db.courts.find((c) => c.id === kase.courtId);
+    const targets = new Set(appealTargetsFor(court?.type));
+    if (targets.size === 0) return [];
+    const registrar =
+      user.role === "admin" ||
+      (user.role === "registrar" && userHasCourt(user, kase.courtId));
+    if (!registrar) return [];
+    return db.cases
+      .filter((c) => {
+        if (c.id === kase.id) return false;
+        if (c.appealOfCaseId) return false;
+        const targetCourt = db.courts.find((x) => x.id === c.courtId);
+        if (!targetCourt || !targets.has(targetCourt.type)) return false;
+        return true;
+      })
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .slice(0, 50)
+      .map((appeal) => ({
+        kase: appeal,
+        court: db.courts.find((c) => c.id === appeal.courtId),
+      }));
+  },
+);
+
+/** Court-level roll-up for the administrator dashboard. */
+export const courtLevelSummary = cache(() => {
+  const db = getDB();
+  return (Object.keys(COURT_LEVEL_META) as CourtType[]).map((level) => {
+    const courts = db.courts.filter((c) => c.type === level);
+    const ids = new Set(courts.map((c) => c.id));
+    const cases = db.cases.filter((c) => ids.has(c.courtId));
+    return {
+      level,
+      meta: COURT_LEVEL_META[level],
+      courts: courts.length,
+      cases: cases.length,
+      awaitingReview: cases.filter(
+        (c) => c.status === "submitted" || c.status === "correction_requested",
+      ).length,
+      officials: db.profiles.filter(
+        (p) =>
+          p.status === "active" &&
+          (p.role === "registrar" || p.role === "judge") &&
+          courtsOf(p).some((id) => ids.has(id)),
+      ).length,
+    };
+  });
 });
 
 /**
