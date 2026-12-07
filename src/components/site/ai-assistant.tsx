@@ -14,6 +14,7 @@ import { cn } from "@/lib/utils";
 interface ChatEntry {
   role: "user" | "assistant";
   content: string;
+  sources?: { label: string; url: string; kind: "legislation" | "judgment" }[];
 }
 
 const WELCOME: ChatEntry = {
@@ -68,7 +69,10 @@ export function AiAssistant() {
     setPending(true);
     try {
       const reply = await askAssistantAction({ question: text, history });
-      setEntries((prev) => [...prev, { role: "assistant", content: reply.reply }]);
+      setEntries((prev) => [
+        ...prev,
+        { role: "assistant", content: reply.reply, sources: reply.sources },
+      ]);
       setSuggestions(reply.suggestions ?? []);
     } catch {
       setEntries((prev) => [
@@ -155,6 +159,28 @@ export function AiAssistant() {
                   )}
                 >
                   {e.content}
+                  {e.role === "assistant" && e.sources && e.sources.length > 0 && (
+                    <div className="mt-2.5 border-t border-line pt-2">
+                      <p className="font-label text-[9.5px] font-medium uppercase tracking-[0.14em] text-muted">
+                        Sources — GhaLII
+                      </p>
+                      <ul className="mt-1.5 flex flex-col gap-1">
+                        {e.sources.map((s) => (
+                          <li key={s.url}>
+                            <a
+                              href={s.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="break-all text-[11.5px] font-medium text-ink underline decoration-gold underline-offset-2 transition-colors hover:text-gold"
+                            >
+                              {s.label}
+                              <span className="sr-only"> (opens on GhaLII in a new tab)</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

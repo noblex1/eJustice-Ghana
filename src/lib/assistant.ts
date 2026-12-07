@@ -1,20 +1,41 @@
 /**
  * eJustice Ghana AI assistant engine.
  *
- * Uses an LLM provider when an API key is configured (OpenAI first, then
- * Anthropic) and otherwise falls back to a local, deterministic intent
- * engine built from the live service configuration. Both paths obey the
- * same strict guardrails: general information and clearly-labelled
- * drafts only — never legal advice, never a decision.
+ * Provider chain: DeepSeek first, then OpenAI, then Anthropic — without
+ * any key the assistant falls back to a local, deterministic intent
+ * engine built from the live service configuration. Every LLM reply is
+ * optionally grounded in Ghanaian legal material (legislation + judgments)
+ * retrieved through the Laws.Africa knowledge base — the sanctioned API
+ * access to GhaLII content. All paths obey the same strict guardrails:
+ * general information and clearly-labelled drafts only — never legal
+ * advice, never a decision.
  */
 import "server-only";
 import { getCaseType, getServiceConfig, listCaseTypes } from "@/lib/queries/services";
 import { formatGhs } from "@/lib/constants";
+import { callDeepSeek, deepseekConfigured, type ChatMessage } from "@/lib/ai/deepseek";
+import {
+  legalResearchConfigured,
+  retrieveLegalContext,
+} from "@/lib/ai/law-sources";
+import {
+  buildResearchContext,
+  sourceChips,
+  type LegalSource,
+} from "@/lib/ai/legal-research";
+
+export interface AssistantSourceChip {
+  label: string;
+  url: string;
+  kind: "legislation" | "judgment";
+}
 
 export interface AssistantReply {
   reply: string;
   kind: "info" | "draft" | "clarify" | "error";
   suggestions?: string[];
+  /** Cited legal sources (GhaLII via Laws.Africa) when any were used. */
+  sources?: AssistantSourceChip[];
 }
 
 export interface AssistantHistoryItem {
@@ -32,12 +53,25 @@ const DEFAULT_SUGGESTIONS = [
   "Draft a statement of claim",
 ];
 
+/** Extra prompts shown when the research grounding is configured. */
+const RESEARCH_SUGGESTIONS = [
+  "What does Ghana's Rent Act say about notices to quit?",
+  "How long do I have to sue for a debt in Ghana?",
+];
+
+function suggestionsForConfig(): string[] {
+  return deepseekConfigured() || process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY
+    ? [...DEFAULT_SUGGESTIONS, ...RESEARCH_SUGGESTIONS.slice(0, legalResearchConfigured() ? 2 : 0)]
+    : DEFAULT_SUGGESTIONS;
+}
+
 const SYSTEM_PROMPT = `You are the eJustice Ghana assistant on the eJustice Ghana website.
 
 STRICT RULES (never break these):
 - You are NOT a lawyer and must never claim to be one. Never give definitive legal advice and never issue decisions or rulings.
-- Give general legal INFORMATION about Ghana's courts and processes only.
+- Give general legal INFORMATION about Ghana's courts, law and processes only.
 - When the user asks you to draft a document (Statement of Claim, Statement of Defence, legal letters, tenancy demand letters, employment letters), produce a clearly-labelled DRAFT with [PLACEHOLDER] markers for anything unknown, starting with the header "DRAFT — for review by a qualified lawyer".
+- When LEGAL RESEARCH CONTEXT is provided below, use it as your authority: cite what you use inline and list the source URLs under a final "Sources:" heading. Never invent cases, statutes or section numbers. If the context does not cover the question, say so plainly and recommend verifying on ghalii.org.
 - ALWAYS end every reply with exactly this line: "This is AI-generated general information / a draft — not legal advice from a qualified lawyer."
 - If a question needs a case-specific decision, recommend requesting legal assistance or messaging the eJustice Ghana staff through the platform.
 - Keep answers concise, warm and professional. Use short paragraphs or simple numbered lists.
@@ -75,10 +109,55 @@ async function serviceContext(): Promise<string> {
   return lines.join("\n");
 }
 
+/**
+ * Shared RAG step: retrieves Ghanaian legal material for the question
+ * (only when the question needs it) and assembles the final system
+ * prompt + chat messages for whichever provider answers.
+ */
+async function buildLlmMessages(
+  question: string,
+  history: AssistantHistoryItem[],
+): Promise<{ messages: ChatMessage[]; sources: LegalSource[] }> {
+  const [service, sources] = await Promise.all([
+    serviceContext(),
+    retrieveLegalContext(question),
+  ]);
+  const research = buildResearchContext(sources);
+  const system = research
+    ? `${SYSTEM_PROMPT.replace("{CONTEXT}", service)}\n\n${research}`
+    : SYSTEM_PROMPT.replace("{CONTEXT}", service);
+  const messages: ChatMessage[] = [
+    { role: "system", content: system },
+    ...history.slice(-10).map((h) => ({ role: h.role, content: h.content })),
+    { role: "user", content: question },
+  ];
+  return { messages, sources };
+}
+
+function llmReply(text: string, sources: LegalSource[]): AssistantReply {
+  return {
+    reply: text,
+    kind: "info",
+    suggestions: suggestionsForConfig(),
+    sources: sourceChips(sources),
+  };
+}
+
+/** DeepSeek (OpenAI-compatible chat completions) — preferred provider. */
+async function answerWithDeepSeek(
+  question: string,
+  history: AssistantHistoryItem[],
+): Promise<AssistantReply> {
+  const { messages, sources } = await buildLlmMessages(question, history);
+  const reply = await callDeepSeek(messages, { maxTokens: 1800 });
+  return llmReply(reply, sources);
+}
+
 async function callOpenAI(
   question: string,
   history: AssistantHistoryItem[],
 ): Promise<AssistantReply> {
+  const { messages, sources } = await buildLlmMessages(question, history);
   const res = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -88,11 +167,7 @@ async function callOpenAI(
     body: JSON.stringify({
       model: "gpt-4o-mini",
       max_completion_tokens: 900,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT.replace("{CONTEXT}", await serviceContext()) },
-        ...history.slice(-10).map((h) => ({ role: h.role, content: h.content })),
-        { role: "user", content: question },
-      ],
+      messages,
     }),
     signal: AbortSignal.timeout(30_000),
   });
@@ -102,13 +177,15 @@ async function callOpenAI(
   };
   const reply = data.choices?.[0]?.message?.content?.trim();
   if (!reply) throw new Error("OpenAI returned an empty reply");
-  return { reply, kind: "info", suggestions: DEFAULT_SUGGESTIONS };
+  return llmReply(reply, sources);
 }
 
 async function callAnthropic(
   question: string,
   history: AssistantHistoryItem[],
 ): Promise<AssistantReply> {
+  const { messages, sources } = await buildLlmMessages(question, history);
+  const system = messages[0]!.content;
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {
@@ -119,11 +196,8 @@ async function callAnthropic(
     body: JSON.stringify({
       model: "claude-3-5-haiku-latest",
       max_tokens: 900,
-      system: SYSTEM_PROMPT.replace("{CONTEXT}", await serviceContext()),
-      messages: [
-        ...history.slice(-10).map((h) => ({ role: h.role, content: h.content })),
-        { role: "user", content: question },
-      ],
+      system,
+      messages: messages.slice(1),
     }),
     signal: AbortSignal.timeout(30_000),
   });
@@ -135,7 +209,7 @@ async function callAnthropic(
     .join("\n")
     .trim();
   if (!reply) throw new Error("Anthropic returned an empty reply");
-  return { reply, kind: "info", suggestions: DEFAULT_SUGGESTIONS };
+  return llmReply(reply, sources);
 }
 
 /* ------------------------------------------------------------------ */
@@ -467,13 +541,16 @@ async function localAnswer(question: string): Promise<AssistantReply> {
   return servicesReply();
 }
 
-/** Main entry point — try the configured LLM, fall back locally. */
+/** Main entry point — try the configured LLM, fall back locally.
+ *  DeepSeek is the preferred provider (with GhaLII research grounding
+ *  injected); OpenAI and Anthropic remain as compatible alternates. */
 export async function answerAssistant(
   question: string,
   history: AssistantHistoryItem[] = [],
 ): Promise<AssistantReply> {
   const trimmed = question.trim();
   try {
+    if (deepseekConfigured()) return await answerWithDeepSeek(trimmed, history);
     if (process.env.OPENAI_API_KEY) return await callOpenAI(trimmed, history);
     if (process.env.ANTHROPIC_API_KEY) return await callAnthropic(trimmed, history);
   } catch (err) {

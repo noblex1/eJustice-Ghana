@@ -116,9 +116,13 @@ lawyers, judges, registrars and administrators run civil filings end to end.
   questions about services, filing procedures, court processes, finding
   lawyers and Ghanaian law generally, and producing clearly-labelled **draft**
   documents (Statements of Claim/Defence, legal letters). It never presents
-  itself as a lawyer or issues decisions. Uses an LLM when
-  `OPENAI_API_KEY`/`ANTHROPIC_API_KEY` is set; otherwise a local
-  knowledge-base engine answers from the live service configuration.
+  itself as a lawyer or issues decisions. Provider order: **DeepSeek**
+  (`DEEPSEEK_API_KEY`, OpenAI/Anthropic keys remain as alternates), else a
+  local knowledge-base engine answers from the live service configuration.
+  When `LAWSAFRICA_API_TOKEN` is set, answers are grounded in Ghanaian
+  legislation and judgments retrieved through the **Laws.Africa Knowledge
+  Bases API — the sanctioned machine access to GhaLII content** — and every
+  grounded reply cites its sources with public GhaLII links.
 - **Administration (§12)** — staff accounts via invitations/role management,
   case types & statutory fees, service charges, payments & receipts, featured
   listings, assistance requests, hearing schedules, messaging oversight.
