@@ -148,7 +148,14 @@ export function AiAssistant() {
             !entry.streaming &&
             entry.content.trim().length > 0,
         )
-        .map((entry) => ({ role: entry.role, content: entry.content })),
+        // Context, not a transcript: keep the last few turns and trim very
+        // long answers so the request always stays inside the server's
+        // history limits, however long the conversation runs.
+        .slice(-10)
+        .map((entry) => ({
+          role: entry.role,
+          content: entry.content.slice(0, 6_000),
+        })),
     [],
   );
 
