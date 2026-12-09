@@ -30,7 +30,11 @@ export function toLegalSource(
   kind: LegalSourceKind,
 ): LegalSource | null {
   const title = item.metadata?.title?.trim();
-  const url = (item.metadata?.portion_public_url || item.metadata?.public_url || "").trim();
+  const url = (
+    item.metadata?.portion_public_url ||
+    item.metadata?.public_url ||
+    ""
+  ).trim();
   const text = item.content?.text?.trim();
   if (!title || !url || !text) return null;
 
@@ -55,13 +59,7 @@ export function citationLine(item: RetrievedPortion): string {
     const neutral = meta?.neutral_citation?.trim();
     const court = meta?.court?.name?.trim();
     const when = meta?.expression_date?.trim();
-    const tail = neutral
-      ? [neutral]
-      : court
-        ? when
-          ? [court, when]
-          : [court]
-        : [];
+    const tail = neutral ? [neutral] : court ? (when ? [court, when] : [court]) : [];
     return tail.length > 0 ? `${base} — ${tail.join(", ")}` : base;
   }
 
@@ -88,15 +86,26 @@ export function needsLegalResearch(question: string): boolean {
   const q = question.toLowerCase();
   // Short service/greeting turns never need retrieval.
   if (q.trim().length < 12) return false;
-  if (/^(hi|hello|hey|good\s(morning|afternoon|evening)|thanks|thank you|please\b)/.test(q) && q.length < 40)
+  if (
+    /^(hi|hello|hey|good\s(morning|afternoon|evening)|thanks|thank you|please\b)/.test(
+      q,
+    ) &&
+    q.length < 40
+  )
     return false;
 
   // Pure platform-service questions are answered from live config.
   const serviceOnly =
-    /\b(cost|fee|fees|charge|charges|price|prices|how much|pay|payment|paybay)\b/.test(q) ||
-    /\b(how do i file|file a case online|apply for case filing|track my|my application|message the staff|find a lawyer|featured)\b/.test(q);
+    /\b(cost|fee|fees|charge|charges|price|prices|how much|pay|payment|paybay)\b/.test(
+      q,
+    ) ||
+    /\b(how do i file|file a case online|apply for case filing|track my|my application|message the staff|find a lawyer|featured)\b/.test(
+      q,
+    );
   const legalTouch =
-    /\b(law|act|acts|statute|bill|regulation|constitution|section|s\s?\d|order \d+|rule|rules|rights|remedy|remedies|jurisdiction|precedent|case law|judg?ment|court held|decided|appeal|limitation|tenancy|rent|landlord|tenant|evict|eviction|notice to quit|debt|contract|breach|damages|divorce|custody|probate|estate|will|inherit|defamation|employment|dismiss|wrongful|tort|negligence|criminal|offence|bail|custody of children|maintenance|draft|writ|statement of claim|statement of defence|demand letter|affidavit|subpoena|summons|ghana)\b/.test(q);
+    /\b(law|act|acts|statute|bill|regulation|constitution|section|s\s?\d|order \d+|rule|rules|rights|remedy|remedies|jurisdiction|precedent|case law|judg?ment|court held|decided|appeal|limitation|tenancy|rent|landlord|tenant|evict|eviction|notice to quit|debt|contract|breach|damages|divorce|custody|probate|estate|will|inherit|defamation|employment|dismiss|wrongful|tort|negligence|criminal|offence|bail|custody of children|maintenance|draft|writ|statement of claim|statement of defence|demand letter|affidavit|subpoena|summons|ghana)\b/.test(
+      q,
+    );
   if (serviceOnly && !legalTouch) return false;
   if (legalTouch) return true;
 
@@ -148,7 +157,13 @@ export function dedupeAndCap(
     if (seenUrl.has(urlKey) || seenTitle.has(titleKey)) continue;
     seenUrl.add(urlKey);
     seenTitle.add(titleKey);
-    out.push({ kind: s.kind, title: s.title, url: s.url, citation: s.citation, excerpt: s.excerpt });
+    out.push({
+      kind: s.kind,
+      title: s.title,
+      url: s.url,
+      citation: s.citation,
+      excerpt: s.excerpt,
+    });
     if (out.length >= cap) break;
   }
   return out;

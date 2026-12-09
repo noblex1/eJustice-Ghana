@@ -15,11 +15,17 @@
  */
 import "server-only";
 import type { KnowledgeBaseSummary, RetrieveFilters, RetrievedPortion } from "./kb-types";
-import { dedupeAndCap, needsLegalResearch, toLegalSource, type LegalSource } from "./legal-research";
+import {
+  dedupeAndCap,
+  needsLegalResearch,
+  toLegalSource,
+  type LegalSource,
+} from "./legal-research";
 
 const API_BASE = process.env.LAWSAFRICA_API_BASE ?? "https://api.laws.africa";
 const LIST_ENDPOINT = `${API_BASE}/ai/v1/knowledge-bases`;
-const retrieveEndpoint = (code: string) => `${API_BASE}/ai/v1/knowledge-bases/${code}/retrieve`;
+const retrieveEndpoint = (code: string) =>
+  `${API_BASE}/ai/v1/knowledge-bases/${code}/retrieve`;
 
 /** Ghana's FRBR place code in the Laws.Africa/Akoma Ntoso scheme. */
 const GHANA_PLACE = "gh";
@@ -62,13 +68,16 @@ async function ghanaKbCodes(): Promise<{ legislation?: string; judgments?: strin
   try {
     const all = await listKnowledgeBases();
     const isGhana = (kb: KnowledgeBaseSummary) =>
-      /(^|[-_])gh([-_]|$)/i.test(kb.code) || /ghana/i.test(`${kb.name} ${kb.description ?? ""}`);
+      /(^|[-_])gh([-_]|$)/i.test(kb.code) ||
+      /ghana/i.test(`${kb.name} ${kb.description ?? ""}`);
     const legislation =
       legislationEnv ??
-      all.find((kb) => isGhana(kb) && /legislat|law|act/i.test(`${kb.code} ${kb.name}`))?.code;
+      all.find((kb) => isGhana(kb) && /legislat|law|act/i.test(`${kb.code} ${kb.name}`))
+        ?.code;
     const judgments =
       judgmentsEnv ??
-      all.find((kb) => isGhana(kb) && /judg|case|decision/i.test(`${kb.code} ${kb.name}`))?.code;
+      all.find((kb) => isGhana(kb) && /judg|case|decision/i.test(`${kb.code} ${kb.name}`))
+        ?.code;
     kbCache = { legislation, judgments, at: Date.now() };
     return { legislation, judgments };
   } catch (err) {

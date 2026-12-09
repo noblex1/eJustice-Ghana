@@ -40,6 +40,35 @@ async function freshAnswerAssistant() {
   return mod.answerAssistant;
 }
 
+async function freshStream() {
+  const mod = await import("@/lib/assistant");
+  return mod.answerAssistantStream;
+}
+
+/** Fake DeepSeek SSE response from a list of raw frames. */
+function sseResponse(frames: string[]): Response {
+  const encoder = new TextEncoder();
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      for (const frame of frames) controller.enqueue(encoder.encode(frame));
+      controller.close();
+    },
+  });
+  return new Response(body, {
+    status: 200,
+    headers: { "Content-Type": "text/event-stream" },
+  });
+}
+
+const tokenFrame = (content: string) =>
+  `data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`;
+
+async function collect<T>(iterator: AsyncGenerator<T>): Promise<T[]> {
+  const out: T[] = [];
+  for await (const item of iterator) out.push(item);
+  return out;
+}
+
 beforeEach(() => {
   vi.resetModules();
   fetchMock.mockReset();
@@ -80,7 +109,14 @@ describe("DeepSeek + GhaLII grounding (preferred path)", () => {
       if (href.includes("api.deepseek.com/chat/completions")) {
         deepseekCalls.push({ url: href, body: JSON.parse(String(init?.body)) });
         return okJson({
-          choices: [{ message: { content: "Under the Rent Act a tenancy ends by notice.\n\nSources: https://ghalii.org/akn/gh/act/1963/17#sec_17" } }],
+          choices: [
+            {
+              message: {
+                content:
+                  "Under the Rent Act a tenancy ends by notice.\n\nSources: https://ghalii.org/akn/gh/act/1963/17#sec_17",
+              },
+            },
+          ],
         });
       }
       throw new Error(`unexpected fetch: ${href}`);
@@ -122,7 +158,10 @@ describe("DeepSeek + GhaLII grounding (preferred path)", () => {
 
     // Retrieval used the Ghana knowledge base with current-principal filters.
     expect(kbRetrieveCalls[0]!.url).toContain("/knowledge-bases/legislation-gh/retrieve");
-    const filters = kbRetrieveCalls[0]!.body as { filters: Record<string, unknown>; top_k: number };
+    const filters = kbRetrieveCalls[0]!.body as {
+      filters: Record<string, unknown>;
+      top_k: number;
+    };
     expect(filters.filters.principal).toBe(true);
     expect(filters.filters.repealed).toBe(false);
     expect(filters.filters.frbr_place).toBe("gh");
@@ -136,7 +175,9 @@ describe("DeepSeek + GhaLII grounding (preferred path)", () => {
     fetchMock.mockImplementation(async (url: unknown) => {
       const href = String(url);
       if (href.includes("api.deepseek.com/chat/completions")) {
-        return okJson({ choices: [{ message: { content: "General information only." } }] });
+        return okJson({
+          choices: [{ message: { content: "General information only." } }],
+        });
       }
       return { ok: false, status: 503, json: async () => ({}), text: async () => "" };
     });
@@ -149,13 +190,17 @@ describe("DeepSeek + GhaLII grounding (preferred path)", () => {
     // The system prompt must not claim research context it does not have.
     // (The base prompt still *mentions* the mechanism; the injected block is
     // what must be absent.)
-    const call = fetchMock.mock.calls.find((c) => String(c[0]).includes("api.deepseek.com"));
+    const call = fetchMock.mock.calls.find((c) =>
+      String(c[0]).includes("api.deepseek.com"),
+    );
     const sent = JSON.parse(String((call?.[1] as RequestInit | undefined)?.body)) as {
       messages: Array<{ content: string }>;
     };
     expect(sent.messages[0]!.content).not.toContain("[LEGISLATION 1]");
     expect(sent.messages[0]!.content).not.toContain("Source URL:");
-    expect(sent.messages[0]!.content).not.toContain("retrieved from Ghana Legal Information Institute");
+    expect(sent.messages[0]!.content).not.toContain(
+      "retrieved from Ghana Legal Information Institute",
+    );
   });
 });
 
@@ -171,7 +216,12 @@ describe("fallbacks", () => {
 
   it("falls back to the local engine when DeepSeek fails", async () => {
     process.env.DEEPSEEK_API_KEY = "sk-test";
-    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}), text: async () => "boom" });
+    fetchMock.mockResolvedValue({
+      ok: false,
+      status: 500,
+      json: async () => ({}),
+      text: async () => "boom",
+    });
 
     const answerAssistant = await freshAnswerAssistant();
     const reply = await answerAssistant("What does it cost to file a case?");
@@ -197,6 +247,135 @@ describe("fallbacks", () => {
 
     expect(greeting.reply).toContain("Hello");
     expect(fees.reply).toContain("Hello, how can I help?");
-    expect(fetchMock.mock.calls.filter((c) => String(c[0]).includes("knowledge-bases"))).toHaveLength(0);
+    expect(
+      fetchMock.mock.calls.filter((c) => String(c[0]).includes("knowledge-bases")),
+    ).toHaveLength(0);
+  });
+});
+
+describe("streaming chat", () => {
+  it("forwards DeepSeek tokens in order with citations before the first word", async () => {
+    process.env.DEEPSEEK_API_KEY = "sk-test";
+    process.env.LAWSAFRICA_API_TOKEN = "la-test";
+
+    fetchMock.mockImplementation(async (url: unknown, init?: RequestInit) => {
+      const href = String(url);
+      if (href.includes("/knowledge-bases/legislation-gh/retrieve")) {
+        return okJson({ results: [rentActPortion] });
+      }
+      if (href.includes("/knowledge-bases")) {
+        return okJson({
+          results: [
+            { code: "legislation-gh", name: "Ghana Legislation" },
+            { code: "judgments-gh", name: "Ghana Judgments" },
+          ],
+        });
+      }
+      if (href.includes("api.deepseek.com/chat/completions")) {
+        const body = JSON.parse(String(init?.body)) as { stream?: boolean };
+        expect(body.stream).toBe(true);
+        return sseResponse([
+          tokenFrame("Under the "),
+          tokenFrame("Rent Act, "),
+          // Reasoning deltas and empty frames must never reach the UI.
+          'data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}\n\n',
+          'data: {"choices":[{"delta":{"content":""}}]}\n\n',
+          tokenFrame("a tenancy ends by notice."),
+          "data: [DONE]\n\n",
+        ]);
+      }
+      throw new Error(`unexpected fetch: ${href}`);
+    });
+
+    const stream = await freshStream();
+    const events = await collect(stream(RESEARCH_QUESTION));
+
+    const text = events
+      .filter((event) => event.type === "delta")
+      .map((event) => (event.type === "delta" ? event.text : ""))
+      .join("");
+    expect(text).toBe("Under the Rent Act, a tenancy ends by notice.");
+
+    // Progress first, then sources, then the answer.
+    expect(events[0]).toEqual({
+      type: "status",
+      text: "Checking Ghanaian legislation and case law…",
+    });
+    const sourceIndex = events.findIndex((event) => event.type === "sources");
+    const firstDeltaIndex = events.findIndex((event) => event.type === "delta");
+    expect(sourceIndex).toBeGreaterThan(-1);
+    expect(sourceIndex).toBeLessThan(firstDeltaIndex);
+    const sources = events.find((event) => event.type === "sources");
+    expect(sources?.type === "sources" ? sources.sources[0]?.url : "").toContain(
+      "#sec_17",
+    );
+
+    expect(events.at(-1)).toEqual({ type: "done" });
+    expect(events.some((event) => event.type === "suggestions")).toBe(true);
+  });
+
+  it("stops generating as soon as the reader cancels", async () => {
+    process.env.DEEPSEEK_API_KEY = "sk-test";
+
+    fetchMock.mockImplementation(async (url: unknown) => {
+      if (String(url).includes("api.deepseek.com/chat/completions")) {
+        return sseResponse([tokenFrame("one "), tokenFrame("two "), tokenFrame("three")]);
+      }
+      throw new Error(`unexpected fetch: ${String(url)}`);
+    });
+
+    const controller = new AbortController();
+    const stream = await freshStream();
+    const seen: string[] = [];
+
+    for await (const event of stream("Tell me about filing", [], {
+      signal: controller.signal,
+    })) {
+      if (event.type === "delta") {
+        seen.push(event.text);
+        controller.abort();
+      }
+    }
+
+    expect(seen).toEqual(["one "]);
+  });
+
+  it("replays the local engine in chunks so it still feels live", async () => {
+    const stream = await freshStream();
+    const events = await collect(stream("What does it cost to file a case?"));
+
+    const chunks = events.filter((event) => event.type === "delta");
+    const text = chunks
+      .map((event) => (event.type === "delta" ? event.text : ""))
+      .join("");
+
+    expect(text).toContain("fee structure");
+    expect(chunks.length).toBeGreaterThan(1);
+    expect(events.at(-1)).toEqual({ type: "done" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the local engine when DeepSeek fails before any token", async () => {
+    process.env.DEEPSEEK_API_KEY = "sk-test";
+
+    fetchMock.mockImplementation(async (url: unknown) => {
+      if (String(url).includes("api.deepseek.com/chat/completions")) {
+        return { ok: false, status: 500, text: async () => "boom", body: null };
+      }
+      throw new Error(`unexpected fetch: ${String(url)}`);
+    });
+
+    const stream = await freshStream();
+    const events = await collect(stream("What does it cost to file a case?"));
+
+    const text = events
+      .filter((event) => event.type === "delta")
+      .map((event) => (event.type === "delta" ? event.text : ""))
+      .join("");
+    expect(text).toContain("fee structure");
+    // Only one DeepSeek attempt: no slow second provider round-trip.
+    expect(
+      fetchMock.mock.calls.filter((call) => String(call[0]).includes("api.deepseek.com")),
+    ).toHaveLength(1);
   });
 });

@@ -32,7 +32,9 @@ describe("mapping retrieved portions to citable sources", () => {
     expect(source).not.toBeNull();
     expect(source!.title).toBe("Rent Act, 1963");
     expect(source!.url).toContain("#sec_17");
-    expect(source!.citation).toBe("Rent Act, 1963 — Section 17 — Determination of tenancies");
+    expect(source!.citation).toBe(
+      "Rent Act, 1963 — Section 17 — Determination of tenancies",
+    );
     expect(source!.kind).toBe("legislation");
   });
 
@@ -89,17 +91,29 @@ describe("when to spend Knowledge-Base quota", () => {
   });
 
   it("researches questions about the law, drafting and procedure", () => {
-    expect(needsLegalResearch("What does the Rent Act say about notice to quit?")).toBe(true);
-    expect(needsLegalResearch("Draft a tenancy demand letter for rent arrears")).toBe(true);
-    expect(needsLegalResearch("How long do I have to sue for a debt in Ghana?")).toBe(true);
-    expect(needsLegalResearch("Can my landlord evict me without a court order?")).toBe(true);
+    expect(needsLegalResearch("What does the Rent Act say about notice to quit?")).toBe(
+      true,
+    );
+    expect(needsLegalResearch("Draft a tenancy demand letter for rent arrears")).toBe(
+      true,
+    );
+    expect(needsLegalResearch("How long do I have to sue for a debt in Ghana?")).toBe(
+      true,
+    );
+    expect(needsLegalResearch("Can my landlord evict me without a court order?")).toBe(
+      true,
+    );
     expect(
-      needsLegalResearch("What did the Supreme Court hold about specific performance in Ghana?"),
+      needsLegalResearch(
+        "What did the Supreme Court hold about specific performance in Ghana?",
+      ),
     ).toBe(true);
   });
 
   it("still researches when a service question touches the law", () => {
-    expect(needsLegalResearch("What are the court fees for divorce under Ghana law?")).toBe(true);
+    expect(
+      needsLegalResearch("What are the court fees for divorce under Ghana law?"),
+    ).toBe(true);
   });
 });
 
@@ -142,7 +156,12 @@ describe("prompt context and UI chips", () => {
   it("deduplicates by URL anchor and title, and caps the list", () => {
     const a = { ...sources[0]! };
     const samePortion = { ...sources[0]!, excerpt: "different excerpt" };
-    const other = { ...sources[0]!, title: "Limitation Act, 1972", url: "https://ghalii.org/x", citation: "Limitation Act, 1972 — s 6" };
+    const other = {
+      ...sources[0]!,
+      title: "Limitation Act, 1972",
+      url: "https://ghalii.org/x",
+      citation: "Limitation Act, 1972 — s 6",
+    };
     const out = dedupeAndCap([a, samePortion, other], 2);
     expect(out).toHaveLength(2);
   });
