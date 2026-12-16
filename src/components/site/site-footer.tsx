@@ -17,6 +17,9 @@ const LIBRARY_LINKS = [
   { href: "/library/laws-of-ghana", label: "Laws of Ghana" },
   { href: "/library/practice-direction", label: "Practice directions" },
   { href: "/library/case-cards", label: "Case cards" },
+  { href: "/resources/fees", label: "Court fees (C.I. 86)" },
+  { href: "/resources/e-forms", label: "Judicial Service e-forms" },
+  { href: "/courts/codes", label: "Regional court codes" },
 ];
 
 const PLATFORM_LINKS = [

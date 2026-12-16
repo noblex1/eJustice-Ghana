@@ -15,6 +15,7 @@ import { HEARING_TYPE_LABELS } from "@/lib/constants";
 import { listPublicCourtNotices } from "@/lib/court-notice-data";
 import { formatCourtDate, noticeReasonLabel } from "@/lib/court-notices";
 import { AlertCircle } from "lucide-react";
+import { PrintButton } from "@/components/ui/print-button";
 
 export const metadata = { title: "Public hearings" };
 
@@ -48,6 +49,70 @@ export default async function PublicHearingsPage({
 
       <div className="mx-auto max-w-4xl px-5 py-12 md:px-8 md:py-16">
       <DemoNotice className="mb-8" />
+
+      {/* How public hearing lists work — public-access guidance modelled on
+          HMCTS hearing lists practice (free access, published by court,
+          displayed at court buildings, check latest list, contact registry). */}
+      <section aria-labelledby="how-hearing-lists-work" className="mb-14 rounded-xl border border-line bg-white p-6 shadow-sm md:p-8">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-2xl">
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+              Public access
+            </p>
+            <h2 id="how-hearing-lists-work" className="mt-1 font-display text-2xl font-medium tracking-tight text-ink">
+              How public hearing lists work
+            </h2>
+            <p className="mt-2 text-[14px] leading-relaxed text-muted">
+              Hearing lists (cause lists) tell you which matters a court is
+              sitting on, and when. They are a public record of the court day.
+            </p>
+          </div>
+          <PrintButton label="Print guidance" />
+        </div>
+        <ul className="mt-6 grid gap-4 text-[14px] leading-relaxed text-text md:grid-cols-2">
+          <li className="rounded-lg border border-line/70 bg-paper/50 p-4">
+            <p className="font-medium text-ink">Free to check</p>
+            <p className="mt-1 text-muted">
+              Court hearing lists are public. Anyone may check which matters
+              are listed for a court on a given day. Confidential case
+              information is never published.
+            </p>
+          </li>
+          <li className="rounded-lg border border-line/70 bg-paper/50 p-4">
+            <p className="font-medium text-ink">Published by the court, daily or weekly</p>
+            <p className="mt-1 text-muted">
+              Courts publish lists on their own timetable (some daily, some
+              weekly). On eJustice Ghana a schedule appears only after a
+              registrar approves its publication. Always check the latest list
+              before travelling — a list can change at short notice.
+            </p>
+          </li>
+          <li className="rounded-lg border border-line/70 bg-paper/50 p-4">
+            <p className="font-medium text-ink">Displayed at the court building</p>
+            <p className="mt-1 text-muted">
+              Printed cause lists are displayed at court registries. If your
+              matter is not listed, or you cannot find your case, contact the
+              registry directly —{" "}
+              <Link
+                href="/courts"
+                className="font-medium text-ink underline decoration-gold underline-offset-4 hover:text-gold"
+              >
+                find your court&rsquo;s registry email
+              </Link>
+              .
+            </p>
+          </li>
+          <li className="rounded-lg border border-warning/30 bg-warning/5 p-4">
+            <p className="font-medium text-ink">No-sitting notices take precedence</p>
+            <p className="mt-1 text-muted">
+              If a court has published a &ldquo;Court will not sit&rdquo;
+              notice for a date, that notice overrides any hearing listed for
+              that court on that date. Affected parties and counsel receive an
+              immediate email and in-app notice.
+            </p>
+          </li>
+        </ul>
+      </section>
 
       {/* Court notices section */}
       {activeNotices.length > 0 && (

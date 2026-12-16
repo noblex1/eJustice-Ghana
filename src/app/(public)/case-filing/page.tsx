@@ -60,8 +60,53 @@ export default async function CaseFilingPage() {
           <p className="text-[14.5px] leading-relaxed text-[#8a6d33]">
             An application to eJustice Ghana is not yet a court case — the matter
             officially exists once the court accepts the filing. Statutory fees are
-            as configured by the administrators.
+            based on the Civil Proceedings (Fees and Allowances) (Amendment) Rules,
+            2014 (C.I. 86), in force from 26 February 2015; the registry may apply
+            the schedule differently, so check the official{" "}
+            <Link
+              href="/resources/fees"
+              className="font-medium text-ink underline decoration-gold underline-offset-4 hover:text-gold"
+            >
+              C.I. 86 fee schedule and calculator
+            </Link>
+            .
           </p>
+        </div>
+
+        {/* Official references */}
+        <div className="mt-4 grid gap-4 rounded-xl border border-line bg-white p-6 shadow-sm md:grid-cols-2">
+          <div>
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+              Official court fees
+            </p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
+              Search the full C.I. 86 schedule across the District, Circuit, High,
+              Commercial, Court of Appeal and Supreme Court, or estimate the writ
+              fee with the calculator.
+            </p>
+            <Link
+              href="/resources/fees"
+              className="mt-2 inline-flex text-sm font-medium text-ink underline decoration-gold underline-offset-4 hover:text-gold"
+            >
+              Court fees &amp; allowances (C.I. 86)
+            </Link>
+          </div>
+          <div>
+            <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+              Official Judicial Service forms
+            </p>
+            <p className="mt-1.5 text-[14px] leading-relaxed text-muted">
+              Download the forms published by the Judicial Service of Ghana,
+              including High Court civil forms and Domestic Violence (L.I. 2237)
+              forms.
+            </p>
+            <Link
+              href="/resources/e-forms"
+              className="mt-2 inline-flex text-sm font-medium text-ink underline decoration-gold underline-offset-4 hover:text-gold"
+            >
+              Judicial Service e-forms
+            </Link>
+          </div>
         </div>
 
         {/* Case types */}

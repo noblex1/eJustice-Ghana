@@ -22,6 +22,9 @@ const LIBRARY_ITEMS = [
   { href: "/library/laws-of-ghana", label: "Laws of Ghana" },
   { href: "/library/practice-direction", label: "Practice Direction" },
   { href: "/library/case-cards", label: "Case Cards" },
+  { href: "/resources", label: "Legal Resources" },
+  { href: "/resources/fees", label: "Court Fees (C.I. 86)" },
+  { href: "/resources/e-forms", label: "Judicial Service E-Forms" },
 ];
 
 const DIRECTORY_ITEMS = [
@@ -196,7 +199,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
               
               {libraryOpen && (
                 <div 
-                  className="absolute right-0 top-full pt-1 w-56"
+                  className="absolute right-0 top-full pt-1 w-64"
                   onMouseEnter={handleLibraryMouseEnter}
                   onMouseLeave={handleLibraryMouseLeave}
                 >

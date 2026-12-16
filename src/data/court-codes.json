@@ -1,0 +1,1216 @@
+{
+  "source": {
+    "title": "Regional Court Codes",
+    "publisher": "Judicial Service of Ghana",
+    "url": "https://judicial.gov.gh/index.php/explore/regional-court-codes",
+    "captured": "2026-12-16",
+    "coverage": "Six regions published on the Judicial Service website at capture: Central, Western, Western North, Brong Ahafo, Greater Accra and Ashanti."
+  },
+  "meta": {
+    "description": "Official court codes published by the Judicial Service of Ghana for the regions listed on its website. Court names have been lightly normalised (spelling and abbreviation only) and the published wording is kept alongside where it differs.",
+    "courtsTotal": 170,
+    "regionsTotal": 6,
+    "duplicateCodes": [
+      "7019",
+      "7024",
+      "7027",
+      "7028"
+    ],
+    "duplicateNames": [
+      "Western: District Court, Ekma"
+    ],
+    "verificationNote": "The Judicial Service source table contains some typographical and numbering inconsistencies (for example repeated codes and duplicate court entries). Entries are reproduced faithfully for reference; confirm the code with the court registry before quoting it on a court document."
+  },
+  "regions": [
+    {
+      "region": "Central",
+      "courts": [
+        {
+          "code": "7140",
+          "name": "District Court, Cape Coast",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7141",
+          "name": "High Court, Mankessim",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7142",
+          "name": "Circuit Court, Agona Swedru",
+          "type": "Circuit Court",
+          "region": "Central"
+        },
+        {
+          "code": "7143",
+          "name": "High Court, Dunkwa-On-Offin",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7144",
+          "name": "High Court, Winneba",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7145",
+          "name": "Circuit Court, Kasoa-Ofaakor",
+          "type": "Circuit Court",
+          "region": "Central"
+        },
+        {
+          "code": "7146",
+          "name": "District Court, Assin Foso",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7147",
+          "name": "District Court, Diaso",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7148",
+          "name": "Circuit Court, Nsuaem Kyekyewere",
+          "type": "Circuit Court",
+          "region": "Central"
+        },
+        {
+          "code": "7149",
+          "name": "District Court, Abura Dunkwa",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7150",
+          "name": "Commercial Court, Cape Coast",
+          "type": "High Court",
+          "region": "Central",
+          "division": "Commercial"
+        },
+        {
+          "code": "7151",
+          "name": "Circuit Court, Mankessim",
+          "type": "Circuit Court",
+          "region": "Central"
+        },
+        {
+          "code": "7152",
+          "name": "High Court, Agona Swedru",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7153",
+          "name": "Circuit Court, Dunkwa-On-Offin",
+          "type": "Circuit Court",
+          "region": "Central"
+        },
+        {
+          "code": "7154",
+          "name": "District Court, Winneba",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7155",
+          "name": "District Court, Kasoa-Ofaakor",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7156",
+          "name": "High Court, Assin Foso",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7157",
+          "name": "District Court, Nyankumasi",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7158",
+          "name": "District Court, Elmina",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7159",
+          "name": "District Court, Saltpond",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7160",
+          "name": "High Court, Cape Coast",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7161",
+          "name": "District Court, Twifo Praso",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7162",
+          "name": "District Court, Agona Swedru",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7163",
+          "name": "District Court, Dunkwa-On-Offin",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7164",
+          "name": "District Court, Essarkyir",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7165",
+          "name": "High Court, Kasoa-Ofaakor",
+          "type": "High Court",
+          "region": "Central"
+        },
+        {
+          "code": "7166",
+          "name": "District Court, Ajumako",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7167",
+          "name": "District Court, Breman Asikuma",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7168",
+          "name": "District Court, Awutu-Bereku",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7169",
+          "name": "District Court, Agona Nsaba",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7170",
+          "name": "Circuit Court, Cape Coast",
+          "type": "Circuit Court",
+          "region": "Central"
+        },
+        {
+          "code": "7171",
+          "name": "District Court, Afransi",
+          "type": "District Court",
+          "region": "Central"
+        },
+        {
+          "code": "7172",
+          "name": "District Court, Twifo Hemang",
+          "type": "District Court",
+          "region": "Central"
+        }
+      ]
+    },
+    {
+      "region": "Western",
+      "courts": [
+        {
+          "code": "7264",
+          "name": "Circuit Court, Axim",
+          "type": "Circuit Court",
+          "region": "Western",
+          "publishedName": "C/ Court - Axim"
+        },
+        {
+          "code": "7265",
+          "name": "District Court, Agona Ahanta",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Agona Ahanta"
+        },
+        {
+          "code": "7266",
+          "name": "District Court, Nkroful",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court- Nkroful"
+        },
+        {
+          "code": "7267",
+          "name": "District Court, Half Assini",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Half Assini"
+        },
+        {
+          "code": "7268",
+          "name": "District Court, Daboase",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Daboase"
+        },
+        {
+          "code": "7269",
+          "name": "District Court, Shama",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Shama"
+        },
+        {
+          "code": "7270",
+          "name": "District Court, Ekma",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Ekma"
+        },
+        {
+          "code": "7271",
+          "name": "District Court, Ekma",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Ekma"
+        },
+        {
+          "code": "7272",
+          "name": "District Court, Mpohor",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Mpohor"
+        },
+        {
+          "code": "7273",
+          "name": "District Court, Prestea",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Prestea"
+        },
+        {
+          "code": "7274",
+          "name": "District Court, Wassa Akropong",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Wassa Akropong"
+        },
+        {
+          "code": "7275",
+          "name": "District Court, Asankragwa",
+          "type": "District Court",
+          "region": "Western",
+          "publishedName": "Dist.Court - Asankragwa"
+        }
+      ]
+    },
+    {
+      "region": "Western North",
+      "courts": [
+        {
+          "code": "7300",
+          "name": "District Court, Bibiani",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Bibiani"
+        },
+        {
+          "code": "7301",
+          "name": "Circuit Court, Bibiani",
+          "type": "Circuit Court",
+          "region": "Western North",
+          "publishedName": "C/C Bibiani"
+        },
+        {
+          "code": "7302",
+          "name": "District Court, Sefwi Wiawso",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Sefwi Wiawso"
+        },
+        {
+          "code": "7303",
+          "name": "High Court, Sefwi Wiawso",
+          "type": "High Court",
+          "region": "Western North",
+          "publishedName": "H/C Sefwi Wiawso"
+        },
+        {
+          "code": "7304",
+          "name": "District Court, Juaboso",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Juaboso"
+        },
+        {
+          "code": "7305",
+          "name": "District Court, Debiso",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Debiso"
+        },
+        {
+          "code": "7306",
+          "name": "District Court, Enchi",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Enchi"
+        },
+        {
+          "code": "7307",
+          "name": "District Court, Akontombra",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Akontombra"
+        },
+        {
+          "code": "7308",
+          "name": "Circuit Court, Bodi",
+          "type": "Circuit Court",
+          "region": "Western North",
+          "publishedName": "C/C Bodi"
+        },
+        {
+          "code": "7309",
+          "name": "District Court, Adabokrom",
+          "type": "District Court",
+          "region": "Western North",
+          "publishedName": "D/C Adabokrom"
+        }
+      ]
+    },
+    {
+      "region": "Brong Ahafo",
+      "courts": [
+        {
+          "code": "7112",
+          "name": "District Court, Berekum",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Berekum Disrict Court"
+        },
+        {
+          "code": "7113",
+          "name": "Circuit Court, Berekum",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Berekum Circuit Court"
+        },
+        {
+          "code": "7114",
+          "name": "District Court, Wamfie",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Wamfie District Court"
+        },
+        {
+          "code": "7115",
+          "name": "Circuit Court, Dormaa-Ahenkro",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Dormaa-Ahenkro Circuit Court"
+        },
+        {
+          "code": "7116",
+          "name": "District Court, Drobo",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Drobo Disrict Court"
+        },
+        {
+          "code": "7117",
+          "name": "District Court, Kenyasi",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Kenyasi Disrict Court"
+        },
+        {
+          "code": "7118",
+          "name": "District Court, Goaso",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Goaso Disrict Court"
+        },
+        {
+          "code": "7119",
+          "name": "Circuit Court, Goaso",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Goaso Circuit Court"
+        },
+        {
+          "code": "7123",
+          "name": "District Court, Nsoatre",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Nsoatre Disrict Court"
+        },
+        {
+          "code": "7124",
+          "name": "District Court, Kintampo",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Kintampo Disrict Court"
+        },
+        {
+          "code": "7125",
+          "name": "Circuit Court, Kintampo",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Kintampo Circuit Court"
+        },
+        {
+          "code": "7126",
+          "name": "District Court, Sampa",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Sampa Disrict Court"
+        },
+        {
+          "code": "7127",
+          "name": "District Court, Tuobodom",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Tuobodom Disrict Court"
+        },
+        {
+          "code": "7128",
+          "name": "Circuit Court, Techiman",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Techiman Circuit Court"
+        },
+        {
+          "code": "7121",
+          "name": "District Court, Wenchi",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Wenchi Disrict Court"
+        },
+        {
+          "code": "7131",
+          "name": "Circuit Court, Wenchi",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Wenchi Circuit Court"
+        },
+        {
+          "code": "7129",
+          "name": "District Court, Yeji",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Yeji Disrict Court"
+        },
+        {
+          "code": "7132",
+          "name": "Circuit Court, Fiapre",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Fiapre Circuit Court"
+        },
+        {
+          "code": "7110",
+          "name": "High Court, Sunyani",
+          "type": "High Court",
+          "region": "Brong Ahafo",
+          "publishedName": "High Court Sunyani"
+        },
+        {
+          "code": "7122",
+          "name": "Commercial Court, Sunyani",
+          "type": "High Court",
+          "region": "Brong Ahafo",
+          "division": "Commercial",
+          "publishedName": "Commercial Sunyani"
+        },
+        {
+          "code": "7133",
+          "name": "Circuit Court, Sunyani",
+          "type": "Circuit Court",
+          "region": "Brong Ahafo",
+          "publishedName": "Circuit Court Sunyani"
+        },
+        {
+          "code": "7120",
+          "name": "District Court 'A', Sunyani",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court 'A' Sunyani"
+        },
+        {
+          "code": "7134",
+          "name": "District Court, Bechem",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court Bechem"
+        },
+        {
+          "code": "7135",
+          "name": "District Court, Duayaw Nkwanta",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court Duayaw Nkwanta"
+        },
+        {
+          "code": "7136",
+          "name": "District Court, Nkoranza",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court Nkoranza"
+        },
+        {
+          "code": "7130",
+          "name": "District Court 'B', Sunyani",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court 'B' Sunyani"
+        },
+        {
+          "code": "7111",
+          "name": "High Court, Wenchi",
+          "type": "High Court",
+          "region": "Brong Ahafo",
+          "publishedName": "High Court Wenchi"
+        },
+        {
+          "code": "7137",
+          "name": "District Court, Atebubu",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court Atebubu"
+        },
+        {
+          "code": "7138",
+          "name": "District Court, Kukuom",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court Kukuom"
+        },
+        {
+          "code": "7139",
+          "name": "District Court, Kwame Danso",
+          "type": "District Court",
+          "region": "Brong Ahafo",
+          "publishedName": "District Court Kwame Danso"
+        }
+      ]
+    },
+    {
+      "region": "Greater Accra",
+      "courts": [
+        {
+          "code": "7010",
+          "name": "High Court (Land), Tema",
+          "type": "High Court",
+          "region": "Greater Accra",
+          "division": "Land",
+          "publishedName": "High Court Land (Tema)"
+        },
+        {
+          "code": "7012",
+          "name": "High Court, Amasaman",
+          "type": "High Court",
+          "region": "Greater Accra",
+          "publishedName": "High Court Amasaman"
+        },
+        {
+          "code": "7013",
+          "name": "High Court, Sowutoum",
+          "type": "High Court",
+          "region": "Greater Accra",
+          "publishedName": "High Court Sowutoum"
+        },
+        {
+          "code": "7015",
+          "name": "High Court, Gbetsile",
+          "type": "High Court",
+          "region": "Greater Accra",
+          "publishedName": "High Court Gbetsile"
+        },
+        {
+          "code": "7019",
+          "name": "Circuit Court, Kwabenya",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Kwabenya"
+        },
+        {
+          "code": "7026",
+          "name": "Circuit Court, Weija",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Weija"
+        },
+        {
+          "code": "7022",
+          "name": "Circuit Court, Amasaman",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Amasaman"
+        },
+        {
+          "code": "7027",
+          "name": "Circuit Court, Ashiaman",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Ashiaman"
+        },
+        {
+          "code": "7024",
+          "name": "Circuit Court, Achimota",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Achimota"
+        },
+        {
+          "code": "7040",
+          "name": "Circuit Court, Dansoman",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Dansoman"
+        },
+        {
+          "code": "7020",
+          "name": "Circuit Court, Police Headquarters",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Police Headquarters"
+        },
+        {
+          "code": "7025",
+          "name": "Circuit Court, Gbestile",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Gbestile"
+        },
+        {
+          "code": "7027",
+          "name": "Circuit Court, Ada",
+          "type": "Circuit Court",
+          "region": "Greater Accra",
+          "publishedName": "Circuit Court Ada"
+        },
+        {
+          "code": "7028",
+          "name": "District Court, La",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court La"
+        },
+        {
+          "code": "7029",
+          "name": "District Court, Kaneshie",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Kaneshie"
+        },
+        {
+          "code": "7034",
+          "name": "District Court, Achimota",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Achimota"
+        },
+        {
+          "code": "7036",
+          "name": "District Court, Weija",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Weija"
+        },
+        {
+          "code": "7037",
+          "name": "District Court, Ashiaman",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Ashiaman"
+        },
+        {
+          "code": "7032",
+          "name": "District Court, Amasaman",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Amasaman"
+        },
+        {
+          "code": "7014",
+          "name": "District Court, Dodowa",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Dodowa"
+        },
+        {
+          "code": "7017",
+          "name": "District Court, Prampram",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Prampram"
+        },
+        {
+          "code": "7018",
+          "name": "District Court, Sege",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Sege"
+        },
+        {
+          "code": "7035",
+          "name": "District Court, Ada",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Ada"
+        },
+        {
+          "code": "7023",
+          "name": "District Court, Sowotuom",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Sowotuom"
+        },
+        {
+          "code": "7030",
+          "name": "District Court, Police Headquarters",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Police Headquarters"
+        },
+        {
+          "code": "7019",
+          "name": "District Court, Asofan",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Asofan"
+        },
+        {
+          "code": "7021",
+          "name": "District Court, Ngleshie Amanfro",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Ngleshie Amanfro"
+        },
+        {
+          "code": "7024",
+          "name": "District Court, Baatsonaa",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Baatsonaa"
+        },
+        {
+          "code": "7027",
+          "name": "District Court, Teshie Nungua",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Teshie Nungua"
+        },
+        {
+          "code": "7028",
+          "name": "District Court, Kotobabi",
+          "type": "District Court",
+          "region": "Greater Accra",
+          "publishedName": "District Court Kotobabi"
+        }
+      ]
+    },
+    {
+      "region": "Ashanti",
+      "courts": [
+        {
+          "code": "7102",
+          "name": "District Court, Pakyi No. 2",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Pakyi No2 District Court"
+        },
+        {
+          "code": "7080",
+          "name": "District Court, Kodie",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Kodie District Court"
+        },
+        {
+          "code": "7085",
+          "name": "Circuit Court, Kwadaso",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Kwadaso Circuit Court"
+        },
+        {
+          "code": "7078",
+          "name": "Circuit Court, Juaben",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Juaben Circuit Court"
+        },
+        {
+          "code": "7062",
+          "name": "District Court, Asokore Mampong",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Asokore Mampong Distrct Court"
+        },
+        {
+          "code": "7109",
+          "name": "District Court, Wiamoase",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Wiamoase District Court"
+        },
+        {
+          "code": "7071",
+          "name": "Circuit Court, Doyina",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Doyina Circuit Court"
+        },
+        {
+          "code": "7070",
+          "name": "District Court, Bonwire",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Bonwire District Court"
+        },
+        {
+          "code": "7090",
+          "name": "District Court, Mankraso",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Mankraso District Court"
+        },
+        {
+          "code": "7079",
+          "name": "Circuit Court, Juaso",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Juaso Circuit Court"
+        },
+        {
+          "code": "7055",
+          "name": "Circuit Court, Abuakwa",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Abuakwa Circuit Court"
+        },
+        {
+          "code": "7083",
+          "name": "Circuit Court, Kumawu",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Kumawu Circuit Court"
+        },
+        {
+          "code": "7075",
+          "name": "District Court, Ejura",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Ejura District Court"
+        },
+        {
+          "code": "7099",
+          "name": "District Court, Obuasi",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Obuasi District Court"
+        },
+        {
+          "code": "7056",
+          "name": "District Court, Adansi Asokwa",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Adansi Asokwa District Court"
+        },
+        {
+          "code": "7098",
+          "name": "Circuit Court, Obuasi",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Obuasi Circuit Court"
+        },
+        {
+          "code": "7065",
+          "name": "District Court, Atasomanso",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Atasomanso District Court"
+        },
+        {
+          "code": "7086",
+          "name": "District Court, Kwaso",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Kwaso District Court"
+        },
+        {
+          "code": "7088",
+          "name": "High Court, Mampong",
+          "type": "High Court",
+          "region": "Ashanti",
+          "publishedName": "Mampong High Court"
+        },
+        {
+          "code": "7089",
+          "name": "District Court, Mamponteng",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Mamponteng District Court"
+        },
+        {
+          "code": "7084",
+          "name": "District Court, Kuntenase",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Kuntenase District Court"
+        },
+        {
+          "code": "7076",
+          "name": "District Court, Fomena",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Fomena District Court"
+        },
+        {
+          "code": "7087",
+          "name": "District Court, Mampong",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Mampong District Court"
+        },
+        {
+          "code": "7058",
+          "name": "District Court, Agona",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Agona District Court"
+        },
+        {
+          "code": "7069",
+          "name": "District Court, Bompata",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Bompata District Court"
+        },
+        {
+          "code": "7064",
+          "name": "District Court, Asokwa",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Asokwa District Court"
+        },
+        {
+          "code": "7103",
+          "name": "District Court, Pokukrom",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Pokukrom District Court"
+        },
+        {
+          "code": "7074",
+          "name": "District Court, Ejisu",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Ejisu District Court"
+        },
+        {
+          "code": "7081",
+          "name": "District Court, Konongo",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Konongo District Court"
+        },
+        {
+          "code": "7101",
+          "name": "Circuit Court, Old Tafo",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Old Tafo Circuit Court"
+        },
+        {
+          "code": "7107",
+          "name": "District Court, Toase",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Toase District Court"
+        },
+        {
+          "code": "7094",
+          "name": "Circuit Court, Nkawie",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Nkawie Circuit Court"
+        },
+        {
+          "code": "7105",
+          "name": "Circuit Court, Tepa",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Tepa Circuit Court"
+        },
+        {
+          "code": "7106",
+          "name": "District Court, Tepa",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Tepa District Court"
+        },
+        {
+          "code": "7057",
+          "name": "District Court, Agogo",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Agogo District Court"
+        },
+        {
+          "code": "7097",
+          "name": "District Court, Nyinahin",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Nyinahin District Court"
+        },
+        {
+          "code": "7063",
+          "name": "Circuit Court, Asokwa",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Asokwa Circuit Court"
+        },
+        {
+          "code": "7068",
+          "name": "District Court, Boamang",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Boamang District Court"
+        },
+        {
+          "code": "7061",
+          "name": "District Court, Asiwa",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Asiwa District Court"
+        },
+        {
+          "code": "7096",
+          "name": "District Court, Ntonso",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Ntonso District Court"
+        },
+        {
+          "code": "7067",
+          "name": "District Court, Bekwai",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Bekwai District Court"
+        },
+        {
+          "code": "7108",
+          "name": "District Court, Twedie",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Twedie District Court"
+        },
+        {
+          "code": "7091",
+          "name": "District Court, Manso Adubia",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Manso Adubia District Couirt"
+        },
+        {
+          "code": "7092",
+          "name": "District Court, Manso Nkwanta",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Manso Nkwanta District Court"
+        },
+        {
+          "code": "7073",
+          "name": "District Court, Effiduase",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Effiduase District Court"
+        },
+        {
+          "code": "7093",
+          "name": "District Court, New Edubiase",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "New Edubiase District Court"
+        },
+        {
+          "code": "7082",
+          "name": "High Court, Obuasi",
+          "type": "High Court",
+          "region": "Ashanti",
+          "publishedName": "Obuasi High Court"
+        },
+        {
+          "code": "7066",
+          "name": "Circuit Court, Bekwai",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Bekwai Circuit Court"
+        },
+        {
+          "code": "7095",
+          "name": "Circuit Court, Nsuta",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Nsuta Circuit Court"
+        },
+        {
+          "code": "7059",
+          "name": "Circuit Court, Akropong",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Akropong Circuit Court"
+        },
+        {
+          "code": "7100",
+          "name": "District Court, Ash-Town (Kumasi)",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Kumasi District Court/Ash-Town"
+        },
+        {
+          "code": "7060",
+          "name": "District Court, Akropong",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Akropong District Court"
+        },
+        {
+          "code": "7077",
+          "name": "Circuit Court, Jacobu",
+          "type": "Circuit Court",
+          "region": "Ashanti",
+          "publishedName": "Jacobu Circuit Court"
+        },
+        {
+          "code": "7104",
+          "name": "District Court, Suame",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Suame District Court"
+        },
+        {
+          "code": "7072",
+          "name": "District Court, Drobonso",
+          "type": "District Court",
+          "region": "Ashanti",
+          "publishedName": "Drobonso District Court"
+        }
+      ]
+    }
+  ]
+}

@@ -43,6 +43,37 @@ export default async function JudgesPage({
 
       <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
 
+      {/* Official verification sources */}
+      <aside className="mb-8 rounded-xl border border-gold/25 bg-gradient-to-br from-paper via-white to-paper-shade p-6 shadow-sm md:p-7">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+          Confirm current judicial office-holders
+        </p>
+        <p className="mt-2.5 text-[14.5px] leading-relaxed text-text">
+          This directory is a platform listing and may not reflect every
+          appointment, elevation or retirement immediately. For authoritative
+          records, consult the Judicial Service of Ghana&rsquo;s official{" "}
+          <a
+            href="https://judicial.gov.gh/index.php/about-the-judiciary/judges-and-magistrates"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
+          >
+            Judges and Magistrates list
+          </a>
+          . For a judge&rsquo;s reported decisions, see the{" "}
+          <a
+            href="https://ghalii.org/judges/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
+          >
+            GhaLII Judges index
+          </a>{" "}
+          (756 judges indexed by judicial title, court and years of judgments at
+          the time of capture).
+        </p>
+      </aside>
+
       {/* Filters */}
       <form className="mb-8 grid gap-4 rounded-xl border border-line bg-gradient-to-br from-white via-paper to-white p-7 shadow-sm md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
         <div>

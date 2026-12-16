@@ -19,11 +19,19 @@ lawyers, judges, registrars and administrators run civil filings end to end.
 ## 1. Feature scope (MVP)
 
 ### Public site (`/`)
-- **Court directory** — filterable list of courts (region, type, search), with
-  addresses and public information.
+- **Court directory** — filterable list of courts across all 16 regions
+  (region, type, search), with official registry emails; **regional court
+  codes** at `/courts/codes`.
 - **Announcements** — published notices with detail pages.
-- **Legal resources** — external, approved links with descriptions.
-- **Public hearings** — upcoming public hearings list (only "public" hearings).
+- **Legal resources** — official reference hub at `/resources` with the
+  searchable **C.I. 86 court fee schedule and writ-fee calculator**
+  (`/resources/fees`), **Judicial Service e-forms** (`/resources/e-forms`),
+  external verification sources (GBA Lawyer Locator, GhaLII judges, Judicial
+  Service judges & magistrates) and approved community resources.
+- **Public hearings** — upcoming public hearings, hearing schedules and
+  court sitting notices, with public-access guidance.
+- **Directories** — lawyers, judges and law firms, each linking to the
+  authoritative source for verifying standing.
 - Framing pages: home, about-the-demo labels, accessibility
   (skip link, focus outlines, reduced-motion support).
 
@@ -270,6 +278,50 @@ Jurisdiction, Criminal, Land, Commercial, Financial & Economic Crime, Probate
 - Registry details can change; the page shows the capture date and tells
   users to verify with the registry.
 
+### Additional official reference datasets
+
+- **Regional court codes** (`/courts/codes`) — `src/data/court-codes.json`,
+  parsed from the Judicial Service of Ghana's *Regional Court Codes* page
+  (captured 2026-12-16). 170 codes across the six regions published there
+  (Central, Western, Western North, Brong Ahafo, Greater Accra, Ashanti).
+  Court names are lightly normalised (spelling/abbreviations only) and the
+  original wording is preserved as `publishedName` when changed. Source
+  quirks are surfaced in the UI instead of corrected: repeated codes `7019`,
+  `7024`, `7027`, `7028` and a duplicate entry (`Western: District Court,
+  Ekma`). Read layer: `src/lib/reference/court-codes.ts`.
+- **Judicial Service e-forms** (`/resources/e-forms`) —
+  `src/data/judicial-eforms.json`, all 37 forms linked from the Judicial
+  Service *E-Forms* page (7 Domestic Violence L.I. 2237 forms + 30 High Court
+  forms), with direct PDF links to `judicial.gov.gh` and derived topic/court
+  tags. Read layer: `src/lib/reference/eforms.ts`.
+- **Court fees (C.I. 86)** (`/resources/fees`) — `src/data/ci86-fees.json`,
+  transcribed from the *Civil Proceedings (Fees and Allowances) (Amendment)
+  Rules, 2014 (C.I. 86)* (made 4 December 2014, in force 26 February 2015),
+  which replaces the Schedule to C.I. 55 (2007). Six schedules (District,
+  Circuit & High Court, Commercial Division, Court of Appeal, Supreme Court,
+  Witness Allowance) with 223 flat items and writ-fee bands. Published
+  irregularities are flagged (`quirk`/`note`), e.g. the overlapping
+  Commercial Division bands and the District probate threshold printed as
+  `GH¢510000.00`; the calculator follows the printed order and warns.
+  Read layer: `src/lib/reference/fees.ts`; calculator:
+  `src/components/reference/writ-fee-calculator.tsx`.
+- **Cause list format** — `/portal/cause-list` follows the Ghanaian registry
+  layout (`NO. / SUIT NO. / PLAINTIFF / DEFENDANT / STAGE / TIME`), grouped
+  under `BEFORE <presiding judge>`, with a published no-sitting notice banner
+  and print button. Modelled on the scanned Accra High Court cause list
+  supplied with the source materials (format only; the scan's OCR was too
+  poor to transcribe reliably).
+- **External verification sources** — the `/resources`, `/lawyers`,
+  `/law-firms`, `/judges` and `/hearings` pages link to the Ghana Bar
+  Association Lawyer Locator (`locator.ghanabar.org/lawyers` and `/chambers`,
+  10,671 lawyers listed at capture), GhaLII's Judges index
+  (`ghalii.org/judges/`, 756 judges at capture) and the Judicial Service's
+  official Judges and Magistrates list. Listings on this platform are not
+  proof of standing. Public hearing guidance follows HMCTS-style public-access
+  practice (free to check, published by the court, displayed at court
+  buildings, check latest list, contact the registry).
+- Reference tests: `src/lib/reference/*.test.ts`.
+
 ## 8. Known gaps / awaiting official decisions
 
 - **Mock data in workflow areas** — no official case, hearing, announcement,
@@ -278,8 +330,10 @@ Jurisdiction, Criminal, Land, Commercial, Financial & Economic Crime, Probate
   the official JSG publication (see *Court directory data source*).
 - **Statutory fees are placeholders** — the seeded filing fees and service
   charges are for exercising the platform; the official court fee schedule
-  and final case categories must be configured by administrators before any
-  real filing (`/portal/admin/case-types`).
+  is now available as a reference transcription at `/resources/fees`
+  (C.I. 86), but the platform's case-type fees and final case categories must
+  still be configured by administrators before any real filing
+  (`/portal/admin/case-types`).
 - **PayBay runs in sandbox** until the merchant API credentials are set;
   sandbox transactions are marked `PBY-SBX-…` and never charge anyone.
 - **Case types** are administrator-configurable (five seeded); filing

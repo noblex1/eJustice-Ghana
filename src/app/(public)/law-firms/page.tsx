@@ -48,6 +48,36 @@ export default async function LawFirmsPage({
 
       <div className="mx-auto max-w-6xl px-5 py-12 md:px-8 md:py-16">
 
+      {/* GBA chambers locator callout */}
+      <aside className="mb-8 rounded-xl border border-gold/25 bg-gradient-to-br from-paper via-white to-paper-shade p-6 shadow-sm md:p-7">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+          Verify chambers with the Ghana Bar Association
+        </p>
+        <p className="mt-2.5 text-[14.5px] leading-relaxed text-text">
+          Listings in this directory are supplied to eJustice Ghana and do not by
+          themselves confirm a firm&rsquo;s registration or the standing of its
+          lawyers. Use the Ghana Bar Association&rsquo;s official{" "}
+          <a
+            href="https://locator.ghanabar.org/chambers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
+          >
+            Chambers Locator
+          </a>{" "}
+          or its{" "}
+          <a
+            href="https://locator.ghanabar.org/lawyers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
+          >
+            Lawyer Locator
+          </a>{" "}
+          to check practitioners and chambers in good standing with the Bar.
+        </p>
+      </aside>
+
       {/* Filters */}
       <form className="mb-8 grid gap-4 rounded-xl border border-line bg-gradient-to-br from-white via-paper to-white p-7 shadow-sm md:grid-cols-[2fr_1fr_1fr_auto] md:items-end">
         <div>

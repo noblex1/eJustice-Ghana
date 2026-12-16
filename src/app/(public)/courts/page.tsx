@@ -63,6 +63,26 @@ export default async function CourtsPage({
         </p>
       </aside>
 
+      {/* Regional court codes cross-link */}
+      <div className="mb-8 flex flex-col gap-3 rounded-xl border border-line bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between md:p-6">
+        <div>
+          <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+            Looking for a court code?
+          </p>
+          <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">
+            Search the numeric court codes published by the Judicial Service of
+            Ghana for Central, Western, Western North, Brong Ahafo, Greater Accra
+            and Ashanti.
+          </p>
+        </div>
+        <Link
+          href="/courts/codes"
+          className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-ink px-5 font-label text-[11px] font-medium uppercase tracking-[0.08em] text-white transition-colors hover:bg-ink-raise"
+        >
+          Regional court codes
+        </Link>
+      </div>
+
       {/* Filters */}
       <form className="mb-8 grid gap-4 rounded-xl border border-line bg-gradient-to-br from-white via-paper to-white p-7 shadow-sm md:grid-cols-[1fr_1fr_auto] md:items-end">
         <div>

@@ -70,6 +70,39 @@ export default async function LawyersPage({
         </a>
       </div>
 
+      {/* GBA Lawyer Locator verification callout */}
+      <aside className="mb-10 rounded-xl border border-gold/25 bg-gradient-to-br from-paper via-white to-paper-shade p-6 shadow-sm md:p-7">
+        <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
+          Verify a lawyer&rsquo;s standing
+        </p>
+        <p className="mt-2.5 text-[14.5px] leading-relaxed text-text">
+          This directory lists practitioners registered on eJustice Ghana — a
+          listing here is not proof of a current practising certificate or good
+          standing. To verify standing, use the Ghana Bar Association&rsquo;s
+          official free{" "}
+          <a
+            href="https://locator.ghanabar.org/lawyers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
+          >
+            Lawyer Locator
+          </a>
+          , searchable by name, region, practice area and gender (10,671 lawyers
+          listed at the time of capture), or browse{" "}
+          <a
+            href="https://locator.ghanabar.org/chambers"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-ink underline decoration-gold underline-offset-4 transition-colors hover:text-gold"
+          >
+            GBA chambers
+          </a>
+          . The locator is run by the Ghana Bar Association; confirm directly with
+          the Bar if you need authoritative confirmation.
+        </p>
+      </aside>
+
       {/* Featured lawyers (§8) — demo-store listings with an active paid
           promotion window. Renders nothing when there are none. */}
       {featured.length > 0 && (

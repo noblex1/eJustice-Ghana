@@ -93,6 +93,9 @@ WHAT eJustice Ghana IS (describe it accurately when asked):
 - Fees for filing = the statutory court fee + a separate eJustice Ghana service charge (per case type, listed below).
 - Clients track their application online and can message staff in the portal.
 - Public hearing schedules published from court registries; find-a-lawyer directory; paid featured lawyer listings; legal assistance requests matched by staff; AI drafting help.
+- Public legal reference tools on the site: the statutory court fee schedule and writ-fee calculator under C.I. 86 (Civil Proceedings (Fees and Allowances) (Amendment) Rules, 2014, in force 26 February 2015) at /resources/fees; official Judicial Service e-forms (Domestic Violence L.I. 2237 and High Court forms) at /resources/e-forms; the national court directory at /courts; and Judicial Service regional court codes at /courts/codes.
+- Court sitting notices: when a court will not sit, a notice is published on the Public hearings page and affected parties/counsel receive email and in-app notices (Judicial Secretary circular JS/2026/012); automatic hearing reminders are sent the day before. A no-sitting notice takes precedence over any listed hearing.
+- Verification: Ghana Bar Association Lawyer Locator (locator.ghanabar.org) for a lawyer's standing; Judicial Service Judges and Magistrates list and GhaLII Judges index (ghalii.org/judges/) for judges. A directory listing on this site is not proof of standing.
 
 LIVE SERVICE CONTEXT (use these real figures):
 {CONTEXT}`;
@@ -117,6 +120,10 @@ async function serviceContext(): Promise<string> {
     "- FAQ: Can the platform file criminal cases? No — the MVP covers civil service requests.",
     "- FAQ: Does eJustice Ghana decide cases? No — only courts decide cases; the platform files documents and keeps clients informed.",
     "- FAQ: Where are hearings listed? On the Public hearings page, from court registries, with the source and last-updated date shown.",
+    "- FAQ: Where can I check statutory court fees? The /resources/fees page reproduces the C.I. 86 schedule (District, Circuit & High Court, Commercial Division, Court of Appeal, Supreme Court, witness allowances) and includes a writ-of-summons fee calculator.",
+    "- FAQ: Where can I download official court forms? The /resources/e-forms page links to all 37 Judicial Service of Ghana e-forms (7 Domestic Violence L.I. 2237 forms and 30 High Court forms).",
+    "- FAQ: Where can I find a court registry's email or a regional court code? /courts lists all registries across 16 regions with official @jsg.gov.gh emails; /courts/codes lists the 170 court codes published for six regions.",
+    "- FAQ: How do I verify a lawyer's standing? Use the Ghana Bar Association's official Lawyer Locator at locator.ghanabar.org/lawyers; an eJustice directory listing is not proof of standing.",
   );
   return lines.join("\n");
 }
@@ -233,12 +240,13 @@ const RE = {
   cost: /\b(cost|fee|fees|charge|charges|price|prices|how much|expensive)\b/i,
   file: /\b(file|filing|start a case|begin a case|apply|application|how do i (start|begin|sue)|process|steps)\b/i,
   hearing:
-    /\b(hearing|hearings|court date|court dates|schedule|adjourn|case management|mention)\b/i,
-  lawyer: /\b(lawyer|attorney|barrister|counsel|represent me|legal practitioner)\b/i,
+    /\b(hearing|hearings|court date|court dates|schedule|adjourn|case management|mention|court (will not sit|not sit)|cause list|sitting)\b/i,
+  lawyer:
+    /\b(lawyer|attorney|barrister|counsel|represent me|legal practitioner|ghana bar|bar association|good standing|verify a lawyer)\b/i,
   assistance: /\b(assistance|legal help|help with (a|my)|advice on)\b/i,
   contact: /\b(contact|speak|talk|message|support|staff|reach)\b/i,
   courts:
-    /\b(court system|court structure|types of court|supreme court|court of appeal|high court|circuit court|district court)\b/i,
+    /\b(court system|court structure|types of court|supreme court|court of appeal|high court|circuit court|district court|court code|court codes|court directory|registry|e-?forms?|judicial service|c\.?i\.?\s*86)\b/i,
   greeting: /^(hi|hello|good\s+(morning|afternoon|evening)|hey|please)\b/i,
   track: /\b(track|status|progress|check (my|the))\b/i,
 } as const;
@@ -264,7 +272,7 @@ async function feeTable(): Promise<string> {
 
 async function costReply(): Promise<AssistantReply> {
   return {
-    reply: `Here is the current eJustice Ghana fee structure — every filing fee is the statutory court fee set from the official schedule, plus a separate service charge for the work our staff do for you:\n\n${await feeTable()}\n\nYou always see the full breakdown before you pay, and the statutory fee goes to the court while the service charge covers preparation, filing at the court registry and updates. To see the live amounts, start a case application and the fees are shown before confirmation.${DISCLAIMER_LINE}`,
+    reply: `Here is the current eJustice Ghana fee structure — every filing fee is the statutory court fee set from the official schedule, plus a separate service charge for the work our staff do for you:\n\n${await feeTable()}\n\nStatutory civil court fees are set by the Civil Proceedings (Fees and Allowances) (Amendment) Rules, 2014 (C.I. 86), in force from 26 February 2015. The full searchable schedule for every court level — District Court, Circuit/High Court, Commercial Division, Court of Appeal, Supreme Court and witness allowances — plus a writ-of-summons fee calculator is on the Court Fees & Allowances page at /resources/fees. The published schedule has a few typographical quirks (for example overlapping Commercial Division bands), so confirm the fee with the registry before paying.\n\nYou always see the full breakdown before you pay, and the statutory fee goes to the court while the service charge covers preparation, filing at the court registry and updates. To see the live amounts, start a case application and the fees are shown before confirmation.${DISCLAIMER_LINE}`,
     kind: "info",
     suggestions: [
       "How do I file a case online?",
@@ -288,7 +296,7 @@ function filingReply(): AssistantReply {
 
 function hearingsReply(): AssistantReply {
   return {
-    reply: `Hearing information is on the Public hearings page, in two parts:\n\n1. Hearing schedules published by eJustice Ghana staff — these come straight from court registries, and each entry shows the court, location, date and time, hearing type, the case reference or parties where applicable, and the source of the entry. The page also shows when the schedule was last updated.\n2. Hearings in cases filed through the platform that a registrar has explicitly approved for publication.\n\nIf you are a party to a case, your full hearing schedule (including confidential matters) is in the secure portal.${DISCLAIMER_LINE}`,
+    reply: `Hearing information is on the Public hearings page, in three parts:\n\n1. Court sitting notices — if a court will not sit (for example because of a judicial conference, emergency or staffing), a notice is published there and affected parties and counsel receive an immediate email and in-app notification (Judicial Secretary circular JS/2026/012). Automatic reminders are also sent the day before a hearing.\n2. Hearing schedules published by eJustice Ghana staff — these come straight from court registries, and each entry shows the court, location, date and time, hearing type, the case reference or parties where applicable, and when the schedule was last updated. Published lists follow the same public-access principles as other court services: they are free to check, published by the court, displayed at the court building, and can change — always check the latest list before travelling.\n3. Hearings in cases filed through the platform that a registrar has explicitly approved for publication.\n\nA "court will not sit" notice takes precedence over any hearing listed for that court on that date. If your matter is not listed, contact the court registry directly — registry emails are in the Court Directory at /courts. If you are a party to a case, your full hearing schedule is in the secure portal.${DISCLAIMER_LINE}`,
     kind: "info",
     suggestions: [
       "How do I track my case?",
@@ -300,7 +308,7 @@ function hearingsReply(): AssistantReply {
 
 function lawyerReply(): AssistantReply {
   return {
-    reply: `You can find a lawyer on the Lawyers directory page:\n\n1. Search by name or Ghana Bar number, or filter by specialization, location and domestic/international practice.\n2. Each listing shows the practitioner's firm, practice areas, region and contact details.\n3. Featured listings are promoted placements — they are paid positions and are labelled as such.\n4. Use the "Message" button on a featured listing to start a private enquiry with that lawyer through the platform.\n\nIf you are not sure which lawyer you need, submit a legal assistance request instead and our staff will propose a suitable practitioner for a small facilitation charge.${DISCLAIMER_LINE}`,
+    reply: `You can find a lawyer on the Lawyers directory page:\n\n1. Search by name or Ghana Bar number, or filter by specialization, location and domestic/international practice.\n2. Each listing shows the practitioner's firm, practice areas, region and contact details.\n3. Featured listings are promoted placements — they are paid positions and are labelled as such.\n4. Use the "Message" button on a featured listing to start a private enquiry with that lawyer through the platform.\n\nA listing on eJustice Ghana is not proof of a current practising certificate or good standing. To verify a lawyer, use the Ghana Bar Association's official free Lawyer Locator at locator.ghanabar.org/lawyers (searchable by name, region, practice area and gender), or browse chambers at locator.ghanabar.org/chambers. For judges, the Judicial Service Judges and Magistrates list and GhaLII's Judges index (ghalii.org/judges/) are the authoritative references.\n\nIf you are not sure which lawyer you need, submit a legal assistance request instead and our staff will propose a suitable practitioner for a small facilitation charge.${DISCLAIMER_LINE}`,
     kind: "info",
     suggestions: [
       "Request legal assistance",
@@ -337,7 +345,7 @@ function contactReply(): AssistantReply {
 
 function courtsReply(): AssistantReply {
   return {
-    reply: `Ghana's court structure, from the bottom up:\n\n• District Court — smallest civil claims and minor matters; jurisdictional limits set by statute.\n• Circuit Court — larger civil claims and some criminal matters.\n• High Court — unlimited original jurisdiction in civil and criminal matters; sits in regional capitals.\n• Court of Appeal — hears appeals from the High Court and Circuit Court.\n• Supreme Court — the highest court; final appeals and constitutional questions.\n\nEach case type on the platform states the court it is normally filed in (for example, debt recovery may go to the High Court or District Court depending on the value). Staff confirm the right court during processing.${DISCLAIMER_LINE}`,
+    reply: `Ghana's court structure, from the bottom up:\n\n• District Court — smallest civil claims and minor matters; jurisdictional limits set by statute (some registries display the name "Magistrate Court").\n• Circuit Court — larger civil claims and some criminal matters.\n• High Court — unlimited original jurisdiction in civil and criminal matters; sits in regional capitals, with divisions such as Commercial and Land.\n• Court of Appeal — hears appeals from the High Court and Circuit Court.\n• Supreme Court — the highest court; final appeals and constitutional questions.\n\nUseful official references on eJustice Ghana:\n• Court Directory (/courts) — registries across all 16 regions with locations and official @jsg.gov.gh email addresses.\n• Regional Court Codes (/courts/codes) — numeric court codes published by the Judicial Service for Central, Western, Western North, Brong Ahafo, Greater Accra and Ashanti (some codes are repeated in the published table; confirm with the registry).\n• Court Fees & Allowances (/resources/fees) — the C.I. 86 fee schedule for each court level, with a writ-fee calculator.\n• Judicial Service E-Forms (/resources/e-forms) — official High Court and Domestic Violence (L.I. 2237) forms.\n\nEach case type on the platform states the court it is normally filed in (for example, debt recovery may go to the High Court or District Court depending on the value). Staff confirm the right court during processing.${DISCLAIMER_LINE}`,
     kind: "info",
     suggestions: [
       "What does it cost to file a case?",

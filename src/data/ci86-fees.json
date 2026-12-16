@@ -1,0 +1,1471 @@
+{
+  "source": {
+    "title": "Civil Proceedings (Fees and Allowances) (Amendment) Rules, 2014 (C.I. 86)",
+    "instrument": "C.I. 86",
+    "publisher": "Rules of Court Committee / Judicial Service of Ghana",
+    "made": "2014-12-04",
+    "inForce": "2015-02-26",
+    "replaces": "Schedule to the Civil Proceedings (Fees and Allowances) Rules, 2007 (C.I. 55)",
+    "captured": "2026-12-16",
+    "note": "Transcribed from the published C.I. 86 schedule. It substitutes a new Schedule for the Schedule to C.I. 55 (2007) and has been in force since 26 February 2015. Figures marked as quirks/notes are reproduced as printed in the source; verify current fees with the court registry before paying or quoting them."
+  },
+  "meta": {
+    "currency": "GHS",
+    "description": "Statutory court fees for civil proceedings in Ghana under C.I. 86: District Court, Circuit and High Court, High Court Commercial Division, Court of Appeal, Supreme Court and witness allowances.",
+    "disclaimer": "This is a reference transcription of the published schedule, not legal advice. Court fees can be amended and individual registries may apply the schedule differently; always confirm the fee payable with the registry or the current gazetted instrument."
+  },
+  "schedules": [
+    {
+      "id": "district",
+      "schedule": "First Schedule",
+      "rule": "Rule 2",
+      "title": "District Court Fees",
+      "parts": [
+        {
+          "title": "Part I — Writ, Motions and Others",
+          "items": [
+            {
+              "no": "1(a)",
+              "description": "Writ of Summons at the District Court where the claim is up to GH¢500.00",
+              "fee": 10
+            },
+            {
+              "no": "1(b)",
+              "description": "Writ of Summons at the District Court where the claim exceeds GH¢500.00 but up to GH¢2,500.00",
+              "fee": 30
+            },
+            {
+              "no": "1(c)",
+              "description": "Writ of Summons at the District Court where the claim exceeds GH¢2,500.00 but up to GH¢5,000.00",
+              "fee": 50
+            },
+            {
+              "no": "1(d)",
+              "description": "Writ of Summons at the District Court where the claim exceeds GH¢5,000.00 but up to GH¢20,000.00",
+              "fee": 100
+            },
+            {
+              "no": "2",
+              "description": "Statement of claim",
+              "fee": 10
+            },
+            {
+              "no": "3",
+              "description": "Affidavit of defence to civil claim in the District Court",
+              "fee": 10
+            },
+            {
+              "no": "4",
+              "description": "Counter claim",
+              "feeText": "Same rate as for Writ of Summons"
+            },
+            {
+              "no": "5(1)",
+              "description": "Each Judicial Relief at the District Court excluding the payment of money such as mesne profit, trespass declaration, among others",
+              "fee": 10
+            },
+            {
+              "no": "5(2)",
+              "description": "When judgment is awarded, fees chargeable will be levied at Entry of Judgment in accordance with rates applicable to that levied on amounts on Writs of Summons and Counter claims",
+              "feeText": "Rates applicable to Writs of Summons and Counter claims"
+            },
+            {
+              "no": "6",
+              "description": "Filing Notice of Appeal from the District Court to the High Court",
+              "fee": 20
+            },
+            {
+              "no": "7",
+              "description": "Filing of additional ground(s) of appeal from the District Court",
+              "fee": 10
+            },
+            {
+              "no": "8",
+              "description": "Filing a search at the District Court",
+              "fee": 10
+            },
+            {
+              "no": "9",
+              "description": "Motion",
+              "fee": 20
+            },
+            {
+              "no": "10",
+              "description": "Affidavit",
+              "fee": 10
+            }
+          ]
+        },
+        {
+          "title": "Part II — Probate and Administration",
+          "items": [
+            {
+              "no": "1",
+              "description": "Application for Probate or Letters of Administration for small estates before the Registrar",
+              "fee": 10
+            },
+            {
+              "no": "2",
+              "description": "Application for Probate or Letters of Administration",
+              "fee": 30
+            },
+            {
+              "no": "3",
+              "description": "Oaths of each Executor or Administrator",
+              "fee": 10
+            },
+            {
+              "no": "4",
+              "description": "Administration of Bond",
+              "fee": 10
+            },
+            {
+              "no": "5(a)",
+              "description": "Grant of Probate or Letters of Administration in small estates",
+              "fee": 30
+            },
+            {
+              "no": "5(b)",
+              "description": "Grant of Probate or Letters of Administration in estates exceeding GH¢1,000.00 but below GH¢5,000.00",
+              "fee": 70
+            },
+            {
+              "no": "5(c)",
+              "description": "Grant of Probate or Letters of Administration from GH¢5,000.00 but below GH¢510,000.00",
+              "fee": 100,
+              "note": "The published threshold is printed as “GH¢510,000.00” in the source table, which appears to be a typographical error. Confirm the applicable band with the registry.",
+              "quirk": true
+            },
+            {
+              "no": "5(d)",
+              "description": "Grant of Probate or Letters of Administration from GH¢10,000.00 but below GH¢510,000.00",
+              "fee": 150,
+              "note": "The published threshold is printed as “GH¢510,000.00” in the source table, which appears to be a typographical error. Confirm the applicable band with the registry.",
+              "quirk": true
+            },
+            {
+              "no": "6",
+              "description": "Preparing and posting each notice regarding Probate or Letters of Administration",
+              "fee": 10
+            },
+            {
+              "no": "7",
+              "description": "Preparing and swearing of Affidavit and posting of the notice regarding Probate and Letters of Administration",
+              "fee": 10
+            }
+          ]
+        },
+        {
+          "title": "Part III — Divorce and Matrimonial Causes",
+          "items": [
+            {
+              "no": "1",
+              "description": "Petition",
+              "fee": 30
+            },
+            {
+              "no": "2",
+              "description": "Answer",
+              "fee": 20
+            },
+            {
+              "no": "3",
+              "description": "Reply to answer",
+              "fee": 20
+            },
+            {
+              "no": "4",
+              "description": "Application for ancillary relief",
+              "fee": 20
+            },
+            {
+              "no": "5",
+              "description": "Application for Certificate for Divorce",
+              "fee": 20
+            },
+            {
+              "no": "6",
+              "description": "Setting down cause for trial",
+              "fee": 20
+            },
+            {
+              "no": "7",
+              "description": "Service of Notice of Trial",
+              "fee": 20
+            }
+          ]
+        },
+        {
+          "title": "Part IV — Adoption, Custody and Paternity",
+          "items": [
+            {
+              "no": "1",
+              "description": "Application for adoption",
+              "fee": 100
+            },
+            {
+              "no": "2",
+              "description": "Application for custody and paternity of children",
+              "fee": 30
+            }
+          ]
+        },
+        {
+          "title": "Part V — Execution",
+          "items": [
+            {
+              "no": "1(a)",
+              "description": "Issuing Writ of Execution against property",
+              "fee": 50
+            },
+            {
+              "no": "1(b)",
+              "description": "Issuing Writ of Possession",
+              "fee": 50
+            },
+            {
+              "no": "2",
+              "description": "Issuing Writ of Possession or Delivery",
+              "fee": 50
+            },
+            {
+              "no": "3",
+              "description": "Safe custody of property attached, per day",
+              "fee": 50
+            },
+            {
+              "no": "4",
+              "description": "Personal arrest, including arrest on Order of Committal or Attachment and where necessary conveying the person arrested to prison from place of arrest",
+              "fee": 50
+            },
+            {
+              "no": "5",
+              "description": "Sale under Execution or Distress Warrant, including the receipt of the purchase money and delivery of the property based on the amount of the purchase money",
+              "feeText": "3% of the value of the property"
+            },
+            {
+              "no": "6",
+              "description": "Service of document regarding execution by Bailiff",
+              "fee": 20
+            },
+            {
+              "no": "7",
+              "description": "Preparing and swearing Affidavit of Service by order of the Court",
+              "fee": 20
+            }
+          ]
+        },
+        {
+          "title": "Part VI — Miscellaneous",
+          "items": [
+            {
+              "no": "1",
+              "description": "Applications other than those specifically provided for",
+              "fee": 20
+            },
+            {
+              "no": "2",
+              "description": "Writ of Subpoena",
+              "fee": 20
+            },
+            {
+              "no": "3",
+              "description": "Swearing Affidavit or making Statutory Declaration except under section 18 of the Auction Sales Act, 1989 (PNDCL 230) or if not otherwise specifically charged, for each deponent",
+              "fee": 20
+            },
+            {
+              "no": "4",
+              "description": "Marking every Exhibit or Document put in evidence",
+              "fee": 5
+            },
+            {
+              "no": "5",
+              "description": "Filing document if not otherwise specifically charged",
+              "fee": 10
+            },
+            {
+              "no": "6",
+              "description": "Attesting signature of a document or execution on Deed",
+              "fee": 50
+            },
+            {
+              "no": "7",
+              "description": "Affixing the Court Seal to a document not in a proceeding",
+              "fee": 50
+            },
+            {
+              "no": "8(a)",
+              "description": "Certifying a copy of a document as an office copy, if not otherwise specifically charged — for the first twenty sheets",
+              "fee": 10
+            },
+            {
+              "no": "8(b)",
+              "description": "Certifying a copy of a document as an office copy — for each sheet after the first twenty sheets",
+              "fee": 5
+            },
+            {
+              "no": "9",
+              "description": "Each Order drawn up, together with 2 office copies and every office copy of an Order if not otherwise specifically charged",
+              "fee": 20
+            },
+            {
+              "no": "10(a)",
+              "description": "Making a copy of a document of proceedings — for the first twenty pages",
+              "fee": 10
+            },
+            {
+              "no": "10(b)",
+              "description": "Making a copy of a document of proceedings — for each page after the first twenty pages",
+              "fee": 5
+            },
+            {
+              "no": "10(c)",
+              "description": "Making a copy of a document of proceedings by direction of the Court including making up a Record of Appeal, per page",
+              "fee": 5
+            },
+            {
+              "no": "11",
+              "description": "Every Formal Decree or Entry of Judgement",
+              "fee": 10
+            },
+            {
+              "no": "12",
+              "description": "Granting Certificate of Purchase of land or any immovable property sold under a Decree",
+              "fee": 200
+            },
+            {
+              "no": "13",
+              "description": "Deposit of a Will for safe custody",
+              "fee": 50
+            },
+            {
+              "no": "14",
+              "description": "Payment of money into Court or the amount claimed",
+              "feeText": "5% of the amount paid"
+            },
+            {
+              "no": "15",
+              "description": "Withdrawal of money paid into Court by a Receiver and Manager",
+              "fee": 20
+            },
+            {
+              "no": "16",
+              "description": "Warrant for prisoner to give evidence",
+              "fee": 10
+            },
+            {
+              "no": "17",
+              "description": "Warrant of Arrest",
+              "fee": 10
+            },
+            {
+              "no": "18",
+              "description": "Warrant for Witness",
+              "fee": 10
+            },
+            {
+              "no": "19",
+              "description": "Warrant or Order of Attachment against a property",
+              "fee": 20
+            },
+            {
+              "no": "20",
+              "description": "Order of Reference to Referee",
+              "fee": 20
+            },
+            {
+              "no": "21",
+              "description": "Hearing of a reference before an Official Referee, or Deputy Official Referee, per day",
+              "fee": 20
+            },
+            {
+              "no": "22",
+              "description": "On Commission to take evidence",
+              "fee": 50
+            },
+            {
+              "no": "23",
+              "description": "Every Bond not specifically charged",
+              "fee": 50
+            },
+            {
+              "no": "24",
+              "description": "Justification of each Surety",
+              "fee": 10
+            },
+            {
+              "no": "25",
+              "description": "Filing Notice of Change of Solicitor",
+              "fee": 20
+            },
+            {
+              "no": "26",
+              "description": "Taking inventory of property by direction of the Court for each day or part of a day",
+              "fee": 20
+            },
+            {
+              "no": "27",
+              "description": "Taking and putting into writing the statement of any person by direction of the Court",
+              "fee": 20
+            },
+            {
+              "no": "28",
+              "description": "Searching the archives for each period of six months or part of six months",
+              "fee": 20
+            },
+            {
+              "no": "29",
+              "description": "Searching the archives after six months",
+              "fee": 50
+            },
+            {
+              "no": "30",
+              "description": "For an officer of Court accompanying a Judge or Referee to view Land (beside traveling expenses) from each party",
+              "fee": 20
+            },
+            {
+              "no": "31",
+              "description": "For drawing bill of costs when directed by the Court for every sheet",
+              "fee": 10
+            },
+            {
+              "no": "32",
+              "description": "For taxing cost",
+              "fee": 30
+            },
+            {
+              "no": "33(a)",
+              "description": "Where a duty under this part is performed or a document is to be served at a greater distance more than twenty-five kilometers from the Court — first to be paid",
+              "fee": 30
+            },
+            {
+              "no": "33(b)",
+              "description": "Where a duty under this part is performed or a document is to be served at a greater distance more than twenty-five kilometers from the Court — in addition to any other fee, for each kilometer",
+              "fee": 20
+            },
+            {
+              "no": "34",
+              "description": "Service of process by private process server",
+              "fee": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "circuit-high",
+      "schedule": "First Schedule (continued)",
+      "rule": "Rule 2",
+      "title": "Circuit Court and High Court Fees",
+      "parts": [
+        {
+          "title": "Part I — Writ, Motions and Others",
+          "items": [
+            {
+              "no": "1(1)(a)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢5,000.00 but does not exceed GH¢7,000.00",
+              "fee": 50
+            },
+            {
+              "no": "1(1)(b)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢7,000.00 but does not exceed GH¢9,000.00",
+              "fee": 100
+            },
+            {
+              "no": "1(1)(c)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢9,000.00 but does not exceed GH¢10,000.00",
+              "fee": 200
+            },
+            {
+              "no": "1(1)(d)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢10,000.00 but does not exceed GH¢50,000.00",
+              "fee": 300
+            },
+            {
+              "no": "1(1)(e)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢50,000.00 but does not exceed GH¢100,000.00",
+              "fee": 500
+            },
+            {
+              "no": "1(1)(f)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢100,000.00 but does not exceed GH¢500,000.00",
+              "fee": 1000
+            },
+            {
+              "no": "1(1)(g)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢500,000.00 but does not exceed GH¢1,000,000.00",
+              "fee": 1500
+            },
+            {
+              "no": "1(1)(h)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢1,000,000.00 but does not exceed GH¢2,500,000.00",
+              "fee": 2500
+            },
+            {
+              "no": "1(1)(i)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢2,500,000.00 but does not exceed GH¢5,000,000.00",
+              "fee": 3500
+            },
+            {
+              "no": "1(1)(j)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢5,000,000.00 but does not exceed GH¢10,000,000.00",
+              "fee": 5000
+            },
+            {
+              "no": "1(1)(k)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢10,000,000.00 but does not exceed GH¢20,000,000.00",
+              "fee": 6500
+            },
+            {
+              "no": "1(1)(l)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢20,000,000.00 but does not exceed GH¢50,000,000.00",
+              "fee": 10000
+            },
+            {
+              "no": "1(1)(m)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢50,000,000.00 but does not exceed GH¢100,000,000.00",
+              "fee": 12000
+            },
+            {
+              "no": "1(1)(n)",
+              "description": "Writ of Summons at the Circuit Court and High Court where the claim exceeds GH¢100,000,000.00",
+              "fee": 20000
+            },
+            {
+              "no": "1(2)",
+              "description": "A mandatory administrative fee shall be charged on all Claims and Counter claims if the writ or originating process is filed at the automated fast track and other specialized courts other than the Commercial Court",
+              "fee": 50
+            },
+            {
+              "no": "2",
+              "description": "Appearance to writ in the Circuit Court and the High Court",
+              "fee": 50
+            },
+            {
+              "no": "3",
+              "description": "Statement of Defence to civil claim in the Circuit Court and the High Court",
+              "fee": 50
+            },
+            {
+              "no": "4",
+              "description": "Counter claim",
+              "feeText": "Same rate as for Writ of Summons"
+            },
+            {
+              "no": "5(1)",
+              "description": "Each Judicial Relief at the Circuit Court and the High Court excluding the payment of money such as mesne profit, trespass, declaration, among others",
+              "fee": 30
+            },
+            {
+              "no": "5(2)",
+              "description": "Fees will also be charged at Entry of Judgment in accordance with rates applicable to Writs of Summons",
+              "feeText": "Rates applicable to Writs of Summons"
+            },
+            {
+              "no": "6",
+              "description": "Application for Directions and additional directions at the Circuit and High Court",
+              "fee": 50
+            },
+            {
+              "no": "7",
+              "description": "Petition to challenge validity of Elections of Parliamentary Candidate to the High Court",
+              "fee": 2000
+            },
+            {
+              "no": "8",
+              "description": "Filing an Answer in a Parliamentary Election Petition",
+              "fee": 2000
+            },
+            {
+              "no": "9",
+              "description": "Filing a search at the Circuit Court and the High Court",
+              "fee": 20
+            },
+            {
+              "no": "10",
+              "description": "Application for Judicial Review at the High Court",
+              "fee": 200
+            },
+            {
+              "no": "11",
+              "description": "Motion with affidavit",
+              "fee": 50
+            },
+            {
+              "no": "12",
+              "description": "Affidavit",
+              "fee": 50
+            }
+          ]
+        },
+        {
+          "title": "Part II — Probate and Administration",
+          "items": [
+            {
+              "no": "1",
+              "description": "Application for Probate or Letters of Administration",
+              "fee": 50
+            },
+            {
+              "no": "2",
+              "description": "Oath of each Executor or Administratrix",
+              "fee": 10
+            },
+            {
+              "no": "3",
+              "description": "Administration of Bond",
+              "fee": 10
+            },
+            {
+              "no": "4",
+              "description": "Grant of Probate or Letters of Administration",
+              "feeText": "3% of the value of the estate"
+            },
+            {
+              "no": "5",
+              "description": "Preparing and posting of each notice of Letters of Administration",
+              "fee": 20
+            },
+            {
+              "no": "6",
+              "description": "Preparing and swearing of Affidavit and posting of Notice of Letters of Administration",
+              "fee": 20
+            }
+          ]
+        },
+        {
+          "title": "Part III — Divorce and Matrimonial Causes",
+          "items": [
+            {
+              "no": "1",
+              "description": "Petition",
+              "fee": 50
+            },
+            {
+              "no": "2",
+              "description": "Answer",
+              "fee": 50
+            },
+            {
+              "no": "3",
+              "description": "Reply to answer",
+              "fee": 50
+            },
+            {
+              "no": "4(1)",
+              "description": "Application for ancillary relief will attract fees as in Judicial Relief — where the claim is unliquidated, each relief",
+              "fee": 50
+            },
+            {
+              "no": "4(2)",
+              "description": "Application for ancillary relief will attract fees as in Judicial Relief — where the claim is liquidated, the fee will be based on the judgment awarded",
+              "fee": 50
+            },
+            {
+              "no": "5",
+              "description": "Certificate of Registrar",
+              "fee": 50
+            },
+            {
+              "no": "6",
+              "description": "Application for Certificate for Divorce",
+              "fee": 50
+            },
+            {
+              "no": "7",
+              "description": "Setting down cause for trial",
+              "fee": 50
+            },
+            {
+              "no": "8",
+              "description": "Application for medical examination",
+              "fee": 50
+            },
+            {
+              "no": "9",
+              "description": "Service of Notice of Trial",
+              "fee": 50
+            }
+          ]
+        },
+        {
+          "title": "Part IV — Adoption, Custody and Paternity",
+          "items": [
+            {
+              "no": "1",
+              "description": "Application or Summons for adoption (custody and paternity) of children",
+              "fee": 200
+            },
+            {
+              "no": "2",
+              "description": "Application or Summons for custody and paternity of children",
+              "fee": 100
+            }
+          ]
+        },
+        {
+          "title": "Part V — Execution",
+          "items": [
+            {
+              "no": "1(a)",
+              "description": "Issuing Writ of Execution against property",
+              "fee": 100
+            },
+            {
+              "no": "1(b)",
+              "description": "Issuing Writ of Possession",
+              "fee": 100
+            },
+            {
+              "no": "2",
+              "description": "Issuing Writ of Possession or Delivery",
+              "fee": 100
+            },
+            {
+              "no": "3",
+              "description": "Safe custody of property attached, per day",
+              "fee": 20
+            },
+            {
+              "no": "4",
+              "description": "Personal arrest, including arrest on Order of Committal or attachment and where necessary conveying the person arrested to prison from place of arrest",
+              "fee": 100
+            },
+            {
+              "no": "5",
+              "description": "For sale under execution or distress warrant, including the receipt of the purchase money and delivery of the property on the amount of the purchase money",
+              "feeText": "3% of the value of the property"
+            },
+            {
+              "no": "6",
+              "description": "Service of document regarding execution by Bailiff",
+              "fee": 50
+            },
+            {
+              "no": "7",
+              "description": "Preparing and swearing Affidavit of Service by order of the Court",
+              "fee": 50
+            },
+            {
+              "no": "8",
+              "description": "Writ of Subpoena",
+              "fee": 50
+            },
+            {
+              "no": "9",
+              "description": "Swearing Affidavit or making Statutory Declaration except under section 18 of the Auction Sales Act, 1989 (PNDCL 230) or if not otherwise specifically charged, for each deponent",
+              "fee": 50
+            },
+            {
+              "no": "10",
+              "description": "Marking every exhibit or document put in evidence",
+              "fee": 10
+            },
+            {
+              "no": "11",
+              "description": "Filing document if not otherwise specifically charged",
+              "fee": 10
+            },
+            {
+              "no": "12",
+              "description": "Attesting signature of a document or execution on Deed",
+              "fee": 50
+            },
+            {
+              "no": "13",
+              "description": "Affixing the Court Seal to a document not in a proceeding",
+              "fee": 50
+            },
+            {
+              "no": "14(a)",
+              "description": "Certifying a copy of a document as an office copy, if not otherwise specifically charged — for the first twenty sheets",
+              "fee": 10
+            },
+            {
+              "no": "14(b)",
+              "description": "Certifying a copy of a document as an office copy — for each sheet after the first twenty sheets",
+              "fee": 5
+            },
+            {
+              "no": "15",
+              "description": "Each Order drawn up, together with 2 office copies and every office copy of an Order if not otherwise specifically charged",
+              "fee": 50
+            },
+            {
+              "no": "16(a)",
+              "description": "Making a copy of a document of proceedings — for the first twenty pages",
+              "fee": 20
+            },
+            {
+              "no": "16(b)",
+              "description": "Making a copy of a document of proceedings — for each page after the first twenty pages",
+              "fee": 10
+            },
+            {
+              "no": "16(c)",
+              "description": "Making a copy of a document of proceedings by direction of the Court including making up a Record of Appeal, per page",
+              "fee": 10
+            },
+            {
+              "no": "17",
+              "description": "Every Formal Decree or Entry of Judgement",
+              "fee": 20
+            },
+            {
+              "no": "18",
+              "description": "Granting Certificate of Purchase of land or any immovable property sold under a decree",
+              "fee": 500
+            },
+            {
+              "no": "19",
+              "description": "Deposit of a Will for safe custody",
+              "fee": 50
+            },
+            {
+              "no": "20",
+              "description": "Payment of money into Court or the amount claimed",
+              "feeText": "5% of the amount paid"
+            },
+            {
+              "no": "21",
+              "description": "Withdrawal of money paid into Court by a Receiver and Manager",
+              "fee": 50
+            },
+            {
+              "no": "22",
+              "description": "Issuing writ of Habeas Corpus",
+              "fee": 10
+            },
+            {
+              "no": "23",
+              "description": "Warrant for prisoner to give evidence",
+              "fee": 10
+            },
+            {
+              "no": "24",
+              "description": "Warrant of Arrest",
+              "fee": 10
+            },
+            {
+              "no": "25",
+              "description": "Warrant for Witness",
+              "fee": 10
+            },
+            {
+              "no": "26",
+              "description": "Warrant or Order of Attachment against a property",
+              "fee": 50
+            },
+            {
+              "no": "27",
+              "description": "Order of Reference to Referee",
+              "fee": 100
+            },
+            {
+              "no": "28",
+              "description": "Hearing of a reference before an Official Referee, or Deputy Official Referee, per day",
+              "fee": 100
+            },
+            {
+              "no": "29",
+              "description": "On Commission to take evidence",
+              "fee": 100
+            },
+            {
+              "no": "30",
+              "description": "Every Bond not specifically charged",
+              "fee": 200
+            },
+            {
+              "no": "31",
+              "description": "Justification of each surety",
+              "fee": 20
+            },
+            {
+              "no": "32",
+              "description": "Filing Notice of Change of Solicitor",
+              "fee": 30
+            },
+            {
+              "no": "33",
+              "description": "Writ of foreign attachment",
+              "fee": 500
+            },
+            {
+              "no": "34",
+              "description": "Taking inventory of property by direction of the Court for each day",
+              "fee": 50
+            },
+            {
+              "no": "34 (second item)",
+              "description": "Taking and putting into writing the statement of any person by direction of the Court",
+              "fee": 50,
+              "note": "The published schedule repeats the item number 34 for this entry.",
+              "quirk": true
+            },
+            {
+              "no": "35",
+              "description": "Searching the archives for each period of six months or part of six months",
+              "fee": 50
+            },
+            {
+              "no": "36",
+              "description": "Searching the archives after six months",
+              "fee": 100
+            },
+            {
+              "no": "37",
+              "description": "For an officer of Court accompanying a Judge or Referee to view Land (beside traveling expenses) from each Party",
+              "fee": 30
+            },
+            {
+              "no": "38",
+              "description": "For drawing bill of costs when directed by the Court for every sheet",
+              "fee": 20
+            },
+            {
+              "no": "39",
+              "description": "For taxing cost",
+              "fee": 100
+            },
+            {
+              "no": "40(a)",
+              "description": "Where a duty under this part is performed or a document is to be served at a greater distance more than twenty-five kilometers from the Court — first to be paid",
+              "fee": 30
+            },
+            {
+              "no": "40(b)",
+              "description": "Where a duty under this part is performed or a document is to be served at a greater distance more than twenty-five kilometers from the Court — in addition to any other fee, for each kilometer",
+              "fee": 20
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commercial",
+      "schedule": "Second Schedule",
+      "rule": "Rule 3",
+      "title": "High Court (Commercial Division) Fees",
+      "parts": [
+        {
+          "title": "Commercial Division Fees",
+          "items": [
+            {
+              "no": "1(a)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim does not exceed GH¢20,000.00",
+              "fee": 300,
+              "note": "The published bands overlap: band (a) covers claims up to GH¢20,000.00 while band (b) starts at “exceeds GH¢10,000.00”. This calculator follows the published order, so a claim up to GH¢20,000.00 falls in band (a).",
+              "quirk": true
+            },
+            {
+              "no": "1(b)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢10,000.00 but does not exceed GH¢50,000.00",
+              "fee": 500,
+              "note": "Overlaps band (a) between GH¢10,000.00 and GH¢20,000.00 as published.",
+              "quirk": true
+            },
+            {
+              "no": "1(c)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢50,000.00 but does not exceed GH¢100,000.00",
+              "fee": 1000
+            },
+            {
+              "no": "1(d)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢100,000.00 but does not exceed GH¢500,000.00",
+              "fee": 2000
+            },
+            {
+              "no": "1(e)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢500,000.00 but does not exceed GH¢1,000,000.00",
+              "fee": 3000
+            },
+            {
+              "no": "1(f)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢1,000,000.00 but does not exceed GH¢2,500,000.00",
+              "fee": 5000
+            },
+            {
+              "no": "1(g)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢2,500,000.00 but does not exceed GH¢5,000,000.00",
+              "fee": 7000
+            },
+            {
+              "no": "1(h)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢5,000,000.00 but does not exceed GH¢100,000,000.00",
+              "fee": 10000
+            },
+            {
+              "no": "1(i)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢100,000,000.00 but does not exceed GH¢200,000,000.00",
+              "fee": 15000
+            },
+            {
+              "no": "1(j)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢200,000,000.00 but does not exceed GH¢500,000,000.00",
+              "fee": 20000
+            },
+            {
+              "no": "1(k)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds GH¢500,000,000.00 but does not exceed GH¢1,000,000,000.00",
+              "fee": 30000
+            },
+            {
+              "no": "1(l)",
+              "description": "Writ of Summons or Counter claims at the Commercial Division of the High Court where the claim exceeds one billion cedis (GH¢1,000,000,000.00)",
+              "fee": 50000
+            },
+            {
+              "no": "2",
+              "description": "Statement of claim",
+              "fee": 30
+            },
+            {
+              "no": "3",
+              "description": "An administrative fee shall be charged on all Claims and Counter claims",
+              "fee": 200
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "court-of-appeal",
+      "schedule": "Third Schedule",
+      "rule": "Rule 4",
+      "title": "Court of Appeal Fees",
+      "parts": [
+        {
+          "title": "Court of Appeal Fees",
+          "items": [
+            {
+              "no": "1",
+              "description": "Filing Notice of Appeal against a final judgement or decision",
+              "fee": 100
+            },
+            {
+              "no": "2",
+              "description": "Respondent's Notice of Intention to contend that decision of Court below be varied",
+              "fee": 100
+            },
+            {
+              "no": "3",
+              "description": "Filing Notice of Appeal against Interlocutory Order or decision",
+              "fee": 70
+            },
+            {
+              "no": "4",
+              "description": "Motion for Special Leave to Appeal",
+              "fee": 100
+            },
+            {
+              "no": "5",
+              "description": "Filing Notice of Appeal where special leave is granted",
+              "fee": 200
+            },
+            {
+              "no": "6",
+              "description": "Bond to secure cost of appeal",
+              "fee": 50
+            },
+            {
+              "no": "7",
+              "description": "Settling record of appeal",
+              "fee": 50
+            },
+            {
+              "no": "8(a)",
+              "description": "Filing Motion for extension of time — where time has not yet expired",
+              "fee": 50
+            },
+            {
+              "no": "8(b)",
+              "description": "Filing Motion for extension of time — where time has already expired",
+              "fee": 100
+            },
+            {
+              "no": "9",
+              "description": "Filing any Motion accompanied by an affidavit not otherwise provided for",
+              "fee": 100
+            },
+            {
+              "no": "10",
+              "description": "Filing amended or additional grounds of appeal",
+              "fee": 100
+            },
+            {
+              "no": "11",
+              "description": "Amending or adding to grounds of appeal by leave or direction",
+              "fee": 100
+            },
+            {
+              "no": "12",
+              "description": "Filing Motion to restore appeal dismissed under rule 18(3) of the Court of Appeal Rules, 1997 (C.I. 19) or appeal struck out under rule 20(2) of C.I. 19",
+              "fee": 300
+            },
+            {
+              "no": "13",
+              "description": "Filing Motion to set aside and re-hear appeal determined ex parte",
+              "fee": 300
+            },
+            {
+              "no": "14",
+              "description": "Filing Motion to set aside taxing officer's decision or Order",
+              "fee": 100
+            },
+            {
+              "no": "15",
+              "description": "Every certificate of the Order of the Court made on the final determination of appeals",
+              "fee": 100
+            },
+            {
+              "no": "16",
+              "description": "Filing every document or exhibit",
+              "fee": 10
+            },
+            {
+              "no": "17(a)",
+              "description": "Office copies of any document — for the first twenty sheets",
+              "fee": 10
+            },
+            {
+              "no": "17(b)",
+              "description": "Office copies of any document — each sheet after the first twenty sheets",
+              "fee": 5
+            },
+            {
+              "no": "18",
+              "description": "Lodging a bill of costs for taxation including for the first twenty folios",
+              "fee": 20
+            },
+            {
+              "no": "19",
+              "description": "For every ten folios or part of ten folios after the first twenty folios",
+              "fee": 10
+            },
+            {
+              "no": "20",
+              "description": "Filing a search at the Court of Appeal",
+              "fee": 50
+            },
+            {
+              "no": "21",
+              "description": "Filing a Statement of Case",
+              "fee": 100
+            },
+            {
+              "no": "22",
+              "description": "Affidavit",
+              "fee": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supreme",
+      "schedule": "Fourth Schedule",
+      "rule": "Rule 5",
+      "title": "Supreme Court Fees",
+      "parts": [
+        {
+          "title": "Supreme Court Fees",
+          "items": [
+            {
+              "no": "1",
+              "description": "Writ to invoke Original Jurisdiction",
+              "fee": 300
+            },
+            {
+              "no": "2",
+              "description": "Motion to invoke the Supervisory Jurisdiction, Affidavit and Statement of Case generally",
+              "fee": 300
+            },
+            {
+              "no": "3",
+              "description": "Motion for Review, Affidavit and Statement of Case",
+              "fee": 500
+            },
+            {
+              "no": "4",
+              "description": "Petition to challenge election of President",
+              "fee": 5000
+            },
+            {
+              "no": "5",
+              "description": "Filing of Statement of Case",
+              "fee": 300
+            },
+            {
+              "no": "6",
+              "description": "Application for Leave or for Amendment or for Extension of time",
+              "fee": 200
+            },
+            {
+              "no": "7",
+              "description": "Application generally",
+              "fee": 100
+            },
+            {
+              "no": "8",
+              "description": "Filing of Document(s) as exhibits attached to an Affidavit or Statement of Case",
+              "fee": 20
+            },
+            {
+              "no": "9",
+              "description": "Service of Document",
+              "fee": 50
+            },
+            {
+              "no": "10",
+              "description": "Motion to Relist an appeal",
+              "fee": 200
+            },
+            {
+              "no": "11",
+              "description": "Affidavit",
+              "fee": 50
+            },
+            {
+              "no": "12",
+              "description": "A search at the Supreme Court",
+              "fee": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "witness-allowance",
+      "schedule": "Fifth Schedule",
+      "rule": "Rule 6",
+      "title": "Witness Allowance",
+      "parts": [
+        {
+          "title": "Witness Allowance",
+          "items": [
+            {
+              "no": "1",
+              "description": "District Court (per day)",
+              "fee": 10
+            },
+            {
+              "no": "2",
+              "description": "Circuit Court (per day)",
+              "fee": 20
+            },
+            {
+              "no": "3",
+              "description": "High Court (per day)",
+              "fee": 30
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "writFees": {
+    "district": {
+      "label": "District Court",
+      "scheduleId": "district",
+      "itemNo": "1",
+      "bands": [
+        {
+          "min": null,
+          "max": 500,
+          "fee": 10,
+          "text": "is up to GH¢500.00"
+        },
+        {
+          "min": 500,
+          "max": 2500,
+          "fee": 30,
+          "text": "exceeds GH¢500.00 but up to GH¢2,500.00"
+        },
+        {
+          "min": 2500,
+          "max": 5000,
+          "fee": 50,
+          "text": "exceeds GH¢2,500.00 but up to GH¢5,000.00"
+        },
+        {
+          "min": 5000,
+          "max": 20000,
+          "fee": 100,
+          "text": "exceeds GH¢5,000.00 but up to GH¢20,000.00"
+        }
+      ]
+    },
+    "circuit-high": {
+      "label": "Circuit Court / High Court",
+      "scheduleId": "circuit-high",
+      "itemNo": "1(1)",
+      "bands": [
+        {
+          "min": 5000,
+          "max": 7000,
+          "fee": 50,
+          "text": "exceeds GH¢5,000.00 but does not exceed GH¢7,000.00"
+        },
+        {
+          "min": 7000,
+          "max": 9000,
+          "fee": 100,
+          "text": "exceeds GH¢7,000.00 but does not exceed GH¢9,000.00"
+        },
+        {
+          "min": 9000,
+          "max": 10000,
+          "fee": 200,
+          "text": "exceeds GH¢9,000.00 but does not exceed GH¢10,000.00"
+        },
+        {
+          "min": 10000,
+          "max": 50000,
+          "fee": 300,
+          "text": "exceeds GH¢10,000.00 but does not exceed GH¢50,000.00"
+        },
+        {
+          "min": 50000,
+          "max": 100000,
+          "fee": 500,
+          "text": "exceeds GH¢50,000.00 but does not exceed GH¢100,000.00"
+        },
+        {
+          "min": 100000,
+          "max": 500000,
+          "fee": 1000,
+          "text": "exceeds GH¢100,000.00 but does not exceed GH¢500,000.00"
+        },
+        {
+          "min": 500000,
+          "max": 1000000,
+          "fee": 1500,
+          "text": "exceeds GH¢500,000.00 but does not exceed GH¢1,000,000.00"
+        },
+        {
+          "min": 1000000,
+          "max": 2500000,
+          "fee": 2500,
+          "text": "exceeds GH¢1,000,000.00 but does not exceed GH¢2,500,000.00"
+        },
+        {
+          "min": 2500000,
+          "max": 5000000,
+          "fee": 3500,
+          "text": "exceeds GH¢2,500,000.00 but does not exceed GH¢5,000,000.00"
+        },
+        {
+          "min": 5000000,
+          "max": 10000000,
+          "fee": 5000,
+          "text": "exceeds GH¢5,000,000.00 but does not exceed GH¢10,000,000.00"
+        },
+        {
+          "min": 10000000,
+          "max": 20000000,
+          "fee": 6500,
+          "text": "exceeds GH¢10,000,000.00 but does not exceed GH¢20,000,000.00"
+        },
+        {
+          "min": 20000000,
+          "max": 50000000,
+          "fee": 10000,
+          "text": "exceeds GH¢20,000,000.00 but does not exceed GH¢50,000,000.00"
+        },
+        {
+          "min": 50000000,
+          "max": 100000000,
+          "fee": 12000,
+          "text": "exceeds GH¢50,000,000.00 but does not exceed GH¢100,000,000.00"
+        },
+        {
+          "min": 100000000,
+          "max": null,
+          "fee": 20000,
+          "text": "exceeds GH¢100,000,000.00"
+        }
+      ]
+    },
+    "commercial": {
+      "label": "High Court (Commercial Division)",
+      "scheduleId": "commercial",
+      "itemNo": "1",
+      "bands": [
+        {
+          "min": null,
+          "max": 20000,
+          "fee": 300,
+          "text": "does not exceed GH¢20,000.00"
+        },
+        {
+          "min": 10000,
+          "max": 50000,
+          "fee": 500,
+          "text": "exceeds GH¢10,000.00 but does not exceed GH¢50,000.00",
+          "quirk": true
+        },
+        {
+          "min": 50000,
+          "max": 100000,
+          "fee": 1000,
+          "text": "exceeds GH¢50,000.00 but does not exceed GH¢100,000.00"
+        },
+        {
+          "min": 100000,
+          "max": 500000,
+          "fee": 2000,
+          "text": "exceeds GH¢100,000.00 but does not exceed GH¢500,000.00"
+        },
+        {
+          "min": 500000,
+          "max": 1000000,
+          "fee": 3000,
+          "text": "exceeds GH¢500,000.00 but does not exceed GH¢1,000,000.00"
+        },
+        {
+          "min": 1000000,
+          "max": 2500000,
+          "fee": 5000,
+          "text": "exceeds GH¢1,000,000.00 but does not exceed GH¢2,500,000.00"
+        },
+        {
+          "min": 2500000,
+          "max": 5000000,
+          "fee": 7000,
+          "text": "exceeds GH¢2,500,000.00 but does not exceed GH¢5,000,000.00"
+        },
+        {
+          "min": 5000000,
+          "max": 100000000,
+          "fee": 10000,
+          "text": "exceeds GH¢5,000,000.00 but does not exceed GH¢100,000,000.00"
+        },
+        {
+          "min": 100000000,
+          "max": 200000000,
+          "fee": 15000,
+          "text": "exceeds GH¢100,000,000.00 but does not exceed GH¢200,000,000.00"
+        },
+        {
+          "min": 200000000,
+          "max": 500000000,
+          "fee": 20000,
+          "text": "exceeds GH¢200,000,000.00 but does not exceed GH¢500,000,000.00"
+        },
+        {
+          "min": 500000000,
+          "max": 1000000000,
+          "fee": 30000,
+          "text": "exceeds GH¢500,000,000.00 but does not exceed GH¢1,000,000,000.00"
+        },
+        {
+          "min": 1000000000,
+          "max": null,
+          "fee": 50000,
+          "text": "exceeds one billion cedis (GH¢1,000,000,000.00)"
+        }
+      ]
+    }
+  }
+}
