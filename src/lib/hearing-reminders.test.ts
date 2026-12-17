@@ -81,6 +81,7 @@ describe("reminder window resolution", () => {
 
     // Registry schedule entry linked to a platform case by reference.
     const entry = source.scheduledHearings[0]!;
+    entry.published = true;
     entry.courtId = "c-kum-hi";
     entry.courtName = "High Court, Kumasi";
     entry.caseRef = "EJ-2026-000002";

@@ -11,6 +11,11 @@ import type { DraftRecord, Judgment, LawyerListing, Notification, PracticeArea, 
 import { canViewCase, userHasCourt } from "./permissions";
 import { COURT_LEVEL_META, appealTargetsFor, courtsOf, sortCourtsByLevel } from "./court-levels";
 import { isSupabaseDataMode, serviceSupabase } from "./supabase/server";
+import {
+  isDemoCase,
+  isDemoJudgment,
+  isDemoResource,
+} from "./demo/markers";
 
 export interface CourtFilters {
   region?: string;
@@ -42,7 +47,7 @@ export const getCourt = cache((id: string): Court | undefined => {
 
 export const listApprovedResources = cache((): PublicResource[] =>
   getDB()
-    .resources.filter((r) => r.approved)
+    .resources.filter((r) => r.approved && !isDemoResource(r))
     .sort((a, b) => a.title.localeCompare(b.title)),
 );
 
@@ -101,7 +106,11 @@ export interface PublicHearingView {
 export const listPublicHearings = cache((): PublicHearingView[] => {
   const db = getDB();
   return db.hearings
-    .filter((h) => h.isPublic && h.status !== "held" && h.status !== "vacated")
+    .filter((h) => {
+      if (!h.isPublic || h.status === "held" || h.status === "vacated") return false;
+      const kase = db.cases.find((c) => c.id === h.caseId);
+      return !kase || !isDemoCase(kase);
+    })
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
     .map((hearing) => ({
       hearing,
@@ -203,7 +212,7 @@ export const searchJudgments = cache((q?: string): (Judgment & { court?: Court }
     .filter(Boolean);
   return db.judgments
     .filter((j) => {
-      if (!j.approved) return false;
+      if (!j.approved || isDemoJudgment(j)) return false;
       if (words.length === 0) return true;
       const hay = `${j.title} ${j.summary} ${j.body} ${j.caseRef ?? ""}`.toLowerCase();
       return words.every((w) => hay.includes(w));

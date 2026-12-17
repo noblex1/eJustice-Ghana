@@ -65,7 +65,7 @@ export default async function AcceptInvitePage({
               <li>Your dashboard opens for your role — keep the new password safe.</li>
             </ol>
             <p className="mt-4 rounded-lg border border-gold/30 bg-gold/10 px-4 py-3 text-[13px] font-medium text-ink" role="status">
-              Demo mode notice: Brevo email delivery is not configured, so the
+              Email delivery is not configured on this server, so the
               temporary password for this invitation is{" "}
               <code className="rounded bg-white px-1.5 py-0.5 text-[13px] tracking-[0.06em]">
                 {invitation.tempPassword}

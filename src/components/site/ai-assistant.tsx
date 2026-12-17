@@ -604,10 +604,9 @@ export function AiAssistant() {
                 maxLength={2000}
               />
               <div className="flex items-center justify-between gap-2 px-1">
-                <p className="text-[10px] leading-tight text-muted">
-                  AI-generated — not legal advice.
+                <p className="text-[10px] leading-tight text-muted tabular-nums">
                   {input.length > 1700 && (
-                    <span className="ml-1 text-bronze-deep tabular-nums">
+                    <span className="text-bronze-deep">
                       {input.length}/2000
                     </span>
                   )}

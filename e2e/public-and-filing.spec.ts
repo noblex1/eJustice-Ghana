@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 /**
  * Critical journey 1: public browsing without an account.
- * All seeded content is clearly-labelled demo data.
+ * Public pages show official reference data (court directory, cause list).
  */
 test.describe("public portal", () => {
   test("home page shows the brand and portal sections", async ({ page }) => {
@@ -31,10 +31,13 @@ test.describe("public portal", () => {
     await expect(page.getByText("High Court - Land")).toBeVisible();
   });
 
-  test("public hearings page lists only approved hearings", async ({ page }) => {
+  test("public hearings page shows the official cause list", async ({ page }) => {
     await page.goto("/hearings");
-    // Hearing h-1 is seeded public; h-2 is private and must never appear.
-    await expect(page.locator("body")).toContainText("Public hearings");
+    await expect(page.locator("body")).toContainText("Public Hearings");
+    await expect(page.getByRole("heading", { name: "High Court Three (3), Koforidua" })).toBeVisible();
+    await expect(page.locator("body")).toContainText("14 December 2026 – 18 December 2026");
+    await expect(page.locator("body")).toContainText("ANTHONY ATACHIE");
+    await expect(page.locator("body")).not.toContainText("Demo");
   });
 });
 

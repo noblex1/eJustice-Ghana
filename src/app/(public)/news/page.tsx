@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { getLawNewsFeed } from "@/lib/news";
 import { fmtDateTime } from "@/lib/format";
-import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/page-header";
 import { RefreshNewsButton } from "./refresh-button";
 
@@ -22,7 +21,7 @@ export default async function NewsPage() {
             Legal News
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-[17px] leading-relaxed text-white/75">
-            Curated coverage of Ghana's legal system, court proceedings, judicial developments, and the rule of law.
+            Curated coverage of Ghana&apos;s legal system, court proceedings, judicial developments, and the rule of law.
           </p>
         </div>
       </section>
@@ -49,7 +48,8 @@ export default async function NewsPage() {
 
       {feed.articles.length === 0 ? (
         <p className="text-muted" role="status">
-          No law-related stories are available right now. The feed retries automatically.
+          {feed.notice ??
+            "No law-related stories are available right now. The feed retries automatically."}
         </p>
       ) : (
         <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -108,11 +108,11 @@ export default async function NewsPage() {
       )}
 
       <p className="mt-10 text-[14px] leading-relaxed text-muted">
-        News content is provided for informational purposes and does not constitute legal advice or official court records.{" "}
+        News headlines link to the originating publishers, who retain all rights in their reporting.{" "}
         <Link href="/courts" className="underline decoration-gold underline-offset-2 transition-colors hover:text-ink">
           Browse the court directory
         </Link>{" "}
-        for official information.
+        for official court information.
       </p>
     </div>
     </>

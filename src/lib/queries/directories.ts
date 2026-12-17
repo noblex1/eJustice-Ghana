@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { getDB } from "@/lib/demo/store";
+import { isDemoLawyer } from "@/lib/demo/markers";
 import type { LawyerListing, Region } from "@/lib/types";
 
 /**
@@ -76,6 +77,7 @@ function demoLawyerRows(): DemoLawyerRow[] {
   const db = getDB();
   return db.lawyers
     .filter(isPublished)
+    .filter((l) => !isDemoLawyer(l))
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((l) => ({
       id: l.id,

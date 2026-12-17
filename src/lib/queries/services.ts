@@ -37,6 +37,7 @@ import {
   canViewAssistanceRequest,
 } from "../permissions";
 import { isSupabaseDataMode } from "../supabase/server";
+import { isDemoLawyer, isDemoScheduledHearing } from "../demo/markers";
 import {
   getAssistanceRequestSb,
   getCaseTypeSb,
@@ -537,7 +538,9 @@ export const listPublishedScheduledHearings = cache(
     if (isSupabaseDataMode()) {
       // upcomingOnly = published && status "scheduled" && scheduledAt >= now,
       // ordered ascending — identical to the demo filter below.
-      const rows = await listScheduledHearingsSb({ upcomingOnly: true });
+      const rows = (await listScheduledHearingsSb({ upcomingOnly: true })).filter(
+        (h) => !isDemoScheduledHearing(h),
+      );
       let filtered = rows;
       if (f.courtId) filtered = filtered.filter((h) => h.courtId === f.courtId);
       if (f.region) filtered = filtered.filter((h) => h.region === f.region);
@@ -561,7 +564,11 @@ export const listPublishedScheduledHearings = cache(
     const db = getDB();
     const now = new Date().toISOString();
     let rows = db.scheduledHearings.filter(
-      (h) => h.published && h.status === "scheduled" && h.scheduledAt >= now,
+      (h) =>
+        h.published &&
+        h.status === "scheduled" &&
+        h.scheduledAt >= now &&
+        !isDemoScheduledHearing(h),
     );
     if (f.courtId) rows = rows.filter((h) => h.courtId === f.courtId);
     if (f.region) rows = rows.filter((h) => h.region === f.region);
@@ -609,7 +616,9 @@ export const scheduleLastUpdated = cache(async (): Promise<string | undefined> =
   if (isSupabaseDataMode()) {
     return scheduleLastUpdatedSb();
   }
-  const rows = [...getDB().scheduledHearings].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const rows = [...getDB().scheduledHearings]
+    .filter((h) => h.published && !isDemoScheduledHearing(h))
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   return rows[0]?.updatedAt;
 });
 
@@ -654,12 +663,19 @@ export const getAssistanceRequest = cache(
 /** Lawyers whose featured window is currently active. */
 export const listFeaturedLawyers = cache(async (limit?: number): Promise<LawyerListing[]> => {
   if (isSupabaseDataMode()) {
-    return listFeaturedLawyersSb(limit);
+    const rows = await listFeaturedLawyersSb(limit);
+    return rows.filter((l) => !isDemoLawyer(l));
   }
   const now = new Date().toISOString();
   const db = getDB();
   const featured = db.lawyers
-    .filter((l) => l.featuredUntil && l.featuredUntil > now && l.verification !== "pending")
+    .filter(
+      (l) =>
+        l.featuredUntil &&
+        l.featuredUntil > now &&
+        l.verification !== "pending" &&
+        !isDemoLawyer(l),
+    )
     .sort((a, b) => (b.featuredUntil ?? "").localeCompare(a.featuredUntil ?? ""));
   return limit ? featured.slice(0, limit) : featured;
 });

@@ -153,7 +153,7 @@ export function WritFeeCalculator() {
       <p className="mt-4 text-[12px] leading-relaxed text-muted">
         Calculates only the writ of summons fee under item 1 of the relevant
         schedule. Other fees (service, statement of claim, administrative fees,
-        enforcement) apply separately. This is a reference tool, not legal advice.
+        enforcement) apply separately.
       </p>
     </div>
   );

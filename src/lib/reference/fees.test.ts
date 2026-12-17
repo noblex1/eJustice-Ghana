@@ -18,6 +18,7 @@ describe("C.I. 86 fee schedule dataset", () => {
     expect(src.made).toBe("2014-12-04");
     expect(src.replaces).toContain("C.I. 55");
     expect(feesMeta().disclaimer.length).toBeGreaterThan(40);
+    expect(feesMeta().disclaimer.toLowerCase()).not.toContain("legal advice");
   });
 
   it("contains all six published schedules", () => {

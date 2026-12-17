@@ -6,7 +6,6 @@ import {
   ShieldCheck,
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   CalendarDays,
   Clock,
   MapPin,
@@ -14,19 +13,26 @@ import {
   Award,
   Briefcase,
 } from "lucide-react";
-import {
-  listApprovedResources,
-} from "@/lib/queries";
 import { listPublishedScheduledHearings, listFeaturedLawyers } from "@/lib/queries/services";
 import { getJudges } from "@/lib/queries/directories";
 import { getLawNewsFeed } from "@/lib/news";
 import { fmtDate } from "@/lib/format";
 import { HeroCarousel } from "@/components/hero-carousel";
+import { feeSchedules } from "@/lib/reference/fees";
+import { eformsTotal } from "@/lib/reference/eforms";
+import { directoryTotal } from "@/lib/directory/courts";
+import {
+  causeListPeriodLabel,
+  causeListSource,
+  formatCauseListDate,
+  todayInAccra,
+  upcomingCauseListDays,
+  upcomingCauseListSittings,
+} from "@/lib/reference/cause-list";
 
 export default async function HomePage() {
-  const [newsFeed, resources, upcomingHearings, featuredLawyers, allJudges] = await Promise.all([
+  const [newsFeed, upcomingHearings, featuredLawyers, allJudges] = await Promise.all([
     getLawNewsFeed(),
-    listApprovedResources(),
     listPublishedScheduledHearings(),
     listFeaturedLawyers(4),
     getJudges({}),
@@ -34,6 +40,41 @@ export default async function HomePage() {
   const news = newsFeed.articles.slice(0, 3);
   const hearings = upcomingHearings.slice(0, 3);
   const judges = allJudges.slice(0, 2);
+
+  const today = todayInAccra();
+  const causeList = causeListSource();
+  const causeListSittings = upcomingCauseListSittings(today, 3);
+  const causeListUpcomingDays = upcomingCauseListDays(today).length;
+
+  const officialTools = [
+    {
+      href: "/resources/fees",
+      icon: Scale,
+      title: "Court fees & allowances (C.I. 86)",
+      description:
+        "Statutory civil fees for every court level, with a writ-of-summons fee calculator and the full searchable schedule.",
+      meta: `${feeSchedules().reduce(
+        (n, s) => n + s.parts.reduce((m, p) => m + p.items.length, 0),
+        0,
+      )} fee items · 6 schedules`,
+    },
+    {
+      href: "/resources/e-forms",
+      icon: FileText,
+      title: "Judicial Service e-forms",
+      description:
+        "Official High Court and Domestic Violence (L.I. 2237) forms, with direct links to the Judicial Service PDF downloads.",
+      meta: `${eformsTotal()} official PDF forms`,
+    },
+    {
+      href: "/courts",
+      icon: Landmark,
+      title: "National court directory",
+      description:
+        "Every court registry across all 16 regions, with locations and official @jsg.gov.gh email addresses.",
+      meta: `${directoryTotal()} registries · 16 regions`,
+    },
+  ];
 
   const featuredProfessionals = [
     ...judges.map(j => ({ ...j, type: 'judge' as const })),
@@ -200,7 +241,69 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          {hearings.length > 0 ? (
+          {causeListSittings.length > 0 ? (
+            <>
+              <p className="mb-5 text-[12.5px] leading-relaxed text-white/60">
+                Official cause list · {causeList.court} · week of{" "}
+                {causeListPeriodLabel(causeList)} ·{" "}
+                {causeListUpcomingDays} sitting day
+                {causeListUpcomingDays === 1 ? "" : "s"} remaining
+              </p>
+              <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {causeListSittings.map((sitting) => (
+                  <div
+                    key={`${sitting.date}-${sitting.suitNo}-${sitting.no}`}
+                    className="relative flex flex-col overflow-hidden rounded-xl border border-white/10 bg-ink-raise/80 p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:bg-ink-raise"
+                  >
+                    <div className="absolute inset-x-0 top-0 h-1 bg-gold" aria-hidden />
+
+                    <div className="flex items-center gap-2 text-gold-bright">
+                      <Clock className="size-4" strokeWidth={1.5} aria-hidden />
+                      <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em]">
+                        {sitting.weekday} · {formatCauseListDate(sitting.date)}
+                        {sitting.time ? ` · ${sitting.time}` : ""}
+                      </p>
+                    </div>
+
+                    <p className="mt-3 font-label text-[13px] font-medium text-white">
+                      {sitting.suitNo}
+                    </p>
+
+                    <h3 className="mt-2 font-display text-base font-medium leading-snug text-white">
+                      {sitting.plaintiff} v {sitting.defendant}
+                    </h3>
+
+                    <div className="mt-4 space-y-2 border-t border-white/10 pt-4">
+                      <div className="flex items-start gap-2 text-[13px] text-white/70">
+                        <MapPin className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                        <span>{causeList.court}</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-[13px] text-white/70">
+                        <Scale className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                        <span>{sitting.stage}</span>
+                      </div>
+                      <div className="flex items-start gap-2 text-[13px] text-white/70">
+                        <Award className="mt-0.5 size-3.5 shrink-0" strokeWidth={1.5} aria-hidden />
+                        <span>Before {sitting.judge}</span>
+                      </div>
+                    </div>
+
+                    <Link
+                      href="/hearings"
+                      className="mt-4 inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.12em] text-white/70 transition-colors hover:text-gold-bright"
+                    >
+                      More Details
+                      <ArrowRight className="size-3 transition-transform group-hover:translate-x-1" aria-hidden />
+                    </Link>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-5 text-[12px] leading-relaxed text-white/45">
+                Reproduced from the court&rsquo;s published cause list ({causeList.document}).
+                Always check the latest list with the registry before travelling.
+              </p>
+            </>
+          ) : hearings.length > 0 ? (
             <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
               {hearings.map((hearing) => (
                 <div
@@ -413,8 +516,9 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {news.map((n, i) => (
+          {news.length > 0 ? (
+            <div className="grid gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {news.map((n, i) => (
               <a
                 key={`${n.url}-${i}`}
                 href={n.url}
@@ -465,7 +569,34 @@ export default async function HomePage() {
                 </div>
               </a>
             ))}
-          </div>
+            </div>
+          ) : (
+            <div className="rounded-xl border border-white/10 bg-ink-raise/60 px-8 py-10 text-center">
+              <p className="text-sm text-white/70">
+                The live law-news feed is being refreshed. Follow the latest
+                coverage on the news page or visit the Judicial Service of
+                Ghana&rsquo;s official announcements.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  href="/news"
+                  className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.14em] text-gold-bright transition-colors hover:text-gold sm:text-[11px]"
+                >
+                  Open Legal News
+                  <ArrowRight className="size-3.5" aria-hidden />
+                </Link>
+                <a
+                  href="https://judicial.gov.gh/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 font-label text-[10px] font-medium uppercase tracking-[0.14em] text-white/60 transition-colors hover:text-gold-bright sm:text-[11px]"
+                >
+                  Judicial Service of Ghana
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </a>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
@@ -481,31 +612,31 @@ export default async function HomePage() {
           </div>
 
           <div className="grid gap-4 sm:gap-5 md:grid-cols-3">
-            {resources.slice(0, 3).map((r) => (
-              <a
-                key={r.id}
-                href={r.url}
-                target="_blank"
-                rel="noopener noreferrer nofollow"
-                className="group flex flex-col rounded-xl border border-line bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5 sm:p-8"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="inline-flex size-10 items-center justify-center rounded-lg bg-gold/10 ring-1 ring-gold/20 sm:size-11">
-                    <BookOpen className="size-4.5 text-gold sm:size-5" strokeWidth={1.5} aria-hidden />
+            {officialTools.map((tool) => {
+              const Icon = tool.icon;
+              return (
+                <Link
+                  key={tool.href}
+                  href={tool.href}
+                  className="group flex flex-col rounded-xl border border-line bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg hover:shadow-ink/5 sm:p-8"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="inline-flex size-10 items-center justify-center rounded-lg bg-gold/10 ring-1 ring-gold/20 sm:size-11">
+                      <Icon className="size-4.5 text-gold sm:size-5" strokeWidth={1.5} aria-hidden />
+                    </div>
+                    <span className="rounded-full bg-bronze/10 px-2.5 py-1 font-label text-[10px] font-medium uppercase tracking-[0.08em] text-bronze ring-1 ring-bronze/20">
+                      {tool.meta}
+                    </span>
                   </div>
-                  <ArrowUpRight
-                    className="size-4.5 text-muted/60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-bronze sm:size-5"
-                    aria-hidden
-                  />
-                </div>
-                <h3 className="mt-5 font-display text-base font-medium leading-snug text-ink sm:mt-6 sm:text-lg">
-                  {r.title}
-                </h3>
-                <p className="mt-2.5 flex-1 text-[13.5px] leading-relaxed text-muted/85 sm:mt-3 sm:text-[14.5px]">
-                  {r.description}
-                </p>
-              </a>
-            ))}
+                  <h3 className="mt-5 font-display text-base font-medium leading-snug text-ink transition-colors group-hover:text-bronze sm:mt-6 sm:text-lg">
+                    {tool.title}
+                  </h3>
+                  <p className="mt-2.5 flex-1 text-[13.5px] leading-relaxed text-muted/85 sm:mt-3 sm:text-[14.5px]">
+                    {tool.description}
+                  </p>
+                </Link>
+              );
+            })}
           </div>
 
           <div className="mt-8 text-center sm:mt-10">

@@ -11,21 +11,12 @@ import {
   Scale,
   Search,
 } from "lucide-react";
-import { listApprovedResources } from "@/lib/queries";
-import { Badge } from "@/components/ui/badge";
-import { DemoNotice } from "@/components/ui/demo-notice";
 import { feeSchedules } from "@/lib/reference/fees";
 import { eformsTotal } from "@/lib/reference/eforms";
 import { courtCodesTotal, courtCodeRegions } from "@/lib/reference/court-codes";
 import { directoryTotal } from "@/lib/directory/courts";
 
 export const metadata = { title: "Legal resources" };
-
-const CATEGORY_LABELS: Record<string, string> = {
-  law: "Law & courts",
-  form: "Forms",
-  guide: "Guides",
-};
 
 const OFFICIAL_TOOLS = [
   {
@@ -101,9 +92,6 @@ const EXTERNAL_SOURCES = [
 ];
 
 export default async function ResourcesPage() {
-  const resources = listApprovedResources();
-  const groups = ["law", "form", "guide"] as const;
-
   return (
     <>
       {/* Hero Banner */}
@@ -242,52 +230,6 @@ export default async function ResourcesPage() {
           </div>
         </section>
 
-        {/* Approved resources (demo listing) */}
-        <section aria-labelledby="approved-resources">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
-            <div>
-              <h2 id="approved-resources" className="font-display text-2xl font-medium tracking-tight text-ink">
-                Community &amp; approved resources
-              </h2>
-              <p className="mt-1 text-[14px] leading-relaxed text-muted">
-                Plain-language guides, forms and court information reviewed by
-                the eJustice Ghana team.
-              </p>
-            </div>
-            <Badge tone="warning">Demo listing</Badge>
-          </div>
-          <DemoNotice className="mb-6" />
-          <div className="flex flex-col gap-10">
-            {groups.map((cat) => {
-              const items = resources.filter((r) => r.category === cat);
-              if (items.length === 0) return null;
-              return (
-                <section key={cat} aria-labelledby={`cat-${cat}`}>
-                  <div className="mb-4 flex items-center justify-between border-b border-line pb-3">
-                    <h3 id={`cat-${cat}`} className="font-label text-[13px] font-medium uppercase tracking-[0.12em] text-ink">
-                      {CATEGORY_LABELS[cat]}
-                    </h3>
-                  </div>
-                  <ul className="flex flex-col divide-y divide-line rounded-xl border border-line bg-white shadow-sm">
-                    {items.map((r) => (
-                      <li key={r.id} className="py-5 px-7 first:pt-6 last:pb-6 transition-colors hover:bg-paper/40">
-                        <a href={r.url} target="_blank" rel="noopener noreferrer nofollow" className="group flex items-start justify-between gap-4">
-                          <span>
-                            <span className="block text-[17px] font-medium leading-snug text-ink transition-colors group-hover:text-gold">
-                              {r.title}
-                            </span>
-                            <span className="mt-2 block text-[14.5px] leading-relaxed text-muted">{r.description}</span>
-                          </span>
-                          <ArrowUpRight className="mt-1 size-5 shrink-0 text-muted transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-gold" aria-hidden />
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              );
-            })}
-          </div>
-        </section>
       </div>
     </>
   );

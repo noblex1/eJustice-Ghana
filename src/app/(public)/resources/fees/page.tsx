@@ -77,7 +77,7 @@ export default async function FeesPage({
           All legal resources
         </Link>
 
-        {/* Provenance + disclaimer */}
+        {/* Provenance + verification */}
         <aside className="mb-8 rounded-xl border border-gold/20 bg-gradient-to-br from-paper via-white to-paper-shade p-6 shadow-sm md:p-7">
           <p className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-gold">
             Official instrument

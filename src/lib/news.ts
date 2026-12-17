@@ -11,7 +11,7 @@
  * NewsAPI developer plan embargo window.
  *
  * No article is ever invented here: when the API is unavailable the
- * module returns a clearly-labelled demo fallback so the page still
+ * module returns an empty feed with a neutral notice so the page still
  * renders, and mode is reported to the caller.
  */
 import "server-only";
@@ -38,7 +38,7 @@ export interface PublicNewsArticle {
   publishedAt: string;
 }
 
-export type NewsMode = "live" | "demo";
+export type NewsMode = "live" | "fallback";
 
 export interface LawNewsFeed {
   mode: NewsMode;
@@ -62,42 +62,6 @@ interface NewsApiResponse {
   status: string;
   totalResults: number;
   articles: NewsApiArticle[];
-}
-
-/** Clearly-labelled placeholder items shown only when the live feed
- *  cannot be reached. THEY ARE NOT REAL NEWS — the page labels them. */
-function demoFallback(): PublicNewsArticle[] {
-  const now = Date.now();
-  const at = (hoursAgo: number) => new Date(now - hoursAgo * 3_600_000).toISOString();
-  return [
-    {
-      source: "Demo sample",
-      title: "Demo headline — Supreme Court registry digitisation pilot (demo)",
-      description:
-        "Demo data — placeholder shown while the live news feed is unavailable. Real law-and-courts headlines appear here once NEWS_API_KEY is configured and reachable.",
-      url: "https://newsapi.org",
-      urlToImage: null,
-      publishedAt: at(1),
-    },
-    {
-      source: "Demo sample",
-      title: "Demo headline — civil claims e-filing expanded regionally (demo)",
-      description:
-        "Demo data — placeholder for demonstration only. It is not a real report and must never be quoted as news.",
-      url: "https://newsapi.org",
-      urlToImage: null,
-      publishedAt: at(4),
-    },
-    {
-      source: "Demo sample",
-      title: "Demo headline — regional registries hold e-filing training (demo)",
-      description:
-        "Demo data — placeholder for demonstration only. Configure NEWS_API_KEY to show live, law-filtered Ghanaian news instead.",
-      url: "https://newsapi.org",
-      urlToImage: null,
-      publishedAt: at(9),
-    },
-  ];
 }
 
 function normalise(raw: NewsApiArticle): PublicNewsArticle | null {
@@ -135,10 +99,10 @@ async function callNewsApi(
 export async function getLawNewsFeed(): Promise<LawNewsFeed> {
   if (!process.env.NEWS_API_KEY) {
     return {
-      mode: "demo",
-      articles: demoFallback(),
+      mode: "fallback",
+      articles: [],
       notice:
-        "Live news is offline: NEWS_API_KEY is not configured on this server. The items below are demo placeholders.",
+        "Live news is not configured on this server. The feed will show law-related headlines automatically once the news service is available.",
     };
   }
 
@@ -207,11 +171,11 @@ export async function getLawNewsFeed(): Promise<LawNewsFeed> {
     throw new Error("No articles returned from NewsAPI");
   } catch (err) {
     return {
-      mode: "demo",
-      articles: demoFallback(),
+      mode: "fallback",
+      articles: [],
       notice: `Live news could not be refreshed at this time (${
         err instanceof Error ? err.message : "unknown error"
-      }). Demo placeholders are shown below; the feed retries automatically.`,
+      }). The feed retries automatically.`,
     };
   }
 }

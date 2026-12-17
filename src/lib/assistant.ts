@@ -7,8 +7,8 @@
  * optionally grounded in Ghanaian legal material (legislation + judgments)
  * retrieved through the Laws.Africa knowledge base — the sanctioned API
  * access to GhaLII content. All paths obey the same strict guardrails:
- * general information and clearly-labelled drafts only — never legal
- * advice, never a decision.
+ * general information and clearly-labelled drafts only — never a decision
+ * reserved to a court.
  */
 import "server-only";
 import { getCaseType, getServiceConfig, listCaseTypes } from "@/lib/queries/services";
@@ -48,9 +48,6 @@ export interface AssistantHistoryItem {
   content: string;
 }
 
-export const ASSISTANT_DISCLAIMER =
-  "This is AI-generated general information / a draft — not legal advice from a qualified lawyer.";
-
 const DEFAULT_SUGGESTIONS = [
   "What does it cost to file a case?",
   "How do I file a case online?",
@@ -82,7 +79,6 @@ STRICT RULES (never break these):
 - Give general legal INFORMATION about Ghana's courts, law and processes only.
 - When the user asks you to draft a document (Statement of Claim, Statement of Defence, legal letters, tenancy demand letters, employment letters), produce a clearly-labelled DRAFT with [PLACEHOLDER] markers for anything unknown, starting with the header "DRAFT — for review by a qualified lawyer".
 - When LEGAL RESEARCH CONTEXT is provided below, use it as your authority: cite what you use inline and list the source URLs under a final "Sources:" heading. Never invent cases, statutes or section numbers. If the context does not cover the question, say so plainly and recommend verifying on ghalii.org.
-- ALWAYS end every reply with exactly this line: "This is AI-generated general information / a draft — not legal advice from a qualified lawyer."
 - If a question needs a case-specific decision, recommend requesting legal assistance or messaging the eJustice Ghana staff through the platform.
 - Keep answers concise, warm and professional. Use short paragraphs or simple numbered lists.
 - Format for a narrow chat panel: no Markdown tables, no columns, no long horizontal rules. Use **bold** sparingly for key terms, numbered steps for processes, and short bullet points. Link the GhaLII source URLs plainly.
@@ -119,7 +115,7 @@ async function serviceContext(): Promise<string> {
   lines.push(
     "- FAQ: Can the platform file criminal cases? No — the MVP covers civil service requests.",
     "- FAQ: Does eJustice Ghana decide cases? No — only courts decide cases; the platform files documents and keeps clients informed.",
-    "- FAQ: Where are hearings listed? On the Public hearings page, from court registries, with the source and last-updated date shown.",
+    "- FAQ: Where are hearings listed? On the Public hearings page: official cause lists published by court registries (including the Koforidua High Court Three (3) list for 14–18 December 2026), court sitting notices, and hearing schedules published from court registries with the source and last-updated date shown.",
     "- FAQ: Where can I check statutory court fees? The /resources/fees page reproduces the C.I. 86 schedule (District, Circuit & High Court, Commercial Division, Court of Appeal, Supreme Court, witness allowances) and includes a writ-of-summons fee calculator.",
     "- FAQ: Where can I download official court forms? The /resources/e-forms page links to all 37 Judicial Service of Ghana e-forms (7 Domestic Violence L.I. 2237 forms and 30 High Court forms).",
     "- FAQ: Where can I find a court registry's email or a regional court code? /courts lists all registries across 16 regions with official @jsg.gov.gh emails; /courts/codes lists the 170 court codes published for six regions.",
@@ -251,8 +247,6 @@ const RE = {
   track: /\b(track|status|progress|check (my|the))\b/i,
 } as const;
 
-const DISCLAIMER_LINE = `\n\n${ASSISTANT_DISCLAIMER}`;
-
 function fill(value: string | undefined, label: string): string {
   const v = value?.trim();
   return v && v.length > 0 ? v : `[TO COMPLETE: ${label}]`;
@@ -272,7 +266,7 @@ async function feeTable(): Promise<string> {
 
 async function costReply(): Promise<AssistantReply> {
   return {
-    reply: `Here is the current eJustice Ghana fee structure — every filing fee is the statutory court fee set from the official schedule, plus a separate service charge for the work our staff do for you:\n\n${await feeTable()}\n\nStatutory civil court fees are set by the Civil Proceedings (Fees and Allowances) (Amendment) Rules, 2014 (C.I. 86), in force from 26 February 2015. The full searchable schedule for every court level — District Court, Circuit/High Court, Commercial Division, Court of Appeal, Supreme Court and witness allowances — plus a writ-of-summons fee calculator is on the Court Fees & Allowances page at /resources/fees. The published schedule has a few typographical quirks (for example overlapping Commercial Division bands), so confirm the fee with the registry before paying.\n\nYou always see the full breakdown before you pay, and the statutory fee goes to the court while the service charge covers preparation, filing at the court registry and updates. To see the live amounts, start a case application and the fees are shown before confirmation.${DISCLAIMER_LINE}`,
+    reply: `Here is the current eJustice Ghana fee structure — every filing fee is the statutory court fee set from the official schedule, plus a separate service charge for the work our staff do for you:\n\n${await feeTable()}\n\nStatutory civil court fees are set by the Civil Proceedings (Fees and Allowances) (Amendment) Rules, 2014 (C.I. 86), in force from 26 February 2015. The full searchable schedule for every court level — District Court, Circuit/High Court, Commercial Division, Court of Appeal, Supreme Court and witness allowances — plus a writ-of-summons fee calculator is on the Court Fees & Allowances page at /resources/fees. The published schedule has a few typographical quirks (for example overlapping Commercial Division bands), so confirm the fee with the registry before paying.\n\nYou always see the full breakdown before you pay, and the statutory fee goes to the court while the service charge covers preparation, filing at the court registry and updates. To see the live amounts, start a case application and the fees are shown before confirmation.`,
     kind: "info",
     suggestions: [
       "How do I file a case online?",
@@ -284,7 +278,7 @@ async function costReply(): Promise<AssistantReply> {
 
 function filingReply(): AssistantReply {
   return {
-    reply: `Filing through eJustice Ghana works in six steps:\n\n1. Create your free account and sign in to the portal.\n2. Choose a case type and complete the online application — describe what happened and upload the required documents.\n3. See the full fee breakdown (statutory court fee + our service charge) and pay through the PayBay checkout.\n4. Our staff review the application and, if anything is missing, ask you for the extra information right in the portal.\n5. Staff file the documents at the court registry on your behalf and upload the acknowledgement to your case.\n6. You track every stage online, receive notifications, and can message the staff handling your file at any time.\n\nThe court itself reviews and accepts the filing — eJustice Ghana never decides cases.${DISCLAIMER_LINE}`,
+    reply: `Filing through eJustice Ghana works in six steps:\n\n1. Create your free account and sign in to the portal.\n2. Choose a case type and complete the online application — describe what happened and upload the required documents.\n3. See the full fee breakdown (statutory court fee + our service charge) and pay through the PayBay checkout.\n4. Our staff review the application and, if anything is missing, ask you for the extra information right in the portal.\n5. Staff file the documents at the court registry on your behalf and upload the acknowledgement to your case.\n6. You track every stage online, receive notifications, and can message the staff handling your file at any time.\n\nThe court itself reviews and accepts the filing — eJustice Ghana never decides cases.`,
     kind: "info",
     suggestions: [
       "What does it cost to file a case?",
@@ -296,7 +290,7 @@ function filingReply(): AssistantReply {
 
 function hearingsReply(): AssistantReply {
   return {
-    reply: `Hearing information is on the Public hearings page, in three parts:\n\n1. Court sitting notices — if a court will not sit (for example because of a judicial conference, emergency or staffing), a notice is published there and affected parties and counsel receive an immediate email and in-app notification (Judicial Secretary circular JS/2026/012). Automatic reminders are also sent the day before a hearing.\n2. Hearing schedules published by eJustice Ghana staff — these come straight from court registries, and each entry shows the court, location, date and time, hearing type, the case reference or parties where applicable, and when the schedule was last updated. Published lists follow the same public-access principles as other court services: they are free to check, published by the court, displayed at the court building, and can change — always check the latest list before travelling.\n3. Hearings in cases filed through the platform that a registrar has explicitly approved for publication.\n\nA "court will not sit" notice takes precedence over any hearing listed for that court on that date. If your matter is not listed, contact the court registry directly — registry emails are in the Court Directory at /courts. If you are a party to a case, your full hearing schedule is in the secure portal.${DISCLAIMER_LINE}`,
+    reply: `Hearing information is on the Public hearings page, in four parts:\n\n1. Official cause lists — the latest court cause list is reproduced from the registry's published list, with the sitting days, judges, suit numbers, parties and stages. The current list covers High Court Three (3), Koforidua for 14–18 December 2026.\n2. Court sitting notices — if a court will not sit (for example because of a judicial conference, emergency or staffing), a notice is published there and affected parties and counsel receive an immediate email and in-app notification (Judicial Secretary circular JS/2026/012). Automatic reminders are also sent the day before a hearing.\n3. Hearing schedules published by eJustice Ghana staff — these come straight from court registries, and each entry shows the court, location, date and time, hearing type, the case reference or parties where applicable, and when the schedule was last updated. Published lists follow the same public-access principles as other court services: they are free to check, published by the court, displayed at the court building, and can change — always check the latest list before travelling.\n4. Hearings in cases filed through the platform that a registrar has explicitly approved for publication.\n\nA "court will not sit" notice takes precedence over any hearing listed for that court on that date. If your matter is not listed, contact the court registry directly — registry emails are in the Court Directory at /courts. If you are a party to a case, your full hearing schedule is in the secure portal.`,
     kind: "info",
     suggestions: [
       "How do I track my case?",
@@ -308,7 +302,7 @@ function hearingsReply(): AssistantReply {
 
 function lawyerReply(): AssistantReply {
   return {
-    reply: `You can find a lawyer on the Lawyers directory page:\n\n1. Search by name or Ghana Bar number, or filter by specialization, location and domestic/international practice.\n2. Each listing shows the practitioner's firm, practice areas, region and contact details.\n3. Featured listings are promoted placements — they are paid positions and are labelled as such.\n4. Use the "Message" button on a featured listing to start a private enquiry with that lawyer through the platform.\n\nA listing on eJustice Ghana is not proof of a current practising certificate or good standing. To verify a lawyer, use the Ghana Bar Association's official free Lawyer Locator at locator.ghanabar.org/lawyers (searchable by name, region, practice area and gender), or browse chambers at locator.ghanabar.org/chambers. For judges, the Judicial Service Judges and Magistrates list and GhaLII's Judges index (ghalii.org/judges/) are the authoritative references.\n\nIf you are not sure which lawyer you need, submit a legal assistance request instead and our staff will propose a suitable practitioner for a small facilitation charge.${DISCLAIMER_LINE}`,
+    reply: `You can find a lawyer on the Lawyers directory page:\n\n1. Search by name or Ghana Bar number, or filter by specialization, location and domestic/international practice.\n2. Each listing shows the practitioner's firm, practice areas, region and contact details.\n3. Featured listings are promoted placements — they are paid positions and are labelled as such.\n4. Use the "Message" button on a featured listing to start a private enquiry with that lawyer through the platform.\n\nA listing on eJustice Ghana is not proof of a current practising certificate or good standing. To verify a lawyer, use the Ghana Bar Association's official free Lawyer Locator at locator.ghanabar.org/lawyers (searchable by name, region, practice area and gender), or browse chambers at locator.ghanabar.org/chambers. For judges, the Judicial Service Judges and Magistrates list and GhaLII's Judges index (ghalii.org/judges/) are the authoritative references.\n\nIf you are not sure which lawyer you need, submit a legal assistance request instead and our staff will propose a suitable practitioner for a small facilitation charge.`,
     kind: "info",
     suggestions: [
       "Request legal assistance",
@@ -321,7 +315,7 @@ function lawyerReply(): AssistantReply {
 async function assistanceReply(): Promise<AssistantReply> {
   const config = await getServiceConfig();
   return {
-    reply: `The legal assistance service works like this:\n\n1. Submit a request in the portal describing your matter, the area of practice and your region.\n2. Staff review it and may propose a lawyer from the directory — you see the proposal before anything is confirmed.\n3. Pay the facilitation service charge (currently ${formatGhs(config.assistanceServiceCharge)}) and the engagement proceeds with the proposed lawyer.\n4. You can message staff about the request at any time.\n\nFor anything urgent, mark the request as urgent when submitting.${DISCLAIMER_LINE}`,
+    reply: `The legal assistance service works like this:\n\n1. Submit a request in the portal describing your matter, the area of practice and your region.\n2. Staff review it and may propose a lawyer from the directory — you see the proposal before anything is confirmed.\n3. Pay the facilitation service charge (currently ${formatGhs(config.assistanceServiceCharge)}) and the engagement proceeds with the proposed lawyer.\n4. You can message staff about the request at any time.\n\nFor anything urgent, mark the request as urgent when submitting.`,
     kind: "info",
     suggestions: [
       "Find a lawyer",
@@ -333,7 +327,7 @@ async function assistanceReply(): Promise<AssistantReply> {
 
 function contactReply(): AssistantReply {
   return {
-    reply: `You can reach the eJustice Ghana team without any phone call:\n\n• Messages: open Portal → Messages → "New enquiry" to send the service desk a direct message — you will be notified when staff reply.\n• Case applications: use the "Message" thread attached to each application so staff see the context immediately.\n• AI assistant: ask me general questions here any time.\n\nStaff reply during working hours, and every exchange stays in your portal message history.${DISCLAIMER_LINE}`,
+    reply: `You can reach the eJustice Ghana team without any phone call:\n\n• Messages: open Portal → Messages → "New enquiry" to send the service desk a direct message — you will be notified when staff reply.\n• Case applications: use the "Message" thread attached to each application so staff see the context immediately.\n• AI assistant: ask me general questions here any time.\n\nStaff reply during working hours, and every exchange stays in your portal message history.`,
     kind: "info",
     suggestions: [
       "How do I file a case online?",
@@ -345,7 +339,7 @@ function contactReply(): AssistantReply {
 
 function courtsReply(): AssistantReply {
   return {
-    reply: `Ghana's court structure, from the bottom up:\n\n• District Court — smallest civil claims and minor matters; jurisdictional limits set by statute (some registries display the name "Magistrate Court").\n• Circuit Court — larger civil claims and some criminal matters.\n• High Court — unlimited original jurisdiction in civil and criminal matters; sits in regional capitals, with divisions such as Commercial and Land.\n• Court of Appeal — hears appeals from the High Court and Circuit Court.\n• Supreme Court — the highest court; final appeals and constitutional questions.\n\nUseful official references on eJustice Ghana:\n• Court Directory (/courts) — registries across all 16 regions with locations and official @jsg.gov.gh email addresses.\n• Regional Court Codes (/courts/codes) — numeric court codes published by the Judicial Service for Central, Western, Western North, Brong Ahafo, Greater Accra and Ashanti (some codes are repeated in the published table; confirm with the registry).\n• Court Fees & Allowances (/resources/fees) — the C.I. 86 fee schedule for each court level, with a writ-fee calculator.\n• Judicial Service E-Forms (/resources/e-forms) — official High Court and Domestic Violence (L.I. 2237) forms.\n\nEach case type on the platform states the court it is normally filed in (for example, debt recovery may go to the High Court or District Court depending on the value). Staff confirm the right court during processing.${DISCLAIMER_LINE}`,
+    reply: `Ghana's court structure, from the bottom up:\n\n• District Court — smallest civil claims and minor matters; jurisdictional limits set by statute (some registries display the name "Magistrate Court").\n• Circuit Court — larger civil claims and some criminal matters.\n• High Court — unlimited original jurisdiction in civil and criminal matters; sits in regional capitals, with divisions such as Commercial and Land.\n• Court of Appeal — hears appeals from the High Court and Circuit Court.\n• Supreme Court — the highest court; final appeals and constitutional questions.\n\nUseful official references on eJustice Ghana:\n• Court Directory (/courts) — registries across all 16 regions with locations and official @jsg.gov.gh email addresses.\n• Regional Court Codes (/courts/codes) — numeric court codes published by the Judicial Service for Central, Western, Western North, Brong Ahafo, Greater Accra and Ashanti (some codes are repeated in the published table; confirm with the registry).\n• Court Fees & Allowances (/resources/fees) — the C.I. 86 fee schedule for each court level, with a writ-fee calculator.\n• Judicial Service E-Forms (/resources/e-forms) — official High Court and Domestic Violence (L.I. 2237) forms.\n\nEach case type on the platform states the court it is normally filed in (for example, debt recovery may go to the High Court or District Court depending on the value). Staff confirm the right court during processing.`,
     kind: "info",
     suggestions: [
       "What does it cost to file a case?",
@@ -357,7 +351,7 @@ function courtsReply(): AssistantReply {
 
 function trackReply(): AssistantReply {
   return {
-    reply: `Everything you have with eJustice Ghana is tracked in the portal:\n\n• Case applications — each application shows its stage (submitted, under review, processing, submitted to court, completed) with a timeline of visible events.\n• Legal assistance requests — stage tracking from submission to being matched with a lawyer.\n• Cases already before a court — full case timeline, hearings and documents.\n• Messages — conversations with staff or lawyers.\n\nYou also receive a notification whenever something on your matters changes.${DISCLAIMER_LINE}`,
+    reply: `Everything you have with eJustice Ghana is tracked in the portal:\n\n• Case applications — each application shows its stage (submitted, under review, processing, submitted to court, completed) with a timeline of visible events.\n• Legal assistance requests — stage tracking from submission to being matched with a lawyer.\n• Cases already before a court — full case timeline, hearings and documents.\n• Messages — conversations with staff or lawyers.\n\nYou also receive a notification whenever something on your matters changes.`,
     kind: "info",
     suggestions: [
       "How do I file a case online?",
@@ -369,7 +363,7 @@ function trackReply(): AssistantReply {
 
 function greetingReply(): AssistantReply {
   return {
-    reply: `Hello, and welcome to eJustice Ghana. I can help with general legal information about Ghana's courts and with our services:\n\n• Filing a case online (staff file at the court on your behalf)\n• Fees and payment breakdowns\n• Public hearing schedules\n• Finding a lawyer or requesting legal assistance\n• Drafting documents such as statements of claim or demand letters (clearly-labelled drafts, not legal advice)\n\nWhat would you like to know?${DISCLAIMER_LINE}`,
+    reply: `Hello, and welcome to eJustice Ghana. I can help with general legal information about Ghana's courts and with our services:\n\n• Filing a case online (staff file at the court on your behalf)\n• Fees and payment breakdowns\n• Public hearing schedules\n• Finding a lawyer or requesting legal assistance\n• Drafting documents such as statements of claim or demand letters\n\nWhat would you like to know?`,
     kind: "info",
     suggestions: DEFAULT_SUGGESTIONS,
   };
@@ -377,7 +371,7 @@ function greetingReply(): AssistantReply {
 
 function servicesReply(): AssistantReply {
   return {
-    reply: `eJustice Ghana is an online gateway to Ghana's courts. What we do:\n\n• Case filing service — you apply online, we prepare and file the documents at the court on your behalf. Fees are the statutory court fee plus our service charge.\n• Case tracking — follow every stage of your application and case in the portal.\n• Messaging — talk to the staff handling your file.\n• Hearing schedules — public hearing lists published from court registries.\n• Find a lawyer — a searchable directory, including paid featured listings.\n• Legal assistance — request a lawyer match handled by our staff.\n\nWe never decide cases — that remains the exclusive role of the courts.${DISCLAIMER_LINE}`,
+    reply: `eJustice Ghana is an online gateway to Ghana's courts. What we do:\n\n• Case filing service — you apply online, we prepare and file the documents at the court on your behalf. Fees are the statutory court fee plus our service charge.\n• Case tracking — follow every stage of your application and case in the portal.\n• Messaging — talk to the staff handling your file.\n• Hearing schedules — public hearing lists published from court registries.\n• Find a lawyer — a searchable directory, including paid featured listings.\n• Legal assistance — request a lawyer match handled by our staff.\n\nWe never decide cases — that remains the exclusive role of the courts.`,
     kind: "info",
     suggestions: DEFAULT_SUGGESTIONS,
   };
@@ -518,7 +512,7 @@ ${facts}
    c. Costs of this suit.
    d. Any further or other relief as this Honourable Court may deem fit.
 
-Filed by: ${claimant}${DISCLAIMER_LINE}`;
+Filed by: ${claimant}`;
   }
 
   if (kind === "defence") {
@@ -541,7 +535,7 @@ ${facts}
 4. The Defendant denies that the Claimant is entitled to the relief claimed, or any part of it, and puts the Claimant to strict proof of: ${"[TO COMPLETE: what the claimant must prove, e.g. the debt and the amount]"}.
 5. WHEREFORE the Defendant prays this Honourable Court to dismiss the Claimant's claim with costs.
 
-Filed by: ${defendant}${DISCLAIMER_LINE}`;
+Filed by: ${defendant}`;
   }
 
   if (kind === "demand") {
@@ -568,7 +562,7 @@ ${facts}
 5. Failing payment within that period, I shall be constrained to commence legal proceedings against you without further notice, and this letter will be tendered in evidence of the demand.
 
 Yours faithfully,
-${claimant}${DISCLAIMER_LINE}`;
+${claimant}`;
   }
 
   return `DRAFT — for review by a qualified lawyer
@@ -590,7 +584,7 @@ Dear Sir/Madam,
 4. I would be grateful for your response within [TO COMPLETE: e.g. 14] days of the date of this letter.
 
 Yours faithfully,
-${claimant}${DISCLAIMER_LINE}`;
+${claimant}`;
 }
 
 function draftReply(question: string): AssistantReply {
@@ -606,7 +600,7 @@ function draftReply(question: string): AssistantReply {
     if (!ex.amount) missing.push("the amount in dispute (GH₵), if any");
     missing.push("what you want (the outcome you are seeking)");
     return {
-      reply: `I can draft that as a clearly-labelled draft document. To do it properly, reply with:\n\n• ${missing.join("\n• ")}\n\nFor example: "My name is Akosia Mensah of 12 Ring Road, Accra. Draft a tenancy demand letter to Kojo Brown of Flat 3, Osu, who owes GH₵ 4,800 in rent arrears from 1 March 2026; I want payment within 14 days." Once you give me those details I will produce the draft with any gaps marked as placeholders.${DISCLAIMER_LINE}`,
+      reply: `I can draft that as a clearly-labelled draft document. To do it properly, reply with:\n\n• ${missing.join("\n• ")}\n\nFor example: "My name is Akosia Mensah of 12 Ring Road, Accra. Draft a tenancy demand letter to Kojo Brown of Flat 3, Osu, who owes GH₵ 4,800 in rent arrears from 1 March 2026; I want payment within 14 days." Once you give me those details I will produce the draft with any gaps marked as placeholders.`,
       kind: "clarify",
       suggestions: [
         "Draft a statement of claim",

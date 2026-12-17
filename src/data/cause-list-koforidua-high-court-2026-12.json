@@ -1,0 +1,523 @@
+{
+  "source": {
+    "title": "High Court Three (3) — Cause List",
+    "court": "High Court Three (3), Koforidua",
+    "registry": "High Court Registry, Koforidua",
+    "region": "Eastern",
+    "division": "High Court Three (3)",
+    "stamp": "REGISTRAR HIGH COURT KOFORIDUA",
+    "periodStart": "2026-12-14",
+    "periodEnd": "2026-12-18",
+    "signedBy": "(CHIEF REGISTRAR) ANTHONY ATACHIE",
+    "document": "Adobe Scan 11 Dec 2026.pdf",
+    "captured": "2026-12-17",
+    "note": "Cause list commencing Monday 14th December 2026 to Friday 18th December 2026, published by the Registrar, High Court, Koforidua. Transcribed from the scanned court list; spellings, stage wording and numbering are reproduced as printed.",
+    "quirks": [
+      "Printed wording is reproduced as it appears in the scanned list, including typographical variants such as “DECEMEBR”, “MOTON EX-PARTE”, “DEENCE”, “PENIDNG”, “APPLCIATION”, “TRAIL”, “PRESBYTARIAN”, “CONTINUAUTION” and “CONTIUNATION”. Confirm the stage with the registry if anything is unclear.",
+      "On Monday 14 December, entry 6 reads “IBRAHIM ALIU &” as printed.",
+      "On Thursday 17 December, the printed numbering jumps from 8 to 10 and the final entry (E1/40/2025) is unnumbered.",
+      "On Friday 18 December, the first table has two placeholder rows numbered 1–2 with dashes and no listed cases. A separate heading lists judgment and continuation-of-trial cases before His Lordship Justice Senyo Amedahe; its entries are numbered 4 and 5 as printed.",
+      "The court stamp on the scanned document reads “REGISTRAR HIGH COURT KOFORIDUA”, while the heading names High Court Three (3)."
+    ]
+  },
+  "days": [
+    {
+      "date": "2026-12-14",
+      "weekday": "Monday",
+      "heading": "Monday 14th December 2026",
+      "groups": [
+        {
+          "judge": "Her Ladyship Justice Arit Nsemoh",
+          "entries": [
+            {
+              "no": "1",
+              "suitNo": "D2/24/2024",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "AKIIBU MOHAMMED",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "2",
+              "suitNo": "F15/15/2026",
+              "plaintiff": "MAWUKO AKAKPO",
+              "defendant": "THE REPUBLIC",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "3",
+              "suitNo": "D2/11/2024",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "FELIX TEYE",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "4",
+              "suitNo": "D2/18/2023",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "SETH YAW OBENG",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "5",
+              "suitNo": "F6/06/2026",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "ABUBAKARI MUSA",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "6",
+              "suitNo": "D1/01/2025",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "IBRAHIM ALIU &",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "7",
+              "suitNo": "F6/07/2026",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "ERIC BAAH",
+              "stage": "EMPANELMENT OF JURY"
+            },
+            {
+              "no": "8",
+              "suitNo": "F2/08/2026",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "SHERRIFF BAWAH",
+              "stage": "EMPANELMENT OF JURY"
+            },
+            {
+              "no": "9",
+              "suitNo": "F2/06/2026",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "GANYO FRANCIS",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "10",
+              "suitNo": "F2/12/2025",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "KENNEDY ABOAKYE",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "11",
+              "suitNo": "F15/44/2026",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "DAVID AGEDENU",
+              "stage": "APPLICATION TO ADDUCE FRESH EVIDENCE"
+            },
+            {
+              "no": "12",
+              "suitNo": "E1/04/2027",
+              "plaintiff": "EKOSO OIL PALM DEVELOPMENT COMPANY LTD",
+              "defendant": "BARIMA KWAKYE AGARKWA",
+              "stage": "MOTION ON NOTICE FOR JUDGMENT IN DEFAULT TO DEFENCE"
+            },
+            {
+              "no": "13",
+              "suitNo": "F2/16/2025",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "KWAME OWUSU ANSAH BEKOE",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "14",
+              "suitNo": "E13/70/2026",
+              "plaintiff": "KOFI ASUMAN",
+              "defendant": "BOASAM MINING COMPANY LTD & ORS.",
+              "stage": "MOTION ON NOTICE FOR INTERLOCUTORY INJUNCTION"
+            },
+            {
+              "no": "15",
+              "suitNo": "F2/06/2025",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "EMMANUEL TEYE",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "16",
+              "suitNo": "D2/04/2022",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "OSAFO MENSAH",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "17",
+              "suitNo": "D2/04/2023",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "NICAHEL KOFI AKROFI",
+              "stage": "FOR EMPANELMENT OF JURY"
+            },
+            {
+              "no": "18",
+              "suitNo": "F2/06/2027",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "AWUDU ABUBAKARI",
+              "stage": "TO TAKE THE PLEA OF THE ACCUSED"
+            },
+            {
+              "no": "19",
+              "suitNo": "C1/01/2021",
+              "plaintiff": "ADJEI SACKEY & ANR.",
+              "defendant": "SAMEUL TETTEH & ANR.",
+              "stage": "FOR CONTINUATION OF TRIAL",
+              "time": "8:30AM"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-15",
+      "weekday": "Tuesday",
+      "heading": "Tuesday 15th December 2026",
+      "groups": [
+        {
+          "judge": "Her Ladyship Justice Arit Nsemoh",
+          "entries": [
+            {
+              "no": "1",
+              "suitNo": "E5/17/2025",
+              "plaintiff": "DR. PHTLLIS ABRAH",
+              "defendant": "SAMUEL ABRAH",
+              "stage": "FOR THE BANKS REPRESENTATIVE TO APPEAR IN COURT"
+            },
+            {
+              "no": "2",
+              "suitNo": "E5/16/2015",
+              "plaintiff": "MRS. JOYCE AMPONSAH",
+              "defendant": "RICHARD AMPONSAH NKETIAH",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "3",
+              "suitNo": "E4/08/2025",
+              "plaintiff": "ERNEST NTIM OWUSU",
+              "defendant": "DANIEL ABEIKU ANSAH & ANR.",
+              "stage": "APPLICATION FOR CONTEMPT"
+            },
+            {
+              "no": "4",
+              "suitNo": "E13/06/2027",
+              "plaintiff": "FIRST NATIONAL BANK GHANA LTD",
+              "defendant": "KINGSLEY ALFRED ANTWI & ANR.",
+              "stage": "MOTON EX-PARTE FOR SUBSTITUTED SERVICE"
+            },
+            {
+              "no": "5",
+              "suitNo": "C1/09/2024",
+              "plaintiff": "ABUSUAPANIN ABOAGY MINTAH",
+              "defendant": "NICHOLAS AMARTEY-ARMAH",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "6",
+              "suitNo": "E1/147/2026",
+              "plaintiff": "ABDUL RAHIMAN IBRAHIM",
+              "defendant": "BISMARK YAW FRIMPONG & ANR.",
+              "stage": "MOTION ON NOTICE FOR JUDGMENT IN DEFAULT OF DEENCE"
+            },
+            {
+              "no": "7",
+              "suitNo": "E12/13/2026",
+              "plaintiff": "SAMUEL AKISI",
+              "defendant": "KWADWO DANKWA",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "8",
+              "suitNo": "E1/17/2027",
+              "plaintiff": "DR. HOPE GLOVER-ADDY",
+              "defendant": "THOMAS HAYFORD",
+              "stage": "APPLICATION FOR INJUNCTION TO BE TAKEN"
+            },
+            {
+              "no": "9",
+              "suitNo": "E1/39/2025",
+              "plaintiff": "ASHANGBOR TEIKO & ANR.",
+              "defendant": "MAYFRED OWUSU",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "10",
+              "suitNo": "E1/248/2025",
+              "plaintiff": "ABUSUAPANIN KOFI DUODU",
+              "defendant": "COMBINED FARMES LTD",
+              "stage": "APPLICATION FOR PROCEEDINGS PENDING APPEAL"
+            },
+            {
+              "no": "11",
+              "suitNo": "C13/58/2023",
+              "plaintiff": "KOFI OKYER-AGYEKUM",
+              "defendant": "KINGSLEY KWAKU DARKO SESENU",
+              "stage": "FOR MENTION",
+              "time": "10AM"
+            },
+            {
+              "no": "12",
+              "suitNo": "C8/21/2014",
+              "plaintiff": "BEATRICE A. NYAMEKYE",
+              "defendant": "MAXWELL A. ASIDIGBE & ANR.",
+              "stage": "CONTIUNATION OF TRIAL",
+              "time": "10AM"
+            },
+            {
+              "no": "13",
+              "suitNo": "E1/158/2025",
+              "plaintiff": "MGM ESTATE LIMITED",
+              "defendant": "EMMANUEL KOFI ANNAN & ORS.",
+              "stage": "COMMENCEMENT OF TRIAL",
+              "time": "11AM"
+            },
+            {
+              "no": "14",
+              "suitNo": "E1/40/2025",
+              "plaintiff": "JAMES BILLY KOFI DZREGAH",
+              "defendant": "MAYFRED OWUSU",
+              "stage": "CONTINUATION OF TRIAL",
+              "time": "12NOON"
+            },
+            {
+              "no": "15",
+              "suitNo": "E1/38/2025",
+              "plaintiff": "DR. NII BABU KOTEY",
+              "defendant": "MAYFRED OWUSU",
+              "stage": "CONTINUATION OF TRIAL",
+              "time": "12NOON"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "weekday": "Wednesday",
+      "heading": "Wednesday 16th December 2026",
+      "groups": [
+        {
+          "judge": "Her Ladyship Justice Arit Nsemoh",
+          "entries": [
+            {
+              "no": "1",
+              "suitNo": "C1/42/2018",
+              "plaintiff": "DORA KISSI",
+              "defendant": "RAMAZAN KAFAROU",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "2",
+              "suitNo": "E7/02/2026",
+              "plaintiff": "LINDA OKAE",
+              "defendant": "DANIEL AMPOFO & ANR.",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "3",
+              "suitNo": "C5/12/2024",
+              "plaintiff": "ROSS OSEI ADJEI",
+              "defendant": "ELIZABETH NAAKI SACKEY",
+              "stage": "CONTINUAUTION OF TRIAL",
+              "time": "8:30AM"
+            },
+            {
+              "no": "4",
+              "suitNo": "CA/32/2026",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "KWABENA OBENG EX-PARTE REV. FRANK GYAN",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "5",
+              "suitNo": "OM/57/2026",
+              "plaintiff": "DOROTHY DANQUAH",
+              "defendant": "EDWARD NYAMINOR ADJARNOR",
+              "stage": "MOTION FOR STAY OF EXECUTION PENIDNG APPEAL"
+            },
+            {
+              "no": "6",
+              "suitNo": "E13/03/2027",
+              "plaintiff": "SARAH MENSAH",
+              "defendant": "PHILIP ADABO & ORS.",
+              "stage": "APPLCIATION FOR INJUNCTION"
+            },
+            {
+              "no": "7",
+              "suitNo": "E1/11/2025",
+              "plaintiff": "YAA AMPOFOAA GYAN & ORS.",
+              "defendant": "KWASI GYAN & ANR.",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "8",
+              "suitNo": "C8/21/2014",
+              "plaintiff": "BEATRICE A. NYAMEKYE",
+              "defendant": "MAXWELL A. ASIDIGBE & ANR.",
+              "stage": "CONTINUATION OF TRIAL",
+              "time": "10AM"
+            },
+            {
+              "no": "9",
+              "suitNo": "E1/158/2025",
+              "plaintiff": "MGM ESTATE LIMITED",
+              "defendant": "EMMANUEL KOFI ANNAN & ORS.",
+              "stage": "COMMENCEMENT OF TRAIL",
+              "time": "11AM"
+            },
+            {
+              "no": "10",
+              "suitNo": "E1/40/2025",
+              "plaintiff": "JAMES BILLY KOFI DZREGAH",
+              "defendant": "MAYFRED OWUSU",
+              "stage": "CONTINUATION OF TRIAL",
+              "time": "12NOON"
+            },
+            {
+              "no": "11",
+              "suitNo": "E1/38/2025",
+              "plaintiff": "DR. NII BABU KOTEY",
+              "defendant": "MAYFRED OWUSU",
+              "stage": "CONTINUATION OF TRIAL",
+              "time": "12NOON"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-17",
+      "weekday": "Thursday",
+      "heading": "Thursday 17th December 2026",
+      "groups": [
+        {
+          "judge": "Her Ladyship Justice Arit Nsemoh",
+          "entries": [
+            {
+              "no": "1",
+              "suitNo": "C1/63/2020",
+              "plaintiff": "AFUA OFORIWAA",
+              "defendant": "PHILIP ABOAGYE & ANR",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "2",
+              "suitNo": "E1/244/2025",
+              "plaintiff": "GEOFFERY BUDU-ASARE & ANR",
+              "defendant": "EBENEZER OKYERE OBIRI",
+              "stage": "FOR CASE MANAGEMENT"
+            },
+            {
+              "no": "3",
+              "suitNo": "C1/101/2024",
+              "plaintiff": "EBENEZER ANAS KWESI EZU",
+              "defendant": "EDWARD FORDJOUR",
+              "stage": "FOR CASE MANAGEMENT AND APPLICATION FOR SECURITY OF COST"
+            },
+            {
+              "no": "4",
+              "suitNo": "E1/178/2025",
+              "plaintiff": "THE REGISTERED TRUSTEES OF THE PRESBYTARIAN CHURCH OF GHANA",
+              "defendant": "MAXWELL GYAMENA & ORS",
+              "stage": "FOR CASE MANAGEMENT"
+            },
+            {
+              "no": "5",
+              "suitNo": "E1/215/2025",
+              "plaintiff": "DAASEBRE BOAMAH DARKO II & ANR",
+              "defendant": "APPIAMANTE & ORS",
+              "stage": "FOR CASE MANAGEMENT"
+            },
+            {
+              "no": "6",
+              "suitNo": "E1/33/2003",
+              "plaintiff": "ANKOBEA OFFEI AWUKU",
+              "defendant": "NANA YAW ADUMA II & ORS",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "7",
+              "suitNo": "E13/47/2025",
+              "plaintiff": "EMMANUEL AZAGBA NYAKO & ANR",
+              "defendant": "EDWARD AWUKU AZAGBA",
+              "stage": "PARTIES ARE ATTEMPTING SETTLEMENT"
+            },
+            {
+              "no": "8",
+              "suitNo": "E1/42/2026",
+              "plaintiff": "NANA OTUKWA MPAREKO VI",
+              "defendant": "AGROKINGS LIMITED",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "10",
+              "suitNo": "C1/120/2013",
+              "plaintiff": "THE REGISTERED TRUSTEES OF S.D.A CHURCH & ANR",
+              "defendant": "JOYCE LILY RAWHANJI",
+              "stage": "FOR MENTION"
+            },
+            {
+              "no": "11",
+              "suitNo": "E1/23/2026",
+              "plaintiff": "APOSTLE SUMAILA SEIDU",
+              "defendant": "ALEX KUNTU OFORI ATTAH & ANR",
+              "stage": "TO COMPLETE CASE MANAGEMENT"
+            },
+            {
+              "no": "12",
+              "suitNo": "CA/33/2025",
+              "plaintiff": "THE REPUBLIC",
+              "defendant": "DANIEL AKWETEY EX PARTE YAW OKYERE",
+              "stage": "TO CROSS EXAMINE THE DISTRICT COURT REGISTRAR"
+            },
+            {
+              "no": "13",
+              "suitNo": "C1/45/2023",
+              "plaintiff": "JUDITH AIDOO",
+              "defendant": "ADWOA BORKOR",
+              "stage": "TO COMPLETE CASE MANAGEMENT"
+            },
+            {
+              "no": "",
+              "suitNo": "E1/40/2025",
+              "plaintiff": "JAMES BILLY KOFI DZREGAH",
+              "defendant": "MAYFRED OWUSU",
+              "stage": "CONTINUATION OF TRIAL",
+              "time": "12NOON"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "weekday": "Friday",
+      "heading": "Friday 18th December 2026",
+      "groups": [
+        {
+          "judge": "Her Ladyship Justice Arit Nsemoh",
+          "note": "The printed list has two placeholder rows numbered 1–2 with dashes and no listed cases for this sitting.",
+          "entries": []
+        },
+        {
+          "judge": "His Lordship Justice Senyo Amedahe",
+          "heading": "Cases for judgment and continuation of trial",
+          "entries": [
+            {
+              "no": "4",
+              "suitNo": "C1/106/2021",
+              "plaintiff": "MAJORIE D'ALMELDA & ANR.",
+              "defendant": "COMET PROPERTIES LTD",
+              "stage": "FOR APPLICATIONS"
+            },
+            {
+              "no": "5",
+              "suitNo": "C1/14/2017",
+              "plaintiff": "NANA SAFORO OKAMPA III",
+              "defendant": "AKUTOR BIO AGOR & ORS.",
+              "stage": "FOR RULING"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
