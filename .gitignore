@@ -45,3 +45,4 @@ next-env.d.ts
 # Demo-mode data store (never commit � even demo case data stays out of git)
 .data/
 
+.vercel
