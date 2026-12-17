@@ -18,15 +18,26 @@ import { writeAudit, notifyMany } from "@/lib/audit";
 import { courtRoleLabel, isHigherCourt } from "@/lib/court-levels";
 import { MVP_CASE_TYPE_LABEL } from "@/lib/constants";
 import { CASE_TYPE_MVP, CaseEvent, CaseEventType } from "@/lib/types";
-import { writeFileSync } from "fs";
+import { mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import type { ActionState } from "@/lib/action-state";
 
 /* ------------------------------------------------------------------ */
 /* Guided filing (the single MVP case type)                            */
 
+export interface FilingDocumentInput {
+  name: string;
+  kind: string;
+  file: File;
+}
+
 export async function submitFilingAction(
-  payload: { claimant: unknown; defendant: unknown; claim: unknown },
+  payload: {
+    claimant: unknown;
+    defendant: unknown;
+    claim: unknown;
+    document?: FilingDocumentInput | null;
+  },
 ): Promise<ActionState> {
   const user = await requireUser();
 
@@ -44,8 +55,46 @@ export async function submitFilingAction(
     };
   }
 
-  const db = null;
-  void db;
+  // Optional supporting document — validated up front, then stored in the
+  // same request/transaction as the filing itself. Keeping both writes in
+  // one server action avoids a second round trip failing halfway through
+  // (and on serverless hosts, keeps the new case and its document together).
+  const docMeta = payload.document
+    ? documentFormSchema.safeParse({
+        name: payload.document.name,
+        kind: payload.document.kind,
+      })
+    : null;
+  if (docMeta && !docMeta.success) {
+    return {
+      error: "Check the supporting document details.",
+      fieldErrors: flatten(docMeta.error),
+    };
+  }
+  const docFile = payload.document?.file;
+  if (payload.document) {
+    if (!(docFile instanceof File) || docFile.size === 0) {
+      return {
+        error: "Choose a file to upload, or remove the document.",
+        fieldErrors: { file: "Choose a file to upload." },
+      };
+    }
+    if (docFile.size > MAX_UPLOAD_BYTES) {
+      return {
+        error: "Files must be 10 MB or smaller.",
+        fieldErrors: { file: "Files must be 10 MB or smaller." },
+      };
+    }
+    if (!acceptedMimeTypes.includes(docFile.type)) {
+      return {
+        error: "Allowed file types: PDF, JPG, PNG, DOC, DOCX.",
+        fieldErrors: { file: "Allowed file types: PDF, JPG, PNG, DOC, DOCX." },
+      };
+    }
+  }
+  const docBytes =
+    payload.document && docFile ? Buffer.from(await docFile.arrayBuffer()) : null;
+
   const result = withDB((db) => {
     const court = db.courts.find((c) => c.id === claim.data!.courtId);
     if (!court) {
@@ -91,6 +140,49 @@ export async function submitFilingAction(
     });
     addEvent(db, id, "filed", "Filing submitted",
       `${MVP_CASE_TYPE_LABEL} submitted for registrar review.`, user.id, user.fullName);
+
+    // Attach the optional document. A storage failure must never lose the
+    // filing itself — the party can retry from the case workspace.
+    let documentId: string | undefined;
+    let documentError: string | undefined;
+    if (payload.document && docMeta?.success && docFile && docBytes) {
+      try {
+        const dir = uploadsDir();
+        const storagePath = `${id}/${crypto.randomUUID()}-${docFile.name.replace(/[^\w.-]+/g, "-")}`;
+        const destination = path.join(dir, storagePath);
+        mkdirSync(path.dirname(destination), { recursive: true });
+        writeFileSync(destination, docBytes);
+        db.counters.docs += 1;
+        documentId = `d-${crypto.randomUUID().slice(0, 10)}`;
+        db.documents.push({
+          id: documentId,
+          caseId: id,
+          name: docMeta.data.name,
+          mime: docFile.type,
+          size: docFile.size,
+          kind: docMeta.data.kind,
+          uploadedById: user.id,
+          uploadedByName: user.fullName,
+          uploadedAt: now,
+          storagePath,
+        });
+        addEvent(db, id, "document_added", "Document filed",
+          `${docMeta.data.name} uploaded by ${user.fullName}.`, user.id, user.fullName);
+        writeAudit({
+          actorId: user.id,
+          actorLabel: user.fullName,
+          action: "document.added",
+          targetType: "case",
+          targetId: id,
+          detail: docMeta.data.name,
+        });
+      } catch (error) {
+        documentError =
+          "The filing was received, but the supporting document could not be saved. Add it from the case workspace.";
+        console.error("Filing document upload failed:", error);
+      }
+    }
+
     writeAudit({
       actorId: user.id,
       actorLabel: user.fullName,
@@ -103,7 +195,13 @@ export async function submitFilingAction(
     const registrars = db.profiles.filter(
       (p) => p.role === "registrar" && userHasCourt(p, court.id),
     );
-    const receipt = { id, reference, courtName: court.name };
+    const receipt = {
+      id,
+      reference,
+      courtName: court.name,
+      documentId,
+      documentError,
+    };
     notifyMany(
       registrars.map((r) => r.id),
       "New filing awaiting review",
@@ -119,7 +217,16 @@ export async function submitFilingAction(
 
   revalidatePath("/portal/cases");
   revalidatePath("/portal/registrar");
-  return { ok: true, values: { caseId: result.id, reference: result.reference, court: result.courtName } };
+  return {
+    ok: true,
+    values: {
+      caseId: result.id,
+      reference: result.reference,
+      court: result.courtName,
+      ...(result.documentId ? { documentId: result.documentId } : {}),
+      ...(result.documentError ? { documentError: result.documentError } : {}),
+    },
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -324,14 +431,24 @@ export async function addCaseDocumentAction(formData: FormData): Promise<UploadR
 
   return withDB((db) => {
     const kase = db.cases.find((c) => c.id === caseId);
-    if (!kase || !canAddCaseDocument(user, kase)) {
-      throw new PermissionError();
+    if (!kase) {
+      return { error: "This case could not be found. Open it from your case list and try again." };
+    }
+    if (!canAddCaseDocument(user, kase)) {
+      return { error: "You do not have permission to add documents to this case." };
     }
     const dir = uploadsDir();
     const storagePath = `${kase.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]+/g, "-")}`;
+    const destination = path.join(dir, storagePath);
     // Node JS runtime — synchronous demo write. In Supabase mode this
     // becomes an upload to the private `case-files` bucket.
-    writeFileSync(path.join(dir, storagePath), bytes);
+    try {
+      mkdirSync(path.dirname(destination), { recursive: true });
+      writeFileSync(destination, bytes);
+    } catch (error) {
+      console.error("Document upload failed:", error);
+      return { error: "The document could not be saved. Please try again." };
+    }
     db.counters.docs += 1;
     const now = new Date().toISOString();
     const docId = `d-${crypto.randomUUID().slice(0, 10)}`;

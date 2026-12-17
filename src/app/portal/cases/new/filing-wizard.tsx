@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   claimantSchema,
@@ -48,7 +48,13 @@ export function FilingWizard({ courts, userDefault }: Props) {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<{ reference: string; court: string; caseId: string } | null>(null);
+  const [receipt, setReceipt] = useState<{
+    reference: string;
+    court: string;
+    caseId: string;
+    documentError?: string;
+  } | null>(null);
+  const submittingRef = useRef(false);
 
   const [claimant, setClaimant] = useState({
     fullName: userDefault.fullName,
@@ -89,34 +95,50 @@ export function FilingWizard({ courts, userDefault }: Props) {
   }
 
   async function handleSubmit() {
+    if (submittingRef.current) return;
     if (!validate(1)) {
       setStep(1);
       return;
     }
+    submittingRef.current = true;
     setSubmitting(true);
     setSubmitError(null);
     try {
-      const result = await submitFilingAction({ claimant, defendant, claim });
+      // The optional document travels with the filing so the whole
+      // submission succeeds (or fails) in one server action call.
+      const result = await submitFilingAction({
+        claimant,
+        defendant,
+        claim,
+        document: file
+          ? { name: docName || file.name, kind: docKind, file }
+          : null,
+      });
       if (!result.ok) {
-        setSubmitError(result.error ?? "The filing could not be submitted. Try again.");
+        const fieldMessage = result.fieldErrors
+          ? Object.values(result.fieldErrors)[0]
+          : undefined;
+        setSubmitError(
+          fieldMessage ??
+            result.error ??
+            "The filing could not be submitted. Try again.",
+        );
+        if (result.fieldErrors?.file) setStep(2);
         return;
-      }
-      // Optional initial document
-      if (file && result.values?.caseId) {
-        const fd = new FormData();
-        fd.set("caseId", result.values.caseId);
-        fd.set("name", docName || file.name);
-        fd.set("kind", docKind);
-        fd.set("file", file);
-        // Errors here are non-fatal — the party can retry from the case workspace.
-        await import("@/app/actions/case-actions").then((m) => m.addCaseDocumentAction(fd));
       }
       setReceipt({
         reference: result.values?.reference ?? "",
         court: result.values?.court ?? "",
         caseId: result.values?.caseId ?? "",
+        documentError: result.values?.documentError,
       });
+    } catch (error) {
+      console.error("Filing submission failed:", error);
+      setSubmitError(
+        "The filing could not be submitted. Check your connection and try again.",
+      );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   }
@@ -283,7 +305,6 @@ export function FilingWizard({ courts, userDefault }: Props) {
           )}
           <p className="border-l-2 border-gold bg-white/70 px-4 py-3 text-[13.5px] leading-relaxed text-muted">
             By submitting, you confirm the details are true to the best of your knowledge.
-            This prototype does not yet carry official legal force.
           </p>
         </Section>
       )}
@@ -324,7 +345,17 @@ function Row({ label, value }: { label: string; value: string }) {
   );
 }
 
-function Receipt({ reference, court, caseId }: { reference: string; court: string; caseId: string }) {
+function Receipt({
+  reference,
+  court,
+  caseId,
+  documentError,
+}: {
+  reference: string;
+  court: string;
+  caseId: string;
+  documentError?: string;
+}) {
   return (
     <div className="flex flex-col items-center gap-6 py-6 text-center">
       <Badge tone="success">Filing received</Badge>
@@ -337,6 +368,14 @@ function Receipt({ reference, court, caseId }: { reference: string; court: strin
         </p>
         <p className="mt-2 text-[15px] text-muted">Filed at {court}</p>
       </div>
+      {documentError && (
+        <p
+          className="w-full max-w-md rounded-md border border-warning/40 bg-warning/10 px-4 py-3 text-left text-sm text-ink"
+          role="status"
+        >
+          {documentError}
+        </p>
+      )}
       <div className="w-full max-w-md rounded-lg border border-line bg-white p-6 text-left">
         <p className="font-label text-[11px] font-medium uppercase tracking-[0.14em] text-ink">
           What happens next

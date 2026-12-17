@@ -11,8 +11,8 @@ const PASS = "demo1234";
 
 async function signIn(page: Page, email: string) {
   await page.goto("/signin");
-  await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(PASS);
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(PASS);
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/.*\/portal/);
 }

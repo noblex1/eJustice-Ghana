@@ -52,8 +52,8 @@ test.describe("filing and registrar review", () => {
     test.setTimeout(60_000);
     // Sign in as a case party
     await page.goto("/signin");
-    await page.getByLabel("Email").fill("party.efua@ejustice.demo");
-    await page.getByLabel("Password").fill(PASS);
+    await page.locator("#email").fill("party.efua@ejustice.demo");
+    await page.locator("#password").fill(PASS);
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveURL(/.*\/portal/);
 
@@ -65,7 +65,7 @@ test.describe("filing and registrar review", () => {
     await page.getByLabel("Defendant address").last().fill("1 Test Lane, Accra");
     await page.getByRole("button", { name: "Continue" }).click();
 
-    await page.getByLabel("Court").selectOption({ label: "High Court, Kumasi — High Court, Ashanti" });
+    await page.getByLabel("Court").selectOption("c-kum-hi");
     await page.getByLabel("Claim title").fill("E2E test claim — debt recovery (demo)");
     await page.getByLabel("Amount claimed").fill("1500");
     await page
@@ -82,8 +82,8 @@ test.describe("filing and registrar review", () => {
     // Sign out, sign in as the Kumasi registrar, review the queue
     await page.getByRole("button", { name: "Sign out" }).click();
     await page.goto("/signin");
-    await page.getByLabel("Email").fill("registrar.kumasi@ejustice.demo");
-    await page.getByLabel("Password").fill(PASS);
+    await page.locator("#email").fill("registrar.kumasi@ejustice.demo");
+    await page.locator("#password").fill(PASS);
     await page.getByRole("button", { name: "Sign in" }).click();
     // Wait for the session cookie to be written before navigating on.
     await expect(page).toHaveURL(/.*\/portal/);
