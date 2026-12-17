@@ -13,6 +13,7 @@ import { PermissionError, canManageCourts, canManagePublicContent, canManageUser
 import { writeAudit, notify } from "@/lib/audit";
 import { sendInvitationEmail } from "@/lib/email";
 import { hash } from "@/lib/demo/seed";
+import { siteUrl } from "@/lib/site-url";
 import type { ActionState } from "@/lib/action-state";
 
 function errorsOf(error: z.ZodError): Record<string, string> {
@@ -102,7 +103,7 @@ export async function createInvitationAction(formData: FormData): Promise<Action
           role: invitation.role,
           courtName,
           tempPassword,
-          acceptUrl: `${siteBaseUrl()}/accept-invite/${token}`,
+          acceptUrl: `${siteUrl()}/accept-invite/${token}`,
         });
       } catch (err) {
         console.error("[email] invitation send failed:", err);
@@ -113,10 +114,6 @@ export async function createInvitationAction(formData: FormData): Promise<Action
     revalidatePath("/portal/admin/users");
     return { ok: true, message: `Invitation created. Temporary password: ${tempPassword} — ${emailDeliveryNote()}` };
   });
-}
-
-function siteBaseUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }
 
 function emailDeliveryNote(): string {

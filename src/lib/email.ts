@@ -12,6 +12,7 @@
 import "server-only";
 import fs from "fs";
 import path from "path";
+import { absoluteUrl } from "./site-url";
 
 const DATA_DIR = path.join(process.cwd(), ".data");
 const OUTBOX_FILE = path.join(DATA_DIR, "outbox.json");
@@ -190,18 +191,13 @@ export async function sendWelcomeEmail(input: {
       `<p>Hello ${escapeHtml(input.fullName)},</p>
        <p>your account was created successfully. You can now sign in to file claims, follow case progress and receive official notifications.</p>
        ${listingNote}`,
-      `/signin`,
+      absoluteUrl("/signin"),
       "Sign in",
     ),
   });
 }
 
 /* Court sittings (circular JS/2026/012) -------------------------------- */
-
-function absoluteUrl(pathname: string): string {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
-  return pathname.startsWith("http") ? pathname : `${base}${pathname}`;
-}
 
 /**
  * "Court will not sit" notice. Sent immediately to every counsel and

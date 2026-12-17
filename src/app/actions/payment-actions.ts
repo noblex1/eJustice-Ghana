@@ -23,6 +23,7 @@ import type { DemoDB } from "@/lib/demo/seed";
 import { canProcessApplications, PermissionError } from "@/lib/permissions";
 import { notifyMany, writeAudit } from "@/lib/audit";
 import { isSupabaseDataMode } from "@/lib/supabase/server";
+import { siteUrl } from "@/lib/site-url";
 import {
   getApplicationByIdSb,
   getAssistanceRequestSb,
@@ -64,9 +65,6 @@ const verifySchema = z.object({
 });
 
 /** Absolute site URL used as the PayBay callback base. */
-function siteUrl(): string {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-}
 
 /** Unique receipt number derived from the (unique) platform reference. */
 function receiptFor(payment: Pick<Payment, "reference">, fallbackSequence: number): string {
