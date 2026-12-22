@@ -5,6 +5,7 @@ import { addCaseDocumentStateAction } from "@/app/actions/case-actions";
 import { Card, CardBody } from "@/components/ui/card";
 import { Field, Input, Select } from "@/components/ui/form";
 import { fmtDate, fmtFileSize } from "@/lib/format";
+import { MAX_UPLOAD_LABEL } from "@/lib/validation";
 import { Badge } from "@/components/ui/badge";
 import type { StoredDocument } from "@/lib/types";
 
@@ -73,7 +74,7 @@ export function DocPanel({
             </h2>
             <form action={action} className="mt-4 flex flex-col gap-4">
               <input type="hidden" name="caseId" value={ctx.caseId} />
-              <Field label="Choose file" htmlFor="file" hint="PDF, JPG, PNG, DOC/DOCX — max 10 MB." required>
+              <Field label="Choose file" htmlFor="file" hint={`PDF, JPG, PNG, DOC/DOCX — max ${MAX_UPLOAD_LABEL}.`} required>
                 <input
                   id="file"
                   name="file"

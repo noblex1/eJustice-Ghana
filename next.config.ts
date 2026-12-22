@@ -11,6 +11,13 @@ const nextConfig: NextConfig = {
   /* Set as part of the Next.js 16.4.3 → 16.4.6 security upgrade. */
   experimental: {
     agentUpgrade: "security",
+    /* Server Actions default to a 1 MB request body, which rejected filings
+       with an attachment (HTTP 413). 4.4 MB leaves headroom under Vercel's
+       4.5 MB function request-body limit while MAX_UPLOAD_BYTES (4 MB)
+       caps the actual file and multipart overhead stays small. */
+    serverActions: {
+      bodySizeLimit: "4400kb",
+    },
   },
   turbopack: {
     rules: {

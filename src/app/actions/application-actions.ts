@@ -17,6 +17,7 @@ import path from "path";
 import {
   acceptedMimeTypes,
   MAX_UPLOAD_BYTES,
+  UPLOAD_TOO_LARGE_MESSAGE,
   flattenIssues,
 } from "@/lib/validation";
 import { requireUser } from "@/lib/auth";
@@ -312,7 +313,7 @@ export async function uploadApplicationDocumentAction(
     return { error: "Choose a file to upload.", fieldErrors: { file: "Choose a file to upload." } };
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    return { error: "Files must be 10 MB or smaller.", fieldErrors: { file: "Files must be 10 MB or smaller." } };
+    return { error: UPLOAD_TOO_LARGE_MESSAGE, fieldErrors: { file: UPLOAD_TOO_LARGE_MESSAGE } };
   }
   if (!acceptedMimeTypes.includes(file.type)) {
     return {

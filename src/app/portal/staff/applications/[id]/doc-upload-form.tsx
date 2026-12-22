@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { uploadStaffDocumentStateAction } from "@/app/actions/staff-actions";
 import { Field, Input, Select } from "@/components/ui/form";
+import { MAX_UPLOAD_LABEL } from "@/lib/validation";
 
 export interface DocCategoryOption {
   value: string;
@@ -48,7 +49,7 @@ export function DocUploadForm({
           ))}
         </Select>
       </Field>
-      <Field label="File" htmlFor="doc-file" required hint="PDF, JPG, PNG, DOC or DOCX — up to 10 MB.">
+      <Field label="File" htmlFor="doc-file" required hint={`PDF, JPG, PNG, DOC or DOCX — up to ${MAX_UPLOAD_LABEL}.`}>
         <input
           id="doc-file"
           name="file"

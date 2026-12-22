@@ -39,6 +39,7 @@ import { applicationObjectPath, uploadToCaseFilesSb } from "@/lib/supabase/stora
 import {
   acceptedMimeTypes,
   MAX_UPLOAD_BYTES,
+  UPLOAD_TOO_LARGE_MESSAGE,
   flattenIssues,
 } from "@/lib/validation";
 import { APPLICATION_STAGE_LABELS } from "@/lib/constants";
@@ -879,7 +880,7 @@ export async function uploadStaffDocumentAction(formData: FormData): Promise<Sta
   }
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a file to upload." };
-  if (file.size > MAX_UPLOAD_BYTES) return { error: "Files must be 10 MB or smaller." };
+  if (file.size > MAX_UPLOAD_BYTES) return { error: UPLOAD_TOO_LARGE_MESSAGE };
   if (!acceptedMimeTypes.includes(file.type)) {
     return { error: "Allowed file types: PDF, JPG, PNG, DOC, DOCX." };
   }

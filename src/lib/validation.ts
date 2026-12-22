@@ -163,7 +163,16 @@ export const acceptedMimeTypes = [
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 ];
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB per file
+/**
+ * Per-file upload cap. Kept at 4 MB so a single server-action request
+ * (multipart overhead included) stays under Vercel's 4.5 MB request-body
+ * limit and under the `serverActions.bodySizeLimit` configured in
+ * next.config.ts. Larger files would be rejected with HTTP 413 before the
+ * action runs.
+ */
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB per file
+export const MAX_UPLOAD_LABEL = "4 MB";
+export const UPLOAD_TOO_LARGE_MESSAGE = `Files must be ${MAX_UPLOAD_LABEL} or smaller.`;
 
 export const documentFormSchema = z.object({
   name: z.string().trim().min(3, "Name the document").max(160),

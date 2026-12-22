@@ -4,6 +4,7 @@
  * Court names follow Ghana's real court-structure patterns but are
  * illustrative placeholder records pending official directory data.
  */
+import { courtCatalog } from "../courts/catalog";
 import type {
   AuditEvent,
   CaseEvent,
@@ -87,21 +88,12 @@ const isoFuture = (daysAhead: number, hour = 9): string => {
 /* Demo accounts — the shared placeholder password lives in constants.ts */
 
 export function buildSeed(): DemoDB {
-  const courts: Court[] = [
-    { id: "c-supreme", name: "Supreme Court of Ghana", type: "Supreme Court", region: "Greater Accra", district: "Accra", createdAt: iso(410) },
-    { id: "c-acc-hi", name: "High Court, Accra", type: "High Court", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
-    { id: "c-acc-ci", name: "Circuit Court, Accra", type: "Circuit Court", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
-    { id: "c-acc-di", name: "District Court, Adjabeng", type: "District Court", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
-    { id: "c-kum-hi", name: "High Court, Kumasi", type: "High Court", region: "Ashanti", district: "Kumasi Metropolitan", createdAt: iso(400) },
-    { id: "c-kum-di", name: "District Court, Asokwa", type: "District Court", region: "Ashanti", district: "Kumasi Metropolitan", createdAt: iso(400) },
-    { id: "c-kofo-di", name: "District Court, Koforidua", type: "District Court", region: "Eastern", district: "New Juaben", createdAt: iso(400) },
-    { id: "c-tema-ci", name: "Circuit Court, Tema", type: "Circuit Court", region: "Greater Accra", district: "Tema Metropolitan", createdAt: iso(400) },
-    { id: "c-tam-hi", name: "High Court, Tamale", type: "High Court", region: "Northern", district: "Tamale Metropolitan", createdAt: iso(400) },
-    { id: "c-cape-di", name: "District Court, Cape Coast", type: "District Court", region: "Central", district: "Cape Coast Metropolitan", createdAt: iso(400) },
-    { id: "c-tak-ci", name: "Circuit Court, Takoradi", type: "Circuit Court", region: "Western", district: "Sekondi-Takoradi Metropolitan", createdAt: iso(400) },
-    { id: "c-hofa", name: "Court of Appeal, Accra", type: "Court of Appeal", region: "Greater Accra", district: "Accra Metropolitan", createdAt: iso(400) },
-    { id: "c-kum-coa", name: "Court of Appeal, Kumasi", type: "Court of Appeal", region: "Ashanti", district: "Kumasi Metropolitan", createdAt: iso(400) },
-  ];
+  // Full national catalogue (326 courts, 16 regions, five levels) from the
+  // Judicial Service directory; the original 13 seed courts keep their IDs.
+  const courts: Court[] = courtCatalog().map((court) => ({
+    ...court,
+    createdAt: court.id === "c-supreme" ? iso(410) : iso(400),
+  }));
 
   const profiles: DemoDB["profiles"] = [
     { id: "u-admin", email: "admin@ejustice.demo", fullName: "Akosua Mensah", role: "admin", status: "active", createdAt: iso(300), passwordHash: hash(DEMO_PASSWORD) },

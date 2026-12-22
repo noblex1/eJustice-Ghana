@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   claimantSchema,
@@ -8,6 +8,8 @@ import {
   claimDetailsSchema,
   acceptedMimeTypes,
   MAX_UPLOAD_BYTES,
+  MAX_UPLOAD_LABEL,
+  UPLOAD_TOO_LARGE_MESSAGE,
 } from "@/lib/validation";
 import { submitFilingAction } from "@/app/actions/case-actions";
 import { MVP_CASE_TYPE_LABEL } from "@/lib/constants";
@@ -33,6 +35,15 @@ const LEVEL_ORDER = [
   "Circuit Court",
   "District Court",
 ];
+
+/** Display label for each level group; District Court = Magistrate Court. */
+const LEVEL_GROUP_LABEL: Record<string, string> = {
+  "Supreme Court": "Supreme Court",
+  "Court of Appeal": "Court of Appeal",
+  "High Court": "High Court",
+  "Circuit Court": "Circuit Court",
+  "District Court": "Magistrate / District Courts",
+};
 
 interface Props {
   courts: CourtOption[];
@@ -72,8 +83,34 @@ export function FilingWizard({ courts, userDefault }: Props) {
   const [file, setFile] = useState<File | null>(null);
   const [docName, setDocName] = useState("");
   const [docKind, setDocKind] = useState("pleadings");
+  const [regionFilter, setRegionFilter] = useState<string>("all");
 
   const court = courts.find((c) => c.id === claim.courtId);
+
+  const regions = useMemo(
+    () => Array.from(new Set(courts.map((c) => c.region))).sort((a, b) => a.localeCompare(b)),
+    [courts],
+  );
+  const regionCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const c of courts) counts.set(c.region, (counts.get(c.region) ?? 0) + 1);
+    return counts;
+  }, [courts]);
+  const visibleCourts = useMemo(
+    () => (regionFilter === "all" ? courts : courts.filter((c) => c.region === regionFilter)),
+    [courts, regionFilter],
+  );
+
+  function changeRegion(next: string) {
+    setRegionFilter(next);
+    // Never leave a hidden selection in another region.
+    if (claim.courtId && next !== "all") {
+      const selected = courts.find((c) => c.id === claim.courtId);
+      if (selected && selected.region !== next) {
+        setClaim((prev) => ({ ...prev, courtId: "" }));
+      }
+    }
+  }
 
   function validate(upto: number): boolean {
     const errs: Errors = {};
@@ -134,8 +171,11 @@ export function FilingWizard({ courts, userDefault }: Props) {
       });
     } catch (error) {
       console.error("Filing submission failed:", error);
+      const message = error instanceof Error ? error.message : "";
       setSubmitError(
-        "The filing could not be submitted. Check your connection and try again.",
+        /unexpected response|413|too large|body exceeded/i.test(message)
+          ? `The filing request was too large. Attachments must be ${MAX_UPLOAD_LABEL} or smaller — remove the attachment or choose a smaller file and try again.`
+          : "The filing could not be submitted. Check your connection and try again.",
       );
     } finally {
       submittingRef.current = false;
@@ -182,14 +222,41 @@ export function FilingWizard({ courts, userDefault }: Props) {
       {step === 1 && (
         <Section title="Claim details" intro={`${MVP_CASE_TYPE_LABEL}. Choose the court handling your matter.`}>
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label="Court" htmlFor="cl-court" required error={errors.courtId} className="sm:col-span-2">
+            <Field
+              label="Filter by region"
+              htmlFor="cl-region"
+              hint={`All ${courts.length} courts across ${regions.length} regions are listed. Filter to narrow the picker.`}
+              className="sm:col-span-2"
+            >
+              <Select id="cl-region" value={regionFilter} onChange={(e) => changeRegion(e.target.value)}>
+                <option value="all">All regions — {courts.length} courts</option>
+                {regions.map((region) => (
+                  <option key={region} value={region}>
+                    {region} — {regionCounts.get(region) ?? 0} courts
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field
+              label="Court"
+              htmlFor="cl-court"
+              required
+              error={errors.courtId}
+              hint={`Showing ${visibleCourts.length} of ${courts.length} courts.`}
+              className="sm:col-span-2"
+            >
               <Select id="cl-court" value={claim.courtId} onChange={(e) => setClaim({ ...claim, courtId: e.target.value })}>
                 <option value="">Choose a court…</option>
                 {LEVEL_ORDER.map((level) => {
-                  const group = courts.filter((c) => c.type === level);
+                  const group = visibleCourts
+                    .filter((c) => c.type === level)
+                    .sort(
+                      (a, b) =>
+                        a.region.localeCompare(b.region) || a.name.localeCompare(b.name),
+                    );
                   if (group.length === 0) return null;
                   return (
-                    <optgroup key={level} label={level}>
+                    <optgroup key={level} label={LEVEL_GROUP_LABEL[level] ?? level}>
                       {group.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name} — {c.region}
@@ -199,7 +266,7 @@ export function FilingWizard({ courts, userDefault }: Props) {
                   );
                 })}
                 {/* Any level added later still appears instead of vanishing. */}
-                {courts
+                {visibleCourts
                   .filter((c) => !LEVEL_ORDER.includes(c.type))
                   .map((c) => (
                     <option key={c.id} value={c.id}>
@@ -229,7 +296,7 @@ export function FilingWizard({ courts, userDefault }: Props) {
       )}
 
       {step === 2 && (
-        <Section title="Supporting documents (optional)" intro="Attach one document now, or add more later from the case workspace. Allowed: PDF, JPG, PNG, DOC/DOCX up to 10 MB.">
+        <Section title="Supporting documents (optional)" intro={`Attach one document now, or add more later from the case workspace. Allowed: PDF, JPG, PNG, DOC/DOCX up to ${MAX_UPLOAD_LABEL}.`}>
           {file ? (
             <div className="rounded-md border border-line bg-white p-5">
               <div className="flex items-center justify-between gap-3">
@@ -263,7 +330,7 @@ export function FilingWizard({ courts, userDefault }: Props) {
               <span className="font-label text-[11px] font-medium uppercase tracking-[0.12em] text-muted">
                 Choose a file
               </span>
-              <span className="text-sm text-muted">PDF, JPG, PNG, DOC/DOCX — max 10 MB</span>
+              <span className="text-sm text-muted">PDF, JPG, PNG, DOC/DOCX — max {MAX_UPLOAD_LABEL}</span>
               <input
                 id="doc-file"
                 type="file"
@@ -272,7 +339,7 @@ export function FilingWizard({ courts, userDefault }: Props) {
                 onChange={(e) => {
                   const f = e.target.files?.[0] ?? null;
                   if (f && f.size > MAX_UPLOAD_BYTES) {
-                    setErrors({ file: "Files must be 10 MB or smaller." });
+                    setErrors({ file: UPLOAD_TOO_LARGE_MESSAGE });
                     return;
                   }
                   setFile(f);

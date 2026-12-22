@@ -7,7 +7,7 @@
  */
 import { useActionState, useEffect, useRef } from "react";
 import { uploadApplicationDocumentStateAction } from "@/app/actions/application-actions";
-import { acceptedMimeTypes } from "@/lib/validation";
+import { acceptedMimeTypes, MAX_UPLOAD_LABEL } from "@/lib/validation";
 import { Field, Input, Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 
@@ -45,7 +45,7 @@ export function UploadDocForm({ applicationId, requirements, category = "client"
           </Select>
         </Field>
       </div>
-      <Field label="File" htmlFor="ud-file" error={state.fieldErrors?.file} hint="PDF, JPG, PNG, DOC/DOCX — max 10 MB.">
+      <Field label="File" htmlFor="ud-file" error={state.fieldErrors?.file} hint={`PDF, JPG, PNG, DOC/DOCX — max ${MAX_UPLOAD_LABEL}.`}>
         <input
           id="ud-file"
           name="file"

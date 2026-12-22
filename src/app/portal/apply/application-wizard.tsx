@@ -11,7 +11,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CaseTypeConfig } from "@/lib/types";
 import { submitApplicationAction, uploadApplicationDocumentAction } from "@/app/actions/application-actions";
-import { acceptedMimeTypes, MAX_UPLOAD_BYTES } from "@/lib/validation";
+import {
+  acceptedMimeTypes,
+  MAX_UPLOAD_BYTES,
+  MAX_UPLOAD_LABEL,
+  UPLOAD_TOO_LARGE_MESSAGE,
+} from "@/lib/validation";
 import { formatGhs } from "@/lib/constants";
 import { Steps } from "@/components/ui/steps";
 import { Field, Input, Select, Textarea } from "@/components/ui/form";
@@ -319,7 +324,7 @@ export function ApplicationWizard({ caseTypes, preselectedId, userDefault }: Pro
           title="Required documents"
           intro={
             caseType
-              ? "Attach the documents this case type requires. PDF, JPG, PNG, DOC/DOCX — max 10 MB each. They are uploaded after you submit."
+              ? `Attach the documents this case type requires. PDF, JPG, PNG, DOC/DOCX — max ${MAX_UPLOAD_LABEL} each. They are uploaded after you submit.`
               : "Choose a case type first."
           }
         >
@@ -349,7 +354,7 @@ export function ApplicationWizard({ caseTypes, preselectedId, userDefault }: Pro
                           onChange={(e) => {
                             const f = e.target.files?.[0] ?? null;
                             if (f && f.size > MAX_UPLOAD_BYTES) {
-                              setErrors({ file: "Files must be 10 MB or smaller." });
+                              setErrors({ file: UPLOAD_TOO_LARGE_MESSAGE });
                               return;
                             }
                             setSlot(slot.key, { file: f });
@@ -404,7 +409,7 @@ export function ApplicationWizard({ caseTypes, preselectedId, userDefault }: Pro
                           onChange={(e) => {
                             const f = e.target.files?.[0] ?? null;
                             if (f && f.size > MAX_UPLOAD_BYTES) {
-                              setErrors({ file: "Files must be 10 MB or smaller." });
+                              setErrors({ file: UPLOAD_TOO_LARGE_MESSAGE });
                               return;
                             }
                             setSlot(slot.key, { file: f });
