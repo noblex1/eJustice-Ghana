@@ -18,10 +18,33 @@ export default async function PortalLayout({
   // layout). Every portal PAGE enforces requireActiveUser itself, and
   // requireRole does the same, so the hard gate holds everywhere else.
   const user = await requireUser();
-  const unread = await unreadNotificationCount(user.id);
-  const metrics = await adminMetrics();
-  const apps = await applicationMetrics();
-  const messagesUnread = await unreadMessageCount(user.id);
+  // Badge counts are auxiliary: a transient read failure in one optional
+  // table must never take down the whole portal route with a 500.
+  async function safeRead<T>(label: string, read: () => Promise<T>, fallback: T): Promise<T> {
+    try {
+      return await read();
+    } catch (error) {
+      console.error(`[portal-layout] ${label} failed:`, error);
+      return fallback;
+    }
+  }
+  const [unread, apps, messagesUnread] = await Promise.all([
+    safeRead("notifications unread count", () => unreadNotificationCount(user.id), 0),
+    safeRead("application metrics", () => applicationMetrics(), {
+      total: 0,
+      submitted: 0,
+      underReview: 0,
+      awaitingInfo: 0,
+      processing: 0,
+      submittedToCourt: 0,
+      completed: 0,
+      rejected: 0,
+      unpaid: 0,
+      pendingVerification: 0,
+    }),
+    safeRead("messages unread count", () => unreadMessageCount(user.id), 0),
+  ]);
+  const metrics = adminMetrics();
   const court = user.courtId ? getCourt(user.courtId) : undefined;
   const isOfficial = user.role === "registrar" || user.role === "judge";
   const items: NavItem[] = [{ href: "/portal", label: "Dashboard" }];

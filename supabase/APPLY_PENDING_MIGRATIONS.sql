@@ -1039,6 +1039,15 @@ create policy memberships_self_read on public.court_membersships
 --   drop function if exists public.is_court_member(uuid);
 -- commit;
 
+-- =========================================================================
+-- 6. FIX: conversations.updated_at (migration 0015)
+-- =========================================================================
+-- 0011 attached touch_updated_at() to conversations, but 0010 never gave
+-- conversations an updated_at column, so every conversation UPDATE failed
+-- with `record "new" has no field "updated_at"`.
+ALTER TABLE public.conversations
+  ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+
 -- Reload PostgREST schema cache so the API sees the new tables right away.
 NOTIFY pgrst, 'reload schema';
 

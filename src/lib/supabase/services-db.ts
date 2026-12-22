@@ -913,7 +913,20 @@ export async function updateConversationSb(
   if (patch.status !== undefined) update.status = patch.status;
   if (patch.lastMessageAt !== undefined) update.last_message_at = patch.lastMessageAt;
   const { error } = await svc().from("conversations").update(update).eq("id", id);
-  if (error) throw new Error(`Supabase conversation update failed: ${error.message}`);
+  if (error) {
+    // Pre-0015 databases have the touch_updated_at trigger on conversations
+    // without an updated_at column (migration 0015 adds it). A timestamp-only
+    // bump must not throw after the message row has already been inserted.
+    const onlyTimestamp =
+      Object.keys(update).length === 1 && "last_message_at" in update;
+    if (onlyTimestamp && /has no field "updated_at"/i.test(error.message)) {
+      console.warn(
+        "[services-db] conversations.updated_at missing; apply migration 0015_fix_conversations_updated_at.sql",
+      );
+      return;
+    }
+    throw new Error(`Supabase conversation update failed: ${error.message}`);
+  }
 }
 
 export async function getConversationSb(id: string): Promise<Conversation | undefined> {
