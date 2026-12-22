@@ -1,0 +1,11 @@
+# Never upload local secrets, demo state or build artefacts to Vercel.
+.env
+.env.*
+!.env.example
+.data
+.next
+.vercel
+node_modules
+test-results
+playwright-report
+*.tsbuildinfo
